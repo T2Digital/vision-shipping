@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String         @id @default(uuid())
+  name             String
+  email            String         @unique
+  phone            String         @default("")
+  whatsapp         String?
+  company          String?
+  password         String         @default("123456")
+  role             String         @default("CLIENT") // CLIENT, ADMIN, PRICING, OPERATIONS, FINANCE
+  provider         String         @default("LOCAL") // LOCAL, GOOGLE, APPLE
+  providerId       String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  isBlocked        Boolean        @default(false)
+  avatar           String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  quoteRequests    QuoteRequest[]
+  shipments        Shipment[]
+  notifications    Notification[]
+}
+
+model QuoteRequest {
+  id                 String    @id @default(uuid())
+  requestNumber      String    @unique
+  userId             String?
+  user               User?     @relation(fields: [userId], references: [id])
+  clientName         String
+  clientPhone        String
+  clientEmail        String?
+  originCountry      String    @default("الصين")
+  supplierCity       String
+  supplierName       String?
+  supplierContact    String?   // Phone or WeChat ID
+  supplierAddress    String?
+  destinationPort    String
+  shippingType       String    // LCL, FCL
+  containerType      String?   // 20ft, 40ft, 40HC
+  containerCount     Int       @default(1)
+  packageCount       Int?
+  grossWeight        Float?    // KG
+  volumeCBM          Float?    // CBM
+  cargoType          String
+  needInspection     Boolean   @default(false)
+  needInsurance      Boolean   @default(false)
+  acidNumber         String?   // Egyptian Customs ACI Number (19 digits)
+  documentsJson      String?   // JSON list of uploaded docs
+  status             String    @default("PENDING") // PENDING, QUOTED, ACCEPTED, REJECTED
+  
+  // Quotation fields filled by Admin
+  quotedPriceUSD     Float?
+  seaFreightCost     Float?
+  originCharges      Float?
+  destCharges        Float?
+  extraServicesCost  Float?
+  estimatedTransitDays String?
+  quoteNotes         String?
+  quotedAt           DateTime?
+  
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  shipment           Shipment?
+}
+
+model Shipment {
+  id                 String             @id @default(uuid())
+  trackingNumber     String             @unique // e.g. VS-2026-1001
+  quoteRequestId     String?            @unique
+  quoteRequest       QuoteRequest?      @relation(fields: [quoteRequestId], references: [id])
+  userId             String?
+  user               User?              @relation(fields: [userId], references: [id])
+  clientName         String
+  clientPhone        String
+  
+  // Logistics Info
+  shippingType       String             // LCL, FCL
+  containerType      String?            // 20ft, 40ft, 40HC
+  containerNumber    String?
+  vesselName         String?
+  voyageNumber       String?
+  billOfLading       String?            // B/L
+  acidNumber         String?            // Egyptian Customs ACI Number (19 digits)
+  supplierCity       String             // e.g. Yiwu, Guangzhou
+  destinationPort    String             // e.g. Alexandria, Sokhna
+  cargoDescription   String
+  grossWeightKg      Float?
+  volumeCBM          Float?
+  packagesCount      Int?
+  
+  // Tracking Progress (1 to 11)
+  currentStageIndex  Int                @default(1)
+  currentStatusText  String             @default("تم استلام طلب الشحن")
+  estimatedArrival   DateTime?
+  
+  // Delivery Choice
+  deliveryType       String             @default("PORT_PICKUP") // PORT_PICKUP, WAREHOUSE_DELIVERY
+  warehouseAddress   String?
+  deliveryPhone      String?
+  deliveryCostUSD    Float?             @default(0)
+  
+  // Financial
+  totalAmountUSD     Float              @default(0)
+  paidAmountUSD      Float              @default(0)
+  paymentStatus      String             @default("UNPAID") // UNPAID, PARTIAL, PAID
+  
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  
+  stages             ShipmentStage[]
+  documents          ShipmentDocument[]
+}
+
+model ShipmentStage {
+  id           String    @id @default(uuid())
+  shipmentId   String
+  shipment     Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  stageIndex   Int       // 1 to 11
+  titleAr      String
+  titleEn      String
+  titleZh      String
+  description  String?
+  location     String?
+  isCompleted  Boolean   @default(false)
+  isCurrent    Boolean   @default(false)
+  completedAt  DateTime?
+  notes        String?
+  createdAt    DateTime  @default(now())
+}
+
+model ShipmentDocument {
+  id           String    @id @default(uuid())
+  shipmentId   String
+  shipment     Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  title        String
+  docType      String    // BL, INVOICE, PACKING_LIST, INSPECTION_PHOTO, CUSTOMS_RELEASE, OTHER
+  fileUrl      String
+  fileSize     String?
+  createdAt    DateTime  @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  type      String   @default("INFO") // QUOTE, SHIPMENT, STAGE, SYSTEM
+  createdAt DateTime @default(now())
+}

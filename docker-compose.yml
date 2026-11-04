@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  vision-shipping-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vision_shipping_prod
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=vision-shipping-secure-production-key-2026
+    volumes:
+      - ./prisma/dev.db:/app/prisma/dev.db
+      - ./public/uploads:/app/public/uploads

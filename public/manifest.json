@@ -1,0 +1,17 @@
+{
+  "name": "VISION SHIPPING - الشحن البحري من الصين إلى مصر",
+  "short_name": "VISION SHIPPING",
+  "description": "المنصة الرقمية المتخصصة في خدمات الشحن البحري، التتبع الجمركي، وحساب النولون من الصين إلى مصر.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1D37",
+  "theme_color": "#0A1D37",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
