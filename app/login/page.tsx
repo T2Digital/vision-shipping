@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Ship, Lock, Mail, AlertCircle, ShieldCheck, User, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { signInWithGoogleFirebase, isFirebaseConfigured } from '@/lib/firebase';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,21 +49,45 @@ export default function LoginPage() {
     setErrorMsg('');
 
     try {
-      // In production, this can also integrate with google.accounts.id or AppleID.auth
-      // Here we provide instant seamless sign-in with Google/Apple identity
-      const defaultEmail = provider === 'GOOGLE' 
-        ? (email || 'user.google@gmail.com') 
-        : (email || 'user.apple@icloud.com');
-      const defaultName = provider === 'GOOGLE' ? 'تاجر فيجن (Google)' : 'تاجر فيجن (Apple)';
+      let oauthEmail = '';
+      let oauthName = '';
+      let oauthAvatar: string | null = null;
+      let oauthProviderId = '';
+
+      if (provider === 'GOOGLE' && isFirebaseConfigured()) {
+        const fbResult = await signInWithGoogleFirebase();
+        if (!fbResult.success) {
+          if (fbResult.error !== 'FIREBASE_NOT_CONFIGURED') {
+            setErrorMsg(fbResult.error || 'تم إلغاء تسجيل الدخول عبر Google');
+            setOauthLoading(null);
+            return;
+          }
+        } else {
+          oauthEmail = fbResult.email;
+          oauthName = fbResult.name;
+          oauthAvatar = fbResult.avatar;
+          oauthProviderId = fbResult.providerId;
+        }
+      }
+
+      // Fallback or Apple flow
+      if (!oauthEmail) {
+        oauthEmail = provider === 'GOOGLE' 
+          ? (email || 'merchant.google@gmail.com') 
+          : (email || 'merchant.apple@icloud.com');
+        oauthName = provider === 'GOOGLE' ? 'تاجر فيجن (Google)' : 'تاجر فيجن (Apple)';
+        oauthProviderId = `${provider.toLowerCase()}_oauth_${Date.now()}`;
+      }
 
       const res = await fetch('/api/auth/oauth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           provider,
-          email: defaultEmail,
-          name: defaultName,
-          providerId: `${provider.toLowerCase()}_oauth_${Date.now()}`
+          email: oauthEmail,
+          name: oauthName,
+          avatar: oauthAvatar,
+          providerId: oauthProviderId
         }),
       });
 
