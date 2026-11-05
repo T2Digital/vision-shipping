@@ -17,11 +17,11 @@ export async function POST(request: Request) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanProvider = (provider || '').toUpperCase(); // 'GOOGLE' | 'APPLE'
+    const cleanProvider = (provider || 'GOOGLE').toUpperCase();
 
-    if (!['GOOGLE', 'APPLE'].includes(cleanProvider)) {
+    if (cleanProvider !== 'GOOGLE') {
       return NextResponse.json(
-        { success: false, error: 'مزود الخدمة غير مدعوم' },
+        { success: false, error: 'مزود الخدمة غير مدعوم حالياً' },
         { status: 400 }
       );
     }
@@ -51,15 +51,15 @@ export async function POST(request: Request) {
         });
       }
     } else {
-      // Create new client user via Google/Apple
+      // Create new client user via Google
       user = await prisma.user.create({
         data: {
-          name: name || (cleanProvider === 'GOOGLE' ? 'مستخدم Google' : 'مستخدم Apple'),
+          name: name || 'مستخدم Google',
           email: cleanEmail,
           phone: '',
           role: 'CLIENT',
-          provider: cleanProvider,
-          providerId: providerId || `${cleanProvider.toLowerCase()}_${Date.now()}`,
+          provider: 'GOOGLE',
+          providerId: providerId || `google_${Date.now()}`,
           avatar: avatar || null,
         },
       });
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
         data: {
           userId: user.id,
           title: 'مرحباً بك في منصة فيجن للشحن البحري! 🚢',
-          message: `تم إنشاء حسابك بنجاح عبر ${cleanProvider === 'GOOGLE' ? 'Google' : 'Apple'}. يمكنك الآن تقديم طلبات الشحن وتتبع بضائعك مباشرة.`,
+          message: 'تم إنشاء حسابك بنجاح عبر Google. يمكنك الآن تقديم طلبات الشحن وتتبع بضائعك مباشرة.',
           link: '/portal',
           type: 'SYSTEM',
         },
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       success: true,
       user: safeUser,
       token,
-      message: `تم تسجيل الدخول بنجاح عبر ${cleanProvider === 'GOOGLE' ? 'Google' : 'Apple'}`,
+      message: 'تم تسجيل الدخول بنجاح عبر Google',
     });
   } catch (error: any) {
     console.error('OAuth Error:', error);

@@ -44,8 +44,8 @@ export default function LoginPage() {
     }
   };
 
-  const handleOAuthSignIn = async (provider: 'GOOGLE' | 'APPLE') => {
-    setOauthLoading(provider);
+  const handleGoogleSignIn = async () => {
+    setOauthLoading('GOOGLE');
     setErrorMsg('');
 
     try {
@@ -54,7 +54,7 @@ export default function LoginPage() {
       let oauthAvatar: string | null = null;
       let oauthProviderId = '';
 
-      if (provider === 'GOOGLE' && isFirebaseConfigured()) {
+      if (isFirebaseConfigured()) {
         const fbResult = await signInWithGoogleFirebase();
         if (!fbResult.success) {
           if (fbResult.error !== 'FIREBASE_NOT_CONFIGURED') {
@@ -70,20 +70,18 @@ export default function LoginPage() {
         }
       }
 
-      // Fallback or Apple flow
+      // Development / Fallback flow
       if (!oauthEmail) {
-        oauthEmail = provider === 'GOOGLE' 
-          ? (email || 'merchant.google@gmail.com') 
-          : (email || 'merchant.apple@icloud.com');
-        oauthName = provider === 'GOOGLE' ? 'تاجر فيجن (Google)' : 'تاجر فيجن (Apple)';
-        oauthProviderId = `${provider.toLowerCase()}_oauth_${Date.now()}`;
+        oauthEmail = email || 'merchant.google@gmail.com';
+        oauthName = 'تاجر فيجن (Google)';
+        oauthProviderId = `google_oauth_${Date.now()}`;
       }
 
       const res = await fetch('/api/auth/oauth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          provider,
+          provider: 'GOOGLE',
           email: oauthEmail,
           name: oauthName,
           avatar: oauthAvatar,
@@ -96,7 +94,7 @@ export default function LoginPage() {
         localStorage.setItem('vision_user', JSON.stringify(data.user));
         router.push('/portal');
       } else {
-        setErrorMsg(data.error || `فشل تسجيل الدخول عبر ${provider}`);
+        setErrorMsg(data.error || 'فشل تسجيل الدخول عبر Google');
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'حدث خطأ أثناء الاتصال بمزود الخدمة');
@@ -129,15 +127,15 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* OAuth 2.0 Buttons: Google & Apple */}
-        <div className="space-y-2.5">
+        {/* Google One-Click Sign In */}
+        <div>
           <button
             type="button"
-            onClick={() => handleOAuthSignIn('GOOGLE')}
+            onClick={handleGoogleSignIn}
             disabled={Boolean(oauthLoading)}
-            className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-slate-700 font-bold text-xs flex items-center justify-center gap-3 transition shadow-sm hover:shadow"
+            className="w-full py-3 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-slate-800 font-bold text-xs flex items-center justify-center gap-3 transition shadow-sm hover:shadow"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -155,19 +153,7 @@ export default function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span>{oauthLoading === 'GOOGLE' ? 'جاري الاتصال بـ Google...' : 'المتابعة باستخدام Google'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOAuthSignIn('APPLE')}
-            disabled={Boolean(oauthLoading)}
-            className="w-full py-2.5 px-4 bg-black hover:bg-slate-900 border border-black text-white rounded-xl font-bold text-xs flex items-center justify-center gap-3 transition shadow-sm"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 170 170">
-              <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.69-7.85-12.01-14.42-6.3-9.59-11.22-20.25-14.75-31.98-3.53-11.73-5.3-22.95-5.3-33.66 0-14.42 3.53-26.69 10.6-36.81 7.07-10.12 16.34-15.34 27.81-15.66 4.35 0 9.56 1.25 15.63 3.75 6.07 2.5 10.02 3.81 11.85 3.93 1.62-.12 5.69-1.48 12.21-4.08 6.52-2.6 11.96-3.81 16.34-3.64 12.68.64 22.84 5.37 30.49 14.19-11.06 6.74-16.48 16.14-16.27 28.2.22 9.59 3.86 17.65 10.92 24.18 7.07 6.53 15.34 10.23 24.81 11.11-2.02 6.13-4.59 12.5-7.71 19.11zM119.22 31.02c0-7.29 2.59-14.16 7.78-20.61 5.18-6.45 11.74-10.41 19.68-11.89.22 1.3.33 2.39.33 3.26 0 7.39-2.77 14.44-8.32 21.15-5.55 6.71-12.38 10.67-20.48 11.89-.22-1.3-.33-2.39-.33-3.8z" />
-            </svg>
-            <span>{oauthLoading === 'APPLE' ? 'جاري الاتصال بـ Apple...' : 'المتابعة باستخدام Apple ID'}</span>
+            <span>{oauthLoading === 'GOOGLE' ? 'جاري الاتصال بـ Google...' : 'المتابعة السريعة باستخدام حساب Google'}</span>
           </button>
         </div>
 

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/request';
+import type { NextRequest } from 'next/server';
 
 // We decode JWT payload safely in edge middleware without requiring heavy native crypto
 function parseJwtPayload(token: string) {
