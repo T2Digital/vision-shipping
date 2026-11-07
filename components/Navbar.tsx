@@ -3,40 +3,39 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  Ship, 
-  Calculator, 
-  Search, 
-  User, 
-  ShieldCheck, 
-  Globe, 
-  Menu, 
-  X,
-  Phone,
+import {
+  Ship,
+  Calculator,
+  Search,
   Package,
-  Home,
+  ShieldCheck,
+  Globe,
   Bell,
+  Menu,
+  X,
+  User,
+  Phone,
+  Check,
+  Home,
   LogOut,
-  Check
+  ChevronDown
 } from 'lucide-react';
-import { useTranslation, Language } from '@/lib/i18n';
+import { useTranslation } from '@/lib/i18n';
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { lang, setLang, t } = useTranslation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Auth state
+  
   const [currentUser, setCurrentUser] = useState<any>(null);
-
-  // Notifications state
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
   useEffect(() => {
-    // Check logged in user from localStorage
+    // Check localStorage for logged-in user
     const savedUser = localStorage.getItem('vision_user');
     if (savedUser) {
       try {
@@ -46,7 +45,7 @@ export default function Navbar() {
       }
     }
 
-    // Fetch initial notifications
+    // Fetch notifications
     const fetchNotifications = async () => {
       try {
         const res = await fetch('/api/notifications');
@@ -61,7 +60,7 @@ export default function Navbar() {
     };
 
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 20000);
+    const interval = setInterval(fetchNotifications, 25000);
     return () => clearInterval(interval);
   }, []);
 
@@ -87,7 +86,7 @@ export default function Navbar() {
 
   const isStaff = currentUser && ['ADMIN', 'PRICING', 'OPERATIONS', 'FINANCE'].includes(currentUser.role);
 
-  // Dynamic Navigation Links strictly based on role
+  // Dynamic Navigation Links
   const navLinks = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/quote', label: t('navQuote'), icon: Calculator },
@@ -98,43 +97,44 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Bar for contact info & language */}
-      <div className="bg-navy-950 text-slate-300 text-xs py-1.5 px-4 border-b border-navy-800">
+      {/* Top Bar - Desktop Only (Hidden on Mobile to save screen space) */}
+      <div className="hidden md:block bg-navy-950 text-slate-300 text-xs py-1.5 px-4 border-b border-navy-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-gold-400 font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              {t('directLine')}
+              خط الشحن البحري المباشر: الصين 🇨🇳 ➔ مصر 🇪🇬
             </span>
-            <span className="hidden sm:inline-block text-slate-400">|</span>
-            <span className="hidden sm:flex items-center gap-1">
+            <span className="text-slate-600">|</span>
+            <span className="flex items-center gap-1 text-slate-400">
               <Phone className="w-3.5 h-3.5 text-gold-400" />
-              {t('customerSupport')}
+              خدمة العملاء: +20 100 000 0001
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {/* Live Language Selector */}
-            <div className="flex items-center gap-1 text-slate-300 bg-navy-900 px-2.5 py-0.5 rounded-full border border-navy-700 shadow-inner">
+            <div className="flex items-center gap-1 text-slate-300 bg-navy-900 px-2 py-0.5 rounded-full border border-navy-700 shadow-inner text-[11px]">
               <Globe className="w-3.5 h-3.5 text-gold-400" />
-              <button 
+              <button
                 type="button"
-                onClick={() => setLang('ar')} 
-                className={`px-1.5 rounded transition ${lang === 'ar' ? 'bg-gold-500 text-navy-950 font-bold' : 'hover:text-white'}`}>
+                onClick={() => setLang('ar')}
+                className={`px-2 py-0.5 rounded-full transition ${lang === 'ar' ? 'bg-gold-500 text-navy-950 font-black' : 'hover:text-white'}`}
+              >
                 العربية
               </button>
-              <span className="text-slate-600">/</span>
-              <button 
+              <button
                 type="button"
-                onClick={() => setLang('en')} 
-                className={`px-1.5 rounded transition ${lang === 'en' ? 'bg-gold-500 text-navy-950 font-bold' : 'hover:text-white'}`}>
+                onClick={() => setLang('en')}
+                className={`px-2 py-0.5 rounded-full transition ${lang === 'en' ? 'bg-gold-500 text-navy-950 font-black' : 'hover:text-white'}`}
+              >
                 EN
               </button>
-              <span className="text-slate-600">/</span>
-              <button 
+              <button
                 type="button"
-                onClick={() => setLang('zh')} 
-                className={`px-1.5 rounded transition ${lang === 'zh' ? 'bg-gold-500 text-navy-950 font-bold' : 'hover:text-white'}`}>
+                onClick={() => setLang('zh')}
+                className={`px-2 py-0.5 rounded-full transition ${lang === 'zh' ? 'bg-gold-500 text-navy-950 font-black' : 'hover:text-white'}`}
+              >
                 中文
               </button>
             </div>
@@ -142,28 +142,28 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Navbar */}
-      <header className="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-navy-800 shadow-lg text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+      {/* Main App Bar - Ultra Clean & Mobile Optimized */}
+      <header className="sticky top-0 z-40 bg-navy-950/95 backdrop-blur-xl border-b border-navy-800 shadow-lg text-white">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-20">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 flex items-center justify-center shadow-lg shadow-gold-500/20 group-hover:scale-105 transition-transform">
-                <Ship className="w-7 h-7 text-navy-950" />
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-gold-400 via-amber-500 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20 group-hover:scale-105 transition-transform">
+                <Ship className="w-5 h-5 sm:w-7 sm:h-7 text-navy-950" />
               </div>
               <div className="text-right">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xl font-black tracking-tight text-white">VISION</span>
-                  <span className="text-xl font-black text-gold-400">SHIPPING</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-base sm:text-xl font-black tracking-tight text-white">VISION</span>
+                  <span className="text-base sm:text-xl font-black text-gold-400">SHIPPING</span>
                 </div>
-                <p className="text-[11px] text-slate-300 tracking-wider font-medium">
-                  {t('brandTagline')}
+                <p className="text-[9px] sm:text-[11px] text-slate-300 tracking-wider font-medium hidden xs:block">
+                  منصة الشحن البحري • الصين ➔ مصر
                 </p>
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1">
+            {/* Desktop Navigation Links */}
+            <nav className="hidden md:flex items-center gap-1 bg-navy-900/60 p-1.5 rounded-2xl border border-navy-800">
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 const isActive = pathname === link.href;
@@ -190,18 +190,28 @@ export default function Navbar() {
             </nav>
 
             {/* Header Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Notification Bell with Badge */}
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              {/* Compact Mobile Language Switcher */}
+              <div className="md:hidden flex items-center bg-navy-900/80 border border-navy-800 rounded-xl p-0.5 text-[10px] font-bold">
+                <button
+                  onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+                  className="px-2 py-1 rounded-lg bg-gold-500 text-navy-950"
+                >
+                  {lang === 'ar' ? 'EN' : 'العربية'}
+                </button>
+              </div>
+
+              {/* Notification Bell */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-                  className="p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 relative transition"
+                  className="p-2 sm:p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-navy-800 text-slate-200 relative transition active:scale-95"
                   aria-label="Notifications"
                 >
-                  <Bell className="w-5 h-5 text-gold-400" />
+                  <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-gold-400" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center animate-pulse">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-red-500 text-white font-bold text-[9px] sm:text-[10px] rounded-full flex items-center justify-center animate-pulse">
                       {unreadCount}
                     </span>
                   )}
@@ -209,7 +219,7 @@ export default function Navbar() {
 
                 {/* Notifications Dropdown */}
                 {notifDropdownOpen && (
-                  <div className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-80 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-scaleIn">
+                  <div className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-72 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-scaleIn">
                     <div className="flex items-center justify-between border-b pb-2 mb-3">
                       <div className="flex items-center gap-2">
                         <Bell className="w-4 h-4 text-gold-600" />
@@ -231,27 +241,17 @@ export default function Navbar() {
                         notifications.map((n) => (
                           <div
                             key={n.id}
-                            className={`p-3 rounded-xl border text-xs transition ${
-                              n.isRead ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-amber-50/70 border-gold-300 font-semibold'
+                            className={`p-2.5 rounded-xl text-xs transition border ${
+                              n.isRead ? 'bg-slate-50 border-slate-100 text-slate-600' : 'bg-gold-50/50 border-gold-200 text-navy-950 font-medium'
                             }`}
                           >
-                            <div className="flex justify-between items-start gap-1">
-                              <strong className="text-navy-950 text-xs">{n.title}</strong>
-                              <span className="text-[10px] text-slate-400 font-mono">
-                                {new Date(n.createdAt).toLocaleDateString()}
+                            <div className="font-bold text-navy-950 flex items-center justify-between">
+                              <span>{n.title}</span>
+                              <span className="text-[10px] text-slate-400 font-normal">
+                                {new Date(n.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
                               </span>
                             </div>
-                            <p className="text-slate-600 mt-1 leading-relaxed text-[11px]">{n.message}</p>
-                            {n.link && (
-                              <Link
-                                href={n.link}
-                                onClick={() => setNotifDropdownOpen(false)}
-                                className="text-gold-700 hover:underline text-[10px] font-bold mt-1.5 flex items-center gap-1"
-                              >
-                                <span>عرض التفاصيل</span>
-                                <span>➔</span>
-                              </Link>
-                            )}
+                            <p className="text-[11px] text-slate-600 mt-0.5">{n.message}</p>
                           </div>
                         ))
                       ) : (
@@ -262,20 +262,23 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* User Account / Login State */}
+              {/* User Profile or Login Button */}
               {currentUser ? (
                 <div className="flex items-center gap-2">
                   <Link
                     href="/portal"
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-bold text-gold-400"
+                    className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 bg-navy-900 hover:bg-navy-800 border border-navy-800 rounded-xl transition text-xs font-bold text-gold-400"
                   >
-                    <User className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline-block truncate max-w-[100px]">{currentUser.name}</span>
+                    <div className="w-7 h-7 rounded-lg bg-gold-500 text-navy-950 flex items-center justify-center font-bold text-xs shrink-0">
+                      {currentUser.name ? currentUser.name.charAt(0) : 'U'}
+                    </div>
+                    <span className="hidden sm:inline-block max-w-[100px] truncate">{currentUser.name}</span>
                   </Link>
+
                   <button
                     onClick={handleLogout}
-                    title={t('navLogout')}
-                    className="p-2 rounded-xl bg-navy-800 hover:bg-red-950 hover:text-red-400 text-slate-400 transition"
+                    className="hidden sm:flex p-2 bg-navy-900 hover:bg-navy-800 border border-navy-800 text-slate-300 rounded-xl transition"
+                    title="تسجيل الخروج"
                   >
                     <LogOut className="w-4 h-4" />
                   </button>
@@ -283,29 +286,29 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-bold text-xs shadow-md transition"
+                  className="py-1.5 px-3 sm:py-2 sm:px-4 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-black text-xs sm:text-sm rounded-xl transition shadow-md flex items-center gap-1.5 active:scale-95"
                 >
-                  <User className="w-3.5 h-3.5" />
-                  <span>{t('navLogin')}</span>
+                  <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>دخول</span>
                 </Link>
               )}
 
-              {/* Mobile Menu Hamburger */}
-              <div className="flex md:hidden">
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="p-2 rounded-lg bg-navy-800 text-slate-300 hover:text-white focus:outline-none"
-                >
-                  {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                </button>
-              </div>
+              {/* Mobile Menu Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-2 rounded-xl bg-navy-900 border border-navy-800 text-slate-200 active:scale-95"
+                aria-label="القائمة"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5 text-gold-400" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
+        {/* Mobile Dropdown Menu Sheet */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-navy-950 border-b border-navy-800 px-4 pt-3 pb-6 space-y-2 animate-fadeIn">
+          <div className="md:hidden bg-navy-950/98 border-b border-navy-800 px-4 pt-3 pb-6 space-y-2 animate-fadeIn shadow-2xl">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
@@ -314,9 +317,9 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold ${
+                  className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition-all ${
                     isActive
-                      ? 'bg-gold-500 text-navy-950 font-bold'
+                      ? 'bg-gold-500 text-navy-950 shadow-lg'
                       : 'text-slate-200 hover:bg-navy-900'
                   }`}
                 >
@@ -325,61 +328,124 @@ export default function Navbar() {
                     <span>{link.label}</span>
                   </div>
                   {link.badge && (
-                    <span className="bg-emerald-500 text-white text-xs px-2 py-0.5 rounded font-mono">
+                    <span className="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-mono">
                       {link.badge}
                     </span>
                   )}
                 </Link>
               );
             })}
+
+            {/* Direct WhatsApp Call link in Mobile Drawer */}
+            <div className="pt-2 border-t border-navy-800 flex items-center justify-between px-2 text-xs text-slate-400">
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                متاحون الآن على واتساب
+              </span>
+              <a
+                href="https://wa.me/201000000001"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-400 font-bold hover:underline"
+              >
+                محادثة فورية 💬
+              </a>
+            </div>
           </div>
         )}
       </header>
 
-      {/* Mobile Bottom Navigation Bar (PWA Style) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-navy-950/95 backdrop-blur-lg border-t border-navy-800 py-2 px-3 flex items-center justify-around text-slate-400 shadow-2xl mobile-safe-area">
-        <Link 
-          href="/" 
-          className={`flex flex-col items-center gap-1 text-xs ${pathname === '/' ? 'text-gold-400 font-bold' : 'hover:text-slate-200'}`}>
-          <Home className="w-5 h-5" />
-          <span>{t('navHome')}</span>
-        </Link>
-        <Link 
-          href="/portal" 
-          className={`flex flex-col items-center gap-1 text-xs ${pathname === '/portal' ? 'text-gold-400 font-bold' : 'hover:text-slate-200'}`}>
-          <Package className="w-5 h-5" />
-          <span>{t('navPortal')}</span>
-        </Link>
-        <Link 
-          href="/quote" 
-          className="flex flex-col items-center -mt-6">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gold-500 to-amber-500 text-navy-950 flex items-center justify-center shadow-lg shadow-gold-500/40 border-4 border-navy-950">
-            <Calculator className="w-6 h-6" />
+      {/* ========================================================================= */}
+      {/* 📱 Mobile Bottom App Bar (Native App Dock with Elevated Center FAB) */}
+      {/* ========================================================================= */}
+      <nav 
+        aria-label="شريط التنقل السفلي للهواتف" 
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-navy-950/95 backdrop-blur-2xl border-t border-navy-800/80 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] shadow-2xl"
+      >
+        <div className="max-w-md mx-auto flex items-center justify-around relative">
+          {/* Tab 1: Home */}
+          <Link
+            href="/"
+            className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
+              pathname === '/' ? 'text-gold-400 font-black' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <div className={`p-1 rounded-xl transition ${pathname === '/' ? 'bg-gold-500/15' : ''}`}>
+              <Home className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] tracking-tight mt-0.5">الرئيسية</span>
+          </Link>
+
+          {/* Tab 2: Track */}
+          <Link
+            href="/track"
+            className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
+              pathname === '/track' ? 'text-gold-400 font-black' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <div className={`p-1 rounded-xl transition ${pathname === '/track' ? 'bg-gold-500/15' : ''}`}>
+              <Search className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] tracking-tight mt-0.5">تتبع</span>
+          </Link>
+
+          {/* Center Elevated Floating Action Button (FAB): Request Quote */}
+          <div className="relative -top-5 flex flex-col items-center">
+            <Link
+              href="/quote"
+              className="w-14 h-14 rounded-full bg-gradient-to-tr from-gold-500 via-amber-400 to-gold-300 text-navy-950 flex items-center justify-center shadow-xl shadow-gold-500/40 border-[3.5px] border-navy-950 transition-transform active:scale-90 hover:scale-105"
+              aria-label="طلب عرض سعر جديد"
+            >
+              <Calculator className="w-6 h-6 stroke-[2.5]" />
+            </Link>
+            <span className="text-[10px] font-black text-gold-400 tracking-tight mt-1">
+              طلب شحنة
+            </span>
           </div>
-          <span className="text-[11px] font-bold text-gold-400 mt-1">{t('navQuote')}</span>
-        </Link>
-        <Link 
-          href="/track" 
-          className={`flex flex-col items-center gap-1 text-xs ${pathname === '/track' ? 'text-gold-400 font-bold' : 'hover:text-slate-200'}`}>
-          <Search className="w-5 h-5" />
-          <span>{t('navTrack')}</span>
-        </Link>
-        {isStaff ? (
-          <Link 
-            href="/admin" 
-            className={`flex flex-col items-center gap-1 text-xs ${pathname === '/admin' ? 'text-gold-400 font-bold' : 'hover:text-slate-200'}`}>
-            <ShieldCheck className="w-5 h-5 text-gold-400" />
-            <span>{t('navAdmin')}</span>
+
+          {/* Tab 4: Portal */}
+          <Link
+            href={currentUser ? '/portal' : '/login'}
+            className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
+              pathname === '/portal' ? 'text-gold-400 font-black' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <div className={`p-1 rounded-xl transition ${pathname === '/portal' ? 'bg-gold-500/15' : ''}`}>
+              <Package className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] tracking-tight mt-0.5">شحناتي</span>
           </Link>
-        ) : (
-          <Link 
-            href={currentUser ? '/portal' : '/login'} 
-            className={`flex flex-col items-center gap-1 text-xs ${pathname === '/login' || pathname === '/portal' ? 'text-gold-400 font-bold' : 'hover:text-slate-200'}`}>
-            <User className="w-5 h-5" />
-            <span>{currentUser ? t('navPortal') : t('login')}</span>
-          </Link>
-        )}
-      </div>
+
+          {/* Tab 5: Admin or Profile */}
+          {isStaff ? (
+            <Link
+              href="/admin"
+              className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
+                pathname === '/admin' ? 'text-gold-400 font-black' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <div className={`p-1 rounded-xl transition ${pathname === '/admin' ? 'bg-gold-500/15' : ''}`}>
+                <ShieldCheck className="w-5 h-5 text-gold-400" />
+              </div>
+              <span className="text-[10px] tracking-tight mt-0.5">الإدارة</span>
+            </Link>
+          ) : (
+            <Link
+              href={currentUser ? '/portal' : '/login'}
+              className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
+                pathname === '/login' ? 'text-gold-400 font-black' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <div className={`p-1 rounded-xl transition ${pathname === '/login' ? 'bg-gold-500/15' : ''}`}>
+                <User className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] tracking-tight mt-0.5">
+                {currentUser ? 'حسابي' : 'دخول'}
+              </span>
+            </Link>
+          )}
+        </div>
+      </nav>
     </>
   );
 }

@@ -110,7 +110,7 @@ function TrackContent() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-28 sm:pb-12">
       {/* Search Header */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
         <div className="text-center max-w-xl mx-auto mb-6">

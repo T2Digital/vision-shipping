@@ -176,7 +176,7 @@ function QuoteFormContent() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-6 sm:py-8 pb-28 sm:pb-12">
       {/* Header */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 mb-3 shadow-lg">

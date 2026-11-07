@@ -1,17 +1,55 @@
 {
-  "name": "VISION SHIPPING - الشحن البحري من الصين إلى مصر",
-  "short_name": "VISION SHIPPING",
-  "description": "المنصة الرقمية المتخصصة في خدمات الشحن البحري، التتبع الجمركي، وحساب النولون من الصين إلى مصر.",
+  "id": "/",
+  "name": "VISION SHIPPING | فيجن للشحن البحري",
+  "short_name": "VISION",
+  "description": "المنصة الرقمية المتخصصة في خدمات الشحن البحري من الصين إلى مصر، التتبع اللوجستي الجمركي، وحساب النولون.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0A1D37",
   "theme_color": "#0A1D37",
-  "orientation": "portrait-primary",
+  "categories": ["business", "logistics", "shopping"],
+  "shortcuts": [
+    {
+      "name": "تتبع شحنتك",
+      "short_name": "تتبع",
+      "description": "تتبع خط سير ومراحل حاويتك وبضاعتك",
+      "url": "/track",
+      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+    },
+    {
+      "name": "طلب عرض سعر",
+      "short_name": "تسعير",
+      "description": "احسب تكلفة النولون البحري والحجم",
+      "url": "/quote",
+      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+    },
+    {
+      "name": "بوابة الشحنات",
+      "short_name": "شحناتي",
+      "description": "متابعة الشحنات وعروض الأسعار والماليات",
+      "url": "/portal",
+      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+    }
+  ],
   "icons": [
     {
       "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: 'VISION SHIPPING | فيجن للشحن البحري من الصين إلى مصر',
   description: 'منصة الشحن البحري الذكية من الصين إلى مصر - تتبع فوري، عروض أسعار دقيقة، وحلول لوجستية شاملة حتى باب مخزنك.',
   manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'VISION',
+  },
   icons: {
     icon: '/icon-192.png',
     apple: '/icon-192.png',
@@ -17,6 +22,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
