@@ -473,8 +473,8 @@ export default function RegionalMarketplacePage() {
                 onClick={() => setCategory(cat.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                   category === cat.id
-                    ? 'bg-navy-950 text-gold-400 shadow font-black'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 shadow font-black'
+                    : 'bg-[#041028]/80 border border-sky-400/20 text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 {cat.label}

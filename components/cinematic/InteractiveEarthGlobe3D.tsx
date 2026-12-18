@@ -253,13 +253,14 @@ export default function InteractiveEarthGlobe3D({
     if (!el) return;
 
     let map: maplibregl.Map;
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 520;
     try {
       map = new maplibregl.Map({
         container: el,
         style: LIVE_SATELLITE_MAP_STYLE,
-        center: [72.5, 22.5],
-        zoom: 1.78,
-        pitch: 22,
+        center: [75.5, 22.0],
+        zoom: isNarrow ? 1.28 : 1.66,
+        pitch: 20,
         bearing: 0,
         attributionControl: false,
       });
@@ -374,21 +375,33 @@ export default function InteractiveEarthGlobe3D({
 
     origChipMarkerRef.current?.remove();
     const origEl = createGlossyPortChipDOM(
-      lang === 'ar' ? `🇨🇳 ${orig.ar}` : `CN • ${orig.en}`,
+      lang === 'ar' ? `ميناء ${orig.ar}` : orig.en,
       'cyan',
       () => flySatelliteToChinaPort()
     );
-    origChipMarkerRef.current = new maplibregl.Marker({ element: origEl, anchor: 'bottom' })
+    origChipMarkerRef.current = new maplibregl.Marker({
+      element: origEl,
+      anchor: 'bottom-right',
+      offset: [6, -6],
+    })
       .setLngLat([orig.lng, orig.lat])
       .addTo(map);
 
     destChipMarkerRef.current?.remove();
+    const shortDestAr =
+      selectedCountry === 'EG' ? 'السخنة • الإسكندرية' : dest.portAr;
+    const shortDestEn =
+      selectedCountry === 'EG' ? 'Sokhna • Alexandria' : dest.portEn;
     const destEl = createGlossyPortChipDOM(
-      lang === 'ar' ? `⚓ ${dest.portAr}` : `⚓ ${dest.portEn}`,
+      lang === 'ar' ? `⚓ ${shortDestAr}` : `⚓ ${shortDestEn}`,
       'gold',
       () => flySatelliteToDestPort()
     );
-    destChipMarkerRef.current = new maplibregl.Marker({ element: destEl, anchor: 'bottom' })
+    destChipMarkerRef.current = new maplibregl.Marker({
+      element: destEl,
+      anchor: 'bottom-left',
+      offset: [-6, -6],
+    })
       .setLngLat([dest.lng, dest.lat])
       .addTo(map);
 
@@ -509,10 +522,11 @@ export default function InteractiveEarthGlobe3D({
     setViewCamera('GLOBE');
     progressRef.current = 0.38;
     setVoyageProgress(0.38);
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 520;
     mapRef.current?.flyTo({
-      center: [72.5, 22.5],
-      zoom: 1.78,
-      pitch: 22,
+      center: [75.5, 22.0],
+      zoom: isNarrow ? 1.28 : 1.66,
+      pitch: 20,
       bearing: 0,
       duration: 1450,
     });
@@ -596,40 +610,44 @@ export default function InteractiveEarthGlobe3D({
       >
         <div ref={mapElRef} dir="ltr" className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-        {/* Top-Start Live Satellite Telemetry Chip */}
-        <div className="pointer-events-none absolute top-3 start-3 z-10 rim-lit-capsule px-3 py-1 rounded-full text-[10px] font-bold text-sky-100 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>
-            {tx('قمر صناعي حي 3D • اسحب وكبّر للأرصفة', 'Live 3D Satellite • Drag & Zoom to Docks')}
-          </span>
-        </div>
+        {/* Top Bar Inside Globe: Live Satellite Badge + Sleek Top-Corner Zoom/Expand Controls (zero collision with equatorial ports!) */}
+        <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between gap-2">
+          <div className="rim-lit-capsule px-2.5 py-1 rounded-full text-[10px] font-bold text-sky-100 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+            <span className="hidden sm:inline">
+              {tx('قمر صناعي حي 3D • اسحب وكبّر للأرصفة', 'Live 3D Satellite • Drag & Zoom to Docks')}
+            </span>
+            <span className="sm:hidden">
+              {tx('قمر صناعي حي 3D', 'Live 3D Satellite')}
+            </span>
+          </div>
 
-        {/* Floating In-Place Zoom + / - & Expand Controls */}
-        <div className="absolute end-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5">
-          <button
-            type="button"
-            onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
-            title={tx('تقريب القمر الصناعي', 'Zoom In Satellite')}
-            className="p-2 rounded-xl rim-lit-capsule text-sky-100 hover:text-gold-300 transition"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
-            title={tx('تبعيد القمر الصناعي', 'Zoom Out Satellite')}
-            className="p-2 rounded-xl rim-lit-capsule text-sky-100 hover:text-gold-300 transition"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setExpandedInHero((v) => !v)}
-            title={tx('توسيع مساحة الكرة', 'Expand Globe Height')}
-            className="p-2 rounded-xl rim-lit-capsule text-gold-300 hover:bg-gold-400 hover:text-navy-950 transition"
-          >
-            {expandedInHero ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
+          <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
+              title={tx('تقريب القمر الصناعي', 'Zoom In Satellite')}
+              className="p-1.5 rounded-full text-sky-100 hover:bg-white/10 hover:text-gold-300 transition"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomOut({ duration: 350 })}
+              title={tx('تبعيد القمر الصناعي', 'Zoom Out Satellite')}
+              className="p-1.5 rounded-full text-sky-100 hover:bg-white/10 hover:text-gold-300 transition"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExpandedInHero((v) => !v)}
+              title={tx('توسيع مساحة الكرة', 'Expand Globe Height')}
+              className="p-1.5 rounded-full text-gold-300 hover:bg-gold-400 hover:text-navy-950 transition"
+            >
+              {expandedInHero ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+          </div>
         </div>
 
         {/* Bottom-Overlay Origin China Ports Strip inside the Globe Frame */}

@@ -122,7 +122,7 @@ export default function LoginPage() {
       {/* Live 3D WebGL Maritime Wave & Trade Constellation Scene */}
       <MaritimeNetworkBg3D variant="gold" />
 
-      <div className="relative z-10 max-w-md w-full bg-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-sky-300/40 space-y-6">
+      <div className="relative z-10 max-w-md w-full rim-lit-card rounded-3xl p-7 sm:p-8 shadow-2xl space-y-6 text-white">
         {/* Header */}
         <div className="text-center">
           <div className="w-16 h-16 rounded-2xl bg-navy-950 border border-gold-400/40 flex items-center justify-center mx-auto mb-3 shadow-gold-glow">

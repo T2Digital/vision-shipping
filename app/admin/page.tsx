@@ -47,6 +47,7 @@ import { useTranslation } from '@/lib/i18n';
 import { evaluateStageGovernance } from '@/lib/governance';
 import CommandPalette from '@/components/futuristic/CommandPalette';
 import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabelModal';
+import CountryFlag from '@/components/ui/CountryFlag';
 
 const WarehouseScannerHUD = dynamic(
   () => import('@/components/futuristic/WarehouseScannerHUD'),
@@ -824,7 +825,7 @@ export default function EnterpriseAdminERP() {
       {/* ========================================================================= */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Command Header */}
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+        <header className="sticky top-0 z-30 luminous-blue-bar border-b border-sky-400/25 px-3 sm:px-6 py-3 flex items-center justify-between gap-2.5 text-white">
           <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-md">
             <button
               type="button"
@@ -938,10 +939,10 @@ export default function EnterpriseAdminERP() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-navy-950">
+                  <h1 className="text-xl sm:text-2xl font-black text-white drop-shadow">
                     {tx('مركز المؤشرات والتقارير التنفيذية', 'Executive Analytics & Operations Overview')}
                   </h1>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-sky-200/85 mt-0.5">
                     {tx(
                       'متابعة حية للشحن البحري، متجر المصانع الإقليمي، والتدفقات المالية',
                       'Real-time telemetry across sea freight, regional factory marketplace, and revenue'
@@ -951,7 +952,7 @@ export default function EnterpriseAdminERP() {
                 <button
                   type="button"
                   onClick={handleExportCSV}
-                  className="py-2.5 px-5 rounded-xl bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs shadow flex items-center gap-2 self-start"
+                  className="py-2.5 px-5 rounded-xl rim-lit-capsule hover:border-gold-400 text-gold-300 font-black text-xs shadow flex items-center gap-2 self-start"
                 >
                   <Download className="w-4 h-4" />
                   <span>{tx('تصدير التقرير الشامل Excel / CSV', 'Export Master CSV Report')}</span>
@@ -967,46 +968,46 @@ export default function EnterpriseAdminERP() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-1">
-                    <span className="text-xs text-slate-400 font-bold block">
+                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
+                    <span className="text-xs text-sky-200/80 font-bold block">
                       {tx('إجمالي حجم الأعمال', 'Total Gross Volume')}
                     </span>
-                    <div className="text-2xl font-black text-navy-950 font-mono ltr-num block">
+                    <div className="text-2xl font-black text-gold-300 font-mono ltr-num block">
                       ${totalRevenueUSD.toLocaleString()}
                     </div>
-                    <span className="text-[11px] text-emerald-600 font-bold block">
+                    <span className="text-[11px] text-emerald-300 font-bold block">
                       {tx('محصّل:', 'Collected:')} <span className="ltr-num">${totalCollectedUSD.toLocaleString()}</span>
                     </span>
                   </div>
 
-                  <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-1">
-                    <span className="text-xs text-slate-400 font-bold block">
+                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
+                    <span className="text-xs text-sky-200/80 font-bold block">
                       {tx('الشحنات البحرية النشطة', 'Active Sea Shipments')}
                     </span>
-                    <div className="text-2xl font-black text-navy-950 ltr-num block">{shipments.length}</div>
-                    <span className="text-[11px] text-blue-600 font-bold block">
+                    <div className="text-2xl font-black text-white ltr-num block">{shipments.length}</div>
+                    <span className="text-[11px] text-sky-300 font-bold block">
                       {containers.length} {tx('حاويات أم مجمعة', 'LCL Master Containers')}
                     </span>
                   </div>
 
-                  <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-1">
-                    <span className="text-xs text-slate-400 font-bold block">
+                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
+                    <span className="text-xs text-sky-200/80 font-bold block">
                       {tx('طلبات متجر الموردين', 'Marketplace Orders')}
                     </span>
-                    <div className="text-2xl font-black text-navy-950 ltr-num block">{orders.length}</div>
-                    <span className="text-[11px] text-amber-600 font-bold block">
+                    <div className="text-2xl font-black text-white ltr-num block">{orders.length}</div>
+                    <span className="text-[11px] text-gold-300 font-bold block">
                       {products.length} {tx('منتج في 3 دول', 'Products across 3 countries')}
                     </span>
                   </div>
 
-                  <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-1">
-                    <span className="text-xs text-slate-400 font-bold block">
+                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
+                    <span className="text-xs text-sky-200/80 font-bold block">
                       {tx('طلبات تسعير قيد الانتظار', 'Pending Quote Requests')}
                     </span>
-                    <div className="text-2xl font-black text-amber-600 ltr-num block">
+                    <div className="text-2xl font-black text-amber-400 ltr-num block">
                       {quotes.filter((q) => q.status === 'PENDING').length}
                     </div>
-                    <span className="text-[11px] text-slate-500 font-bold block">
+                    <span className="text-[11px] text-slate-300 font-bold block">
                       {tx('إجمالي العروض:', 'Total Quotes:')} {quotes.length}
                     </span>
                   </div>
@@ -1026,10 +1027,10 @@ export default function EnterpriseAdminERP() {
                   const regOrders = orders.filter((o) => o.countryCode === reg.code).length;
                   const regCouriers = couriers.filter((c) => c.countryCode === reg.code).length;
                   return (
-                    <div key={reg.code} className="bg-navy-950 text-white p-5 rounded-3xl border border-navy-800 space-y-2">
+                    <div key={reg.code} className="rim-lit-card text-white p-5 rounded-3xl space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-black text-sm flex items-center gap-2">
-                          <span className="text-lg">{reg.flag}</span> {reg.name}
+                          <CountryFlag code={reg.code} className="w-5 h-3.5" /> {reg.name}
                         </span>
                         <span className="text-[11px] font-mono text-gold-400 ltr-num whitespace-nowrap">
                           $1 = {reg.rate}

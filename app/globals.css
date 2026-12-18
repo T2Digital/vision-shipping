@@ -12,6 +12,10 @@
   --champagne-gold: #E5C158;
 }
 
+html {
+  color-scheme: dark;
+}
+
 html, body {
   overscroll-behavior-y: none;
   overflow-x: clip;
@@ -35,7 +39,7 @@ html[dir="ltr"] body {
 
 body {
   background-color: #020816;
-  color: #061636;
+  color: #F8FAFC;
   top: 0 !important;
 }
 
@@ -164,15 +168,114 @@ body {
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease, box-shadow 0.32s ease;
 }
 
-/* Global Liquid-Glass Upgrade for Cards, Windows & Buttons across All Pages */
-.vision-liquid-universe .bg-white {
-  background: linear-gradient(165deg, rgba(248, 251, 255, 0.93) 0%, rgba(238, 245, 255, 0.89) 100%);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border-color: rgba(125, 211, 252, 0.42);
+.dark-sapphire-glass-strong {
+  background: linear-gradient(160deg, rgba(6, 22, 54, 0.94) 0%, rgba(2, 9, 24, 0.97) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
-    0 24px 55px -14px rgba(1, 6, 18, 0.78),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    0 28px 65px -12px rgba(1, 6, 18, 0.92),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.25);
+}
+
+/* ========================================================================= */
+/* 🌌 UNIFIED SMOKED DARK-SAPPHIRE LIQUID-GLASS SYSTEM ACROSS ALL PAGES      */
+/*    (Excludes .thermal-paper-modal so printable 4x6 barcode labels stay    */
+/*     pure black-on-white for physical laser/camera barcode scanners)       */
+/* ========================================================================= */
+.vision-liquid-universe :is(.bg-white, .bg-white\/95, .bg-white\/90):not(.thermal-paper-modal):not(.thermal-paper-modal *) {
+  background: linear-gradient(160deg, rgba(7, 25, 60, 0.84) 0%, rgba(3, 11, 29, 0.92) 100%);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border-color: rgba(125, 211, 252, 0.26);
+  box-shadow:
+    0 22px 50px -14px rgba(1, 6, 18, 0.85),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.vision-liquid-universe :is(.bg-slate-50, .bg-slate-50\/60, .bg-slate-100, .bg-navy-50):not(.thermal-paper-modal *) {
+  background: rgba(4, 15, 38, 0.76);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+.vision-liquid-universe :is(.hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover, .hover\:bg-slate-200:hover):not(.thermal-paper-modal *) {
+  background: rgba(12, 38, 86, 0.85);
+}
+
+.vision-liquid-universe :is(.bg-emerald-50):not(.thermal-paper-modal *) {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #A7F3D0;
+}
+
+.vision-liquid-universe :is(.bg-gold-50, .bg-gold-50\/60, .bg-amber-50):not(.thermal-paper-modal *) {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.52);
+  color: #FEF08A;
+}
+
+.vision-liquid-universe :is(.bg-red-50, .bg-rose-50):not(.thermal-paper-modal *) {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #FECACA;
+}
+
+.vision-liquid-universe :is(.bg-blue-50, .bg-sky-50):not(.thermal-paper-modal *) {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #BAE6FD;
+}
+
+.vision-liquid-universe :is(.border-slate-100, .border-slate-200, .border-slate-300):not(.thermal-paper-modal *) {
+  border-color: rgba(125, 211, 252, 0.22);
+}
+
+.vision-liquid-universe :is(.divide-slate-100 > :not([hidden]) ~ :not([hidden]), .divide-slate-200 > :not([hidden]) ~ :not([hidden])):not(.thermal-paper-modal *) {
+  border-color: rgba(125, 211, 252, 0.16);
+}
+
+/* High-Contrast Luminous Typography on Smoked Dark-Sapphire Glass (Preserves dark-navy text on bright Gold/Emerald/Cyan buttons!) */
+.vision-liquid-universe :is(.text-navy-950, .text-navy-900, .text-slate-900, .text-slate-800):not(.thermal-paper-modal):not(.thermal-paper-modal *):not([class*="from-gold"]):not([class*="from-amber"]):not([class*="from-emerald"]):not([class*="from-teal"]):not([class*="bg-gold-3"]):not([class*="bg-gold-4"]):not([class*="bg-gold-5"]):not([class*="bg-amber-3"]):not([class*="bg-amber-4"]):not([class*="bg-amber-5"]):not([class*="bg-emerald-3"]):not([class*="bg-emerald-4"]):not([class*="bg-emerald-5"]):not([class*="bg-sky-3"]):not([class*="bg-sky-4"]):not([class*="bg-teal-"]) {
+  color: #F8FAFC;
+}
+
+.vision-liquid-universe :is(.text-slate-700, .text-slate-600, .text-slate-500):not(.thermal-paper-modal *) {
+  color: #CBD5E1;
+}
+
+.vision-liquid-universe :is(.text-gold-600, .text-gold-700, .text-amber-600, .text-amber-700, .text-amber-800):not(.thermal-paper-modal *) {
+  color: #FBBF24;
+}
+
+.vision-liquid-universe :is(.text-emerald-600, .text-emerald-700, .text-emerald-800):not(.thermal-paper-modal *) {
+  color: #34D399;
+}
+
+.vision-liquid-universe :is(.text-blue-600, .text-blue-700):not(.thermal-paper-modal *) {
+  color: #38BDF8;
+}
+
+.vision-liquid-universe :is(.text-red-600, .text-red-700):not(.thermal-paper-modal *) {
+  color: #FCA5A5;
+}
+
+.vision-liquid-universe .hover\:text-navy-950:hover:not(.thermal-paper-modal *) {
+  color: #030B1E;
+}
+
+/* Unified Recessed Sapphire Inputs, Selects & Textareas */
+.vision-liquid-universe :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.bg-transparent):not(.thermal-paper-modal *) {
+  background-color: rgba(3, 12, 32, 0.86);
+  color: #F8FAFC;
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.vision-liquid-universe :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.thermal-paper-modal *)::placeholder {
+  color: #94A3B8;
+}
+
+.vision-liquid-universe select option {
+  background-color: #041028;
+  color: #F8FAFC;
 }
 
 button, a.rounded-xl, a.rounded-2xl, a.rounded-full {

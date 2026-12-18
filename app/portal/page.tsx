@@ -378,8 +378,8 @@ export default function ClientPortalPage() {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar">
+      {/* Navigation Tabs (Smoked Dark-Sapphire Liquid-Glass Capsule) */}
+      <div className="rim-lit-capsule p-1.5 rounded-2xl flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {[
           {
             id: 'shipments',
@@ -398,7 +398,7 @@ export default function ClientPortalPage() {
           },
           {
             id: 'shipping_mark',
-            label: tx('بطاقة ماركة الشحن 3D ومخازن الصين 🇨🇳', '3D VIP Shipping Mark & China Hubs 🇨🇳'),
+            label: tx('بطاقة ماركة الشحن 3D ومخازن الصين', '3D VIP Shipping Mark & China Hubs'),
             icon: Warehouse,
           },
           {
@@ -420,10 +420,12 @@ export default function ClientPortalPage() {
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
               className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-                active ? 'bg-navy-950 text-gold-400 shadow-md font-black' : 'text-slate-600 hover:bg-slate-100'
+                active
+                  ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-md font-black'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className={`w-4 h-4 ${active ? 'text-navy-950' : 'text-gold-400'}`} />
               <span>{tab.label}</span>
             </button>
           );

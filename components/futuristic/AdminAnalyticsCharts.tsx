@@ -81,10 +81,10 @@ export default function AdminAnalyticsCharts({
     return {
       market:
         code === 'EG'
-          ? tx('مصر 🇪🇬', 'Egypt 🇪🇬')
+          ? tx('مصر (EGP)', 'Egypt (EGP)')
           : code === 'SA'
-          ? tx('السعودية 🇸🇦', 'Saudi 🇸🇦')
-          : tx('الإمارات 🇦🇪', 'UAE 🇦🇪'),
+          ? tx('السعودية (SAR)', 'Saudi (SAR)')
+          : tx('الإمارات (AED)', 'UAE (AED)'),
       freightUSD,
       marketUSD,
     };
@@ -93,10 +93,10 @@ export default function AdminAnalyticsCharts({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {/* Chart 1: Cargo Volume (CBM) Flow across Maritime Phases */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div className="rim-lit-card rounded-3xl p-5 space-y-3 text-white">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-black text-navy-950">
-            <Activity className="w-4 h-4 text-gold-500" />
+          <div className="flex items-center gap-2 text-xs font-black text-white">
+            <Activity className="w-4 h-4 text-gold-400" />
             <span>
               {tx(
                 'توزيع تدفق الحجم التشغيلي (CBM) عبر مراحل الأسطول',
@@ -104,7 +104,7 @@ export default function AdminAnalyticsCharts({
               )}
             </span>
           </div>
-          <span className="text-[10px] font-mono text-emerald-600 font-bold">LIVE TELEMETRY</span>
+          <span className="text-[10px] font-mono text-emerald-300 font-bold">LIVE TELEMETRY</span>
         </div>
 
         <div className="w-full h-56" dir="ltr">
@@ -112,21 +112,21 @@ export default function AdminAnalyticsCharts({
             <AreaChart data={stageDistribution} margin={{ top: 10, right: 24, left: -12, bottom: 2 }}>
               <defs>
                 <linearGradient id="goldAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.55} />
-                  <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.04} />
+                  <stop offset="5%" stopColor="#FBBF24" stopOpacity={0.62} />
+                  <stop offset="95%" stopColor="#FBBF24" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(125, 211, 252, 0.16)" />
               <XAxis
                 dataKey="phase"
                 padding={{ left: 22, right: 26 }}
-                tick={{ fontSize: 10, fill: '#334155', fontWeight: 700 }}
+                tick={{ fontSize: 10, fill: '#BAE6FD', fontWeight: 700 }}
               />
-              <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+              <YAxis tick={{ fontSize: 10, fill: '#94A3B8' }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#040B16',
-                  borderColor: '#D4AF37',
+                  backgroundColor: '#040F26',
+                  borderColor: '#FBBF24',
                   borderRadius: '14px',
                   color: '#FFFFFF',
                   fontSize: '12px',
@@ -136,7 +136,7 @@ export default function AdminAnalyticsCharts({
                 type="monotone"
                 dataKey="cbm"
                 name="Volume (CBM)"
-                stroke="#D4AF37"
+                stroke="#FBBF24"
                 strokeWidth={3}
                 fill="url(#goldAreaGrad)"
               />
@@ -146,10 +146,10 @@ export default function AdminAnalyticsCharts({
       </div>
 
       {/* Chart 2: Dual-Engine Revenue (Sea Freight vs Supplier Marketplace) across EG / SA / AE */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div className="rim-lit-card rounded-3xl p-5 space-y-3 text-white">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-black text-navy-950">
-            <Globe2 className="w-4 h-4 text-emerald-500" />
+          <div className="flex items-center gap-2 text-xs font-black text-white">
+            <Globe2 className="w-4 h-4 text-emerald-400" />
             <span>
               {tx(
                 'مقارنة حجم الأعمال الإقليمي (الشحن البحري vs متجر المصانع USD)',
@@ -157,26 +157,26 @@ export default function AdminAnalyticsCharts({
               )}
             </span>
           </div>
-          <span className="text-[10px] font-mono text-gold-600 font-bold">EG • SA • AE</span>
+          <span className="text-[10px] font-mono text-gold-300 font-bold">EG • SA • AE</span>
         </div>
 
         <div className="w-full h-56" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={regionalPerformance} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-              <XAxis dataKey="market" tick={{ fontSize: 11, fill: '#0F172A', fontWeight: 800 }} />
-              <YAxis tick={{ fontSize: 10, fill: '#64748B' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(125, 211, 252, 0.16)" />
+              <XAxis dataKey="market" tick={{ fontSize: 11, fill: '#BAE6FD', fontWeight: 800 }} />
+              <YAxis tick={{ fontSize: 10, fill: '#94A3B8' }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#040B16',
-                  borderColor: '#34D399',
+                  backgroundColor: '#040F26',
+                  borderColor: '#38BDF8',
                   borderRadius: '14px',
                   color: '#FFFFFF',
                   fontSize: '12px',
                 }}
               />
-              <Bar dataKey="freightUSD" name="Sea Freight ($)" fill="#0D213F" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="marketUSD" name="Factory Market ($)" fill="#10B981" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="freightUSD" name="Sea Freight ($)" fill="#38BDF8" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="marketUSD" name="Factory Market ($)" fill="#34D399" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

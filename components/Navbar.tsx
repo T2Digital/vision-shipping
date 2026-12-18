@@ -294,16 +294,16 @@ export default function Navbar() {
                 </button>
 
                 {notifDropdownOpen && (
-                  <div className="absolute end-0 mt-2 w-72 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-slideDown">
-                    <div className="flex items-center justify-between border-b pb-2 mb-3">
+                  <div className="absolute end-0 mt-2 w-72 sm:w-96 dark-sapphire-glass-strong text-white rounded-2xl shadow-2xl border border-sky-400/30 p-4 z-50 animate-slideDown">
+                    <div className="flex items-center justify-between border-b border-sky-400/20 pb-2.5 mb-3">
                       <div className="flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-gold-600" />
-                        <h4 className="font-bold text-sm text-navy-950">{t('notifications')}</h4>
+                        <Bell className="w-4 h-4 text-gold-400" />
+                        <h4 className="font-bold text-sm text-white">{t('notifications')}</h4>
                       </div>
                       {unreadCount > 0 && (
                         <button
                           onClick={handleMarkAllRead}
-                          className="text-xs text-gold-600 hover:underline font-semibold flex items-center gap-1"
+                          className="text-xs text-gold-400 hover:text-gold-300 font-semibold flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
                           {t('markAllRead')}
@@ -318,20 +318,20 @@ export default function Navbar() {
                             key={n.id}
                             className={`p-2.5 rounded-xl text-xs transition border ${
                               n.isRead
-                                ? 'bg-slate-50 border-slate-100 text-slate-600'
-                                : 'bg-gold-50 border-gold-200 text-navy-950 font-medium'
+                                ? 'bg-[#061838]/75 border-sky-400/15 text-slate-300'
+                                : 'bg-gold-500/15 border-gold-400/40 text-white font-medium'
                             }`}
                           >
-                            <div className="font-bold text-navy-950 flex items-center justify-between gap-2">
+                            <div className="font-bold text-white flex items-center justify-between gap-2">
                               <span className="truncate">{n.title}</span>
-                              <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                              <span className="text-[10px] text-sky-300/80 font-mono shrink-0">
                                 {new Date(n.createdAt).toLocaleTimeString([], {
                                   hour: '2-digit',
                                   minute: '2-digit',
                                 })}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-600 mt-0.5">{n.message}</p>
+                            <p className="text-[11px] text-slate-300 mt-0.5">{n.message}</p>
                           </div>
                         ))
                       ) : (
@@ -352,8 +352,8 @@ export default function Navbar() {
                     <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-black text-xs shrink-0">
                       {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
                     </div>
-                    <span className="hidden xl:inline-block max-w-[110px] truncate">
-                      {currentUser.name}
+                    <span className="hidden xl:inline-block max-w-[140px] truncate">
+                      {String(currentUser.name || '').split(' - ')[0]}
                     </span>
                   </Link>
 
@@ -448,14 +448,14 @@ export default function Navbar() {
             <span className="text-[10px] mt-0.5">{tx('المتجر', 'Market', '商城')}</span>
           </Link>
 
-          <div className="relative -top-5 flex flex-col items-center">
+          <div className="relative -top-3 flex flex-col items-center">
             <Link
               href="/quote"
-              className="w-14 h-14 rounded-full bg-gradient-to-tr from-gold-500 via-gold-300 to-amber-400 text-navy-950 flex items-center justify-center shadow-gold-glow border-[3.5px] border-navy-950 transition-transform active:scale-90"
+              className="w-12 h-12 rounded-full bg-gradient-to-tr from-gold-500 via-gold-300 to-amber-400 text-navy-950 flex items-center justify-center shadow-gold-glow border-[3px] border-navy-950 transition-transform active:scale-90"
             >
-              <Calculator className="w-6 h-6 stroke-[2.5]" />
+              <Calculator className="w-5 h-5 stroke-[2.5]" />
             </Link>
-            <span className="text-[10px] font-black text-gold-300 mt-1">
+            <span className="text-[10px] font-black text-gold-300 mt-0.5">
               {tx('طلب شحنة', 'Quote', '报价')}
             </span>
           </div>
@@ -478,7 +478,13 @@ export default function Navbar() {
                 : 'text-slate-400'
             }`}
           >
-            {isStaff ? <ShieldCheck className="w-5 h-5 text-gold-400" /> : <User className="w-5 h-5" />}
+            {isStaff ? (
+              <ModernErpShieldIcon className="w-5 h-5" />
+            ) : currentUser ? (
+              <ModernPortalCubeIcon className="w-5 h-5" />
+            ) : (
+              <User className="w-5 h-5" />
+            )}
             <span className="text-[10px] mt-0.5">
               {isStaff
                 ? tx('الإدارة', 'ERP', '后台')

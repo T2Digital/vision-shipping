@@ -184,7 +184,7 @@ function TrackContent() {
 
         <form
           onSubmit={handleSearchSubmit}
-          className="flex items-center rounded-full bg-white/95 p-1.5 max-w-lg mx-auto shadow-[0_14px_38px_rgba(1,6,18,0.65)]"
+          className="flex items-center rounded-full bg-[#030D24]/85 border border-sky-400/35 p-1.5 max-w-lg mx-auto shadow-[0_14px_38px_rgba(1,6,18,0.75)] focus-within:border-gold-400 transition"
         >
           <input
             type="text"
@@ -192,7 +192,7 @@ function TrackContent() {
             placeholder={t('trackInputPlaceholder')}
             value={trackingInput}
             onChange={(e) => setTrackingInput(e.target.value)}
-            className="flex-1 py-2.5 px-4 bg-transparent outline-none font-black text-navy-950 text-sm uppercase placeholder:normal-case"
+            className="flex-1 min-w-0 py-2.5 px-4 bg-transparent outline-none font-black text-white placeholder:text-slate-300/80 text-sm uppercase placeholder:normal-case"
           />
           <button
             type="submit"
@@ -377,7 +377,7 @@ function TrackContent() {
             <div className="mt-6 pt-4 border-t border-navy-800 flex items-center justify-between text-xs text-slate-300">
               <span className="flex items-center gap-1.5">
                 <Anchor className="w-4 h-4 text-gold-400" />
-                {tx('من:', 'Origin:')} {localizeLogisticsText(shipment.supplierCity, lang, 'general')} (🇨🇳)
+                {tx('من:', 'Origin:')} {localizeLogisticsText(shipment.supplierCity, lang, 'general')}
               </span>
               <span className="text-gold-400 font-bold">══════ 🚢 ══════</span>
               <span className="flex items-center gap-1.5">
@@ -548,7 +548,7 @@ function TrackContent() {
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-xl bg-white border text-navy-900 hover:bg-gold-50 hover:text-gold-700 transition"
+                        className="p-2 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-200 hover:bg-gold-400 hover:text-navy-950 transition"
                         title={tx('عرض / تحميل', 'Download')}
                       >
                         <Download className="w-4 h-4" />

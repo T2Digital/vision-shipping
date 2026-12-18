@@ -27,7 +27,7 @@ export default function ClientAppWrapper({ children }: { children: React.ReactNo
       <ToastProvider>
         <LiveMaritimeBackdrop />
         {isAdminRoute ? (
-          <main className="min-h-screen relative z-10">{children}</main>
+          <main className="vision-liquid-universe min-h-screen relative z-10">{children}</main>
         ) : (
           <div className="vision-liquid-universe min-h-screen flex flex-col relative z-10">
             <PWAInstallBanner />

@@ -76,7 +76,7 @@ export default function ThermalBarcodeLabelModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white text-navy-950 rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border-2 border-gold-400 space-y-5"
+        className="thermal-paper-modal bg-white text-navy-950 rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border-2 border-gold-400 space-y-5"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-black text-navy-950">

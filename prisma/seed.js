@@ -268,7 +268,7 @@ async function main() {
         descriptionAr: 'انفرتر هجين عالي الكفاءة مزود بشاشة لمس وربط Wi-Fi، متوافق مع بطاريات الليثيوم، معتمد بفسح سابر السعودي والمواصفات المصرية والإماراتية.',
         category: 'SOLAR_ENERGY',
         model3dType: 'SOLAR_CORE',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/solar-inverter-6kw.jpg']),
         basePriceUSD: 345,
         comparePriceUSD: 420,
         tierPricingJson: JSON.stringify([
@@ -296,7 +296,7 @@ async function main() {
         descriptionAr: 'ماكينة قهوة احترافية للكافيهات والفنادق بغلاية مزدوجة من النحاس النقي ومضخة إيطالية 15 بار مع تحكم رقمي بدرجة الحرارة.',
         category: 'HOME_KITCHEN',
         model3dType: 'MACHINERY_PRO',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/espresso-machine-2group.jpg']),
         basePriceUSD: 890,
         comparePriceUSD: 1150,
         tierPricingJson: JSON.stringify([
@@ -324,7 +324,7 @@ async function main() {
         descriptionAr: 'قفل ذكي فائق الأمان يدعم بصمة الوجه 3D، بصمة الإصبع، تطبيق الموبايل، وكاميرا مراقبة مدمجة ببطارية ليثيوم تدوم 8 أشهر.',
         category: 'SMART_GADGETS',
         model3dType: 'CUBE_TECH',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/smart-face-door-lock.jpg']),
         basePriceUSD: 78,
         comparePriceUSD: 110,
         tierPricingJson: JSON.stringify([
@@ -352,7 +352,7 @@ async function main() {
         descriptionAr: 'طقم مقاولات وصيانة احترافي بمحرك بدون شربون (Brushless) عالي العزم مع بطاريتين 4.0Ah وشاحن سريع.',
         category: 'INDUSTRIAL',
         model3dType: 'INDUSTRIAL_BOX',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/brushless-drill-kit-21v.jpg']),
         basePriceUSD: 42,
         comparePriceUSD: 59,
         tierPricingJson: JSON.stringify([
@@ -380,7 +380,7 @@ async function main() {
         descriptionAr: 'كشاف إضاءة خارجية للمصانع والمزارع والمنتجعات مزود بلوح شمسي مونو كريستال وحساس حركة ذكي.',
         category: 'SOLAR_ENERGY',
         model3dType: 'SOLAR_CORE',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/solar-street-floodlight-400w.jpg']),
         basePriceUSD: 29,
         comparePriceUSD: 44,
         tierPricingJson: JSON.stringify([
@@ -408,7 +408,7 @@ async function main() {
         descriptionAr: 'ماكينة تعبئة وتغليف أوتوماتيكية بالكامل من الإستانلس الغذائي 304 لتعبئة البن، البهارات، والمكسرات بدقة وزنية رقمية.',
         category: 'INDUSTRIAL',
         model3dType: 'MACHINERY_PRO',
-        imagesJson: JSON.stringify(['https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80']),
+        imagesJson: JSON.stringify(['/assets/products/vertical-packaging-machine.jpg']),
         basePriceUSD: 1480,
         comparePriceUSD: 1850,
         tierPricingJson: JSON.stringify([

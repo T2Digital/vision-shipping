@@ -273,33 +273,33 @@ export default function HomePage() {
                     )}
                   </p>
 
-                  {/* Rounded-Full Luxury Capsule Tracking Bar with Golden Button & Barcode Icon */}
+                  {/* Rounded-Full Smoked Dark-Sapphire Liquid-Glass Tracking Bar with Golden Button */}
                   <div className="max-w-xl mx-auto lg:mx-0 pt-1">
                     <form
                       onSubmit={handleTrackSubmit}
-                      className="flex items-center rounded-full bg-white/95 backdrop-blur-xl p-1.5 shadow-[0_18px_45px_rgba(2,12,32,0.75),0_0_0_2px_rgba(125,211,252,0.35)] focus-within:ring-2 focus-within:ring-gold-400 transition"
+                      className="flex items-center rounded-full rim-lit-capsule p-1.5 shadow-[0_18px_45px_rgba(1,8,24,0.85)] focus-within:border-gold-400 transition"
                     >
-                      <div className="ps-3.5 pe-2 text-slate-500 shrink-0">
-                        <ScanBarcode className="w-5 h-5 text-navy-900" />
+                      <div className="ps-3 sm:ps-3.5 pe-1.5 sm:pe-2 text-gold-300 shrink-0">
+                        <ScanBarcode className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <input
                         type="text"
                         placeholder={tx(
-                          'أدخل رقم الشحنة (مثال: \u2066VS-2026-1001\u2069)',
-                          'Enter Tracking No. (e.g. VS-2026-1001)',
-                          '输入运单号 (例如: VS-2026-1001)'
+                          'رقم الشحنة (مثال: \u2066VS-2026-1001\u2069)',
+                          'Tracking No. (e.g. VS-2026-1001)',
+                          '输入运单号 (VS-2026-1001)'
                         )}
                         value={quickTrackingNumber}
                         onChange={(e) => setQuickTrackingNumber(e.target.value)}
                         dir={quickTrackingNumber ? 'ltr' : undefined}
-                        className="w-full py-2.5 px-2 bg-transparent text-xs sm:text-sm outline-none font-bold text-navy-950 placeholder:text-slate-500"
+                        className="w-full min-w-0 py-2.5 px-1.5 sm:px-2 bg-transparent text-xs sm:text-sm outline-none font-bold text-white placeholder:text-slate-300/80"
                       />
                       <button
                         type="submit"
-                        className="bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black px-6 py-3 rounded-full text-xs sm:text-sm transition-all flex items-center gap-2 shrink-0 shadow-[0_6px_22px_rgba(245,158,11,0.55)] active:scale-95"
+                        className="bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 shadow-[0_6px_22px_rgba(245,158,11,0.55)] active:scale-95"
                       >
                         <span>{tx('تتبع 3D', 'Track 3D', '3D追踪')}</span>
-                        <Search className="w-4 h-4 stroke-[2.6]" />
+                        <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.6]" />
                       </button>
                     </form>
 
@@ -537,8 +537,8 @@ export default function HomePage() {
       {/* 📦 3D INTERACTIVE CONTAINER LOADER & CBM CALCULATOR */}
       {/* ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-          <div className="bg-navy-950 text-white p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="rim-lit-capsule rounded-3xl overflow-hidden text-white">
+          <div className="bg-[#030D24]/85 border-b border-sky-400/20 text-white p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-gold-400 text-xs font-bold mb-1">
                 <Calculator className="w-4 h-4" />

@@ -607,27 +607,79 @@ export default function CinematicMaritimeJourney({
       stayCable.rotation.z = -1.04;
       boomPivot.add(stayCable);
 
-      // Moving Trolley + Operator Glass Cab + Twin Hoist Cables + Spreader
+      // Moving Trolley + Glazed Steel Operator Cab + 4 Thin Steel Wire Ropes + Hydraulic Spreader
       const trolley = new THREE.Group();
-      trolley.position.set(-1.1, -0.28, 0);
+      trolley.position.set(-1.1, -0.22, 0);
       boomPivot.add(trolley);
 
-      const trolleyFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.3, 1.65), cyanSteel);
+      const darkSteelMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        metalness: 0.6,
+        roughness: 0.35,
+      });
+      const wireRopeMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        metalness: 0.75,
+        roughness: 0.25,
+      });
+
+      const trolleyFrame = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.28, 1.72), darkSteelMat);
       trolley.add(trolleyFrame);
 
-      const opCab = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 0.55, 0.65),
-        new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
-      );
-      opCab.position.set(-0.3, -0.4, 0.65);
-      trolley.add(opCab);
+      const trolleyRailTrim = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.76), cyanSteel);
+      trolleyRailTrim.position.y = 0.16;
+      trolley.add(trolleyRailTrim);
 
-      const cables = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1, 0.06), cableMat);
-      cables.position.set(0, -1.5, 0);
+      const opCabFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.54), darkSteelMat);
+      opCabFrame.position.set(-0.28, -0.32, 0.52);
+      trolley.add(opCabFrame);
+
+      const opCabGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, 0.24, 0.56),
+        new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: new THREE.Color(0x0284c7),
+          emissiveIntensity: 0.45,
+          roughness: 0.15,
+        })
+      );
+      opCabGlass.position.set(-0.28, -0.33, 0.52);
+      trolley.add(opCabGlass);
+
+      // 4 Thin Steel Hoist Wire Ropes (unit length 1.0 centered at y=0, scaled dynamically by cableLen)
+      const cables = new THREE.Group();
+      [
+        [-0.44, -0.92],
+        [0.44, -0.92],
+        [-0.44, 0.92],
+        [0.44, 0.92],
+      ].forEach(([rx, rz]) => {
+        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.0, 6), wireRopeMat);
+        rope.position.set(rx, 0, rz);
+        cables.add(rope);
+      });
+      cables.position.set(0, -0.9, 0);
+      cables.scale.y = 1.8;
       trolley.add(cables);
 
-      const spreader = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 2.52), amberSteel);
-      spreader.position.set(0, -3.0, 0);
+      // Detailed Yellow/Charcoal Hydraulic Telescopic Container Spreader with 4 Twistlock Corner Castings
+      const spreader = new THREE.Group();
+      const spreaderMainBeam = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.14, 2.46), amberSteel);
+      spreader.add(spreaderMainBeam);
+      const spreaderCenterGear = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.68), darkSteelMat);
+      spreaderCenterGear.position.y = 0.12;
+      spreader.add(spreaderCenterGear);
+      [
+        [-0.52, -1.16],
+        [0.52, -1.16],
+        [-0.52, 1.16],
+        [0.52, 1.16],
+      ].forEach(([tx, tz]) => {
+        const cornerLock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.18), darkSteelMat);
+        cornerLock.position.set(tx, -0.04, tz);
+        spreader.add(cornerLock);
+      });
+      spreader.position.set(0, -1.8, 0);
       trolley.add(spreader);
 
       envGroup.add(crane);
@@ -636,25 +688,46 @@ export default function CinematicMaritimeJourney({
 
     const mainCrane = buildLatticeGantryCrane(-1.2);
     const destCrane = buildLatticeGantryCrane(7.6);
-    destCrane.trolley.position.x = 5.8;
+    destCrane.trolley.position.x = 1.4;
+    destCrane.cables.scale.y = 1.4;
+    destCrane.cables.position.y = -0.7;
+    destCrane.spreader.position.y = -1.4;
     const rearCrane = buildLatticeGantryCrane(-10.2);
-    rearCrane.trolley.position.x = 4.6;
+    rearCrane.trolley.position.x = 1.1;
+    rearCrane.cables.scale.y = 1.4;
+    rearCrane.cables.position.y = -0.7;
+    rearCrane.spreader.position.y = -1.4;
 
-    // 5. Harbor Escort Tugboat bobbing near the bow!
+    // 5. Sculpted Harbor Escort Tugboat bobbing near the bow!
     const tugGroup = new THREE.Group();
-    tugGroup.position.set(6.5, -0.15, 9.5);
+    tugGroup.position.set(6.8, -0.12, 9.5);
     scene.add(tugGroup);
-    const tugHull = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 0.65, 3.1),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
+    const tugRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.38, metalness: 0.25 });
+    const tugDarkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+    const tugHullBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.58, 2.4), tugRedMat);
+    tugGroup.add(tugHullBody);
+    const tugBowRound = new THREE.Mesh(new THREE.CylinderGeometry(0.77, 0.68, 0.58, 16), tugRedMat);
+    tugBowRound.position.set(0, 0, 1.2);
+    tugGroup.add(tugBowRound);
+    const tugFender = new THREE.Mesh(new THREE.TorusGeometry(0.79, 0.09, 8, 18), tugDarkMat);
+    tugFender.rotation.x = Math.PI / 2;
+    tugFender.position.set(0, 0.14, 1.18);
+    tugGroup.add(tugFender);
+    const tugDeckHouse = new THREE.Mesh(
+      new THREE.BoxGeometry(1.12, 0.62, 1.25),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
     );
-    tugGroup.add(tugHull);
-    const tugCab = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.85, 1.2),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    tugDeckHouse.position.set(0, 0.58, 0.15);
+    tugGroup.add(tugDeckHouse);
+    const tugWheelhouse = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 0.42, 0.82),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.4, roughness: 0.2 })
     );
-    tugCab.position.set(0, 0.72, 0.2);
-    tugGroup.add(tugCab);
+    tugWheelhouse.position.set(0, 1.05, 0.28);
+    tugGroup.add(tugWheelhouse);
+    const tugMast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 6), tugDarkMat);
+    tugMast.position.set(0, 1.65, 0.15);
+    tugGroup.add(tugMast);
 
     // 6. Sculpted Realistic 3D Mega Container Ship ("VISION SHIPPING GEMINI")
     const shipGroup = new THREE.Group();
@@ -726,63 +799,104 @@ export default function CinematicMaritimeJourney({
     bowRadarPole.position.set(0, 3.6, 12.1);
     shipGroup.add(bowRadarPole);
 
-    // Detailed Multi-Story White Accommodation & Extended Bridge Wings (NO Blue Box!)
+    // Sculpted Multi-Tier White Accommodation Tower & Swept Navigation Bridge Wings
     const bridgeGroup = new THREE.Group();
-    bridgeGroup.position.set(0, 2.2, -6.8);
+    bridgeGroup.position.set(0, 2.15, -6.8);
     shipGroup.add(bridgeGroup);
 
-    const accomBlock = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 2.5), whiteSuperMat);
-    accomBlock.position.y = 1.6;
-    accomBlock.userData = { isShip: true };
-    bridgeGroup.add(accomBlock);
+    const accomLower = new THREE.Mesh(new THREE.BoxGeometry(4.45, 1.65, 2.6), whiteSuperMat);
+    accomLower.position.y = 0.82;
+    accomLower.userData = { isShip: true };
+    bridgeGroup.add(accomLower);
 
-    // Realistic Window Ribbons across 4 Decks
-    for (let fl = 0; fl < 4; fl++) {
-      const wRow = new THREE.Mesh(
-        new THREE.BoxGeometry(4.46, 0.16, 2.54),
-        new THREE.MeshBasicMaterial({ color: 0x0f2952 })
-      );
-      wRow.position.y = 0.65 + fl * 0.68;
+    const accomUpper = new THREE.Mesh(new THREE.BoxGeometry(3.95, 1.55, 2.15), whiteSuperMat);
+    accomUpper.position.set(0, 2.38, 0.12);
+    accomUpper.userData = { isShip: true };
+    bridgeGroup.add(accomUpper);
+
+    // Subtle Dark-Sapphire Porthole Window Strips across 4 Decks
+    const portholeMat = new THREE.MeshStandardMaterial({
+      color: 0x0c2d6b,
+      emissive: new THREE.Color(0x38bdf8),
+      emissiveIntensity: 0.25,
+      roughness: 0.2,
+    });
+    [0.52, 1.15].forEach((wy) => {
+      const wRow = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.13, 2.64), portholeMat);
+      wRow.position.y = wy;
       bridgeGroup.add(wRow);
-    }
+    });
+    [1.95, 2.58].forEach((wy) => {
+      const wRow = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.13, 2.2), portholeMat);
+      wRow.position.set(0, wy, 0.12);
+      bridgeGroup.add(wRow);
+    });
 
-    // Wide Port & Starboard Bridge Wings + Illuminated Navigation Glass
-    const bridgeWings = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.72, 1.45), whiteSuperMat);
-    bridgeWings.position.set(0, 3.48, 0.42);
+    // Wide Cantilevered Port & Starboard Navigation Bridge Wings + Visor Roof
+    const bridgeWings = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.58, 1.32), whiteSuperMat);
+    bridgeWings.position.set(0, 3.38, 0.42);
     bridgeGroup.add(bridgeWings);
+
+    const bridgeVisorRoof = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.12, 1.5), whiteSuperMat);
+    bridgeVisorRoof.position.set(0, 3.7, 0.46);
+    bridgeGroup.add(bridgeVisorRoof);
 
     const bridgeWindowsMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.72,
     });
     const bridgeGlass = new THREE.Mesh(
-      new THREE.BoxGeometry(5.82, 0.32, 1.52),
+      new THREE.BoxGeometry(5.76, 0.28, 1.38),
       bridgeWindowsMat
     );
-    bridgeGlass.position.set(0, 3.56, 0.44);
+    bridgeGlass.position.set(0, 3.42, 0.44);
     bridgeGroup.add(bridgeGlass);
 
-    // Orange Lifeboats & Gold-Capped Funnel Stack + Rotating Marine Radar
+    // Orange Free-Fall Lifeboats & Twin-Pipe Navy/Gold Funnel Casing + Mast Rigging
     const boatMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
     [-2.35, 2.35].forEach((bx) => {
-      const lb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.95), boatMat);
-      lb.position.set(bx, 1.8, -0.3);
+      const lb = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.62, 6, 10), boatMat);
+      lb.rotation.x = Math.PI / 2;
+      lb.position.set(bx, 1.82, -0.25);
       bridgeGroup.add(lb);
     });
 
     const funnelStack = new THREE.Mesh(
-      new THREE.BoxGeometry(1.3, 1.9, 1.5),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+      new THREE.BoxGeometry(1.18, 1.65, 1.38),
+      new THREE.MeshStandardMaterial({ color: 0x0b2a5b, roughness: 0.35, metalness: 0.35 })
     );
-    funnelStack.position.set(0, 3.85, -0.95);
+    funnelStack.position.set(0, 3.75, -0.92);
     bridgeGroup.add(funnelStack);
 
+    const funnelGoldBand = new THREE.Mesh(
+      new THREE.BoxGeometry(1.22, 0.32, 1.42),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.3 })
+    );
+    funnelGoldBand.position.set(0, 4.18, -0.92);
+    bridgeGroup.add(funnelGoldBand);
+
+    [-0.24, 0.24].forEach((px) => {
+      const exhaustPipe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.14, 0.45, 10),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
+      );
+      exhaustPipe.position.set(px, 4.72, -0.92);
+      bridgeGroup.add(exhaustPipe);
+    });
+
+    const radarMast = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.12, 1.15, 8),
+      whiteSuperMat
+    );
+    radarMast.position.set(0, 4.25, 0.42);
+    bridgeGroup.add(radarMast);
+
     const radarSpinner = new THREE.Mesh(
-      new THREE.BoxGeometry(1.45, 0.12, 0.18),
+      new THREE.BoxGeometry(1.38, 0.1, 0.16),
       new THREE.MeshBasicMaterial({ color: 0xfde047 })
     );
-    radarSpinner.position.set(0, 4.45, 0.45);
+    radarSpinner.position.set(0, 4.84, 0.42);
     bridgeGroup.add(radarSpinner);
 
     const shipFloodLight = new THREE.PointLight(0xfef08a, 0.4, 34);
@@ -998,7 +1112,8 @@ export default function CinematicMaritimeJourney({
             );
           }
           trolleyX = hc.mesh.position.x - (-5.3 + 1.3);
-          cableLen = Math.max(1.2, 10.2 - hc.mesh.position.y);
+          // Trolley world Y = 1.7 + 8.9 - 0.22 = 10.38; top of container = hc.mesh.position.y + 0.52 -> spreader kisses container top cleanly!
+          cableLen = Math.max(1.05, 10.38 - (hc.mesh.position.y + 0.58));
         }
       });
 
@@ -1008,10 +1123,10 @@ export default function CinematicMaritimeJourney({
         mainCrane.cables.position.y = -cableLen * 0.5;
         mainCrane.spreader.position.y = -cableLen;
       } else {
-        mainCrane.trolley.position.x = loadPhase >= 1 ? 4.2 : -2.1;
-        mainCrane.cables.scale.y = 2.2;
-        mainCrane.cables.position.y = -1.1;
-        mainCrane.spreader.position.y = -2.2;
+        mainCrane.trolley.position.x = loadPhase >= 1 ? 1.8 : -2.1;
+        mainCrane.cables.scale.y = 1.5;
+        mainCrane.cables.position.y = -0.75;
+        mainCrane.spreader.position.y = -1.5;
       }
 
       // STAGE 3 (0.50 .. 0.68): Vessel Systems & Floodlights Ignite + Boom Raises!
