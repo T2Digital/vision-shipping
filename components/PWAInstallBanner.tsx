@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Download, X, Ship, Smartphone, CheckCircle2, Share } from 'lucide-react';
+import { Download, X, Ship, Smartphone, Share } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 export default function PWAInstallBanner() {
+  const { tx } = useTranslation();
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showBanner, setShowBanner] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -77,7 +79,7 @@ export default function PWAInstallBanner() {
   return (
     <>
       {/* Mobile Floating App Install Prompt */}
-      <div className="fixed top-2 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-50 animate-slideDown">
+      <div className="fixed top-2 left-3 right-3 sm:left-auto sm:right-6 sm:w-96 z-[85] animate-slideDown">
         <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white p-3.5 rounded-2xl shadow-2xl border-2 border-gold-500/40 backdrop-blur-xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 text-navy-950 flex items-center justify-center shrink-0 shadow-md">
@@ -85,11 +87,11 @@ export default function PWAInstallBanner() {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs text-white">تطبيق VISION SHIPPING</span>
+                <span className="font-black text-xs text-white" dir="ltr">VISION SHIPPING</span>
                 <span className="bg-gold-500 text-navy-950 text-[9px] font-black px-1.5 py-0.2 rounded font-mono">PWA</span>
               </div>
               <p className="text-[11px] text-slate-300 mt-0.5">
-                تثبيت على شاشة هاتفك لتتبع أسرع
+                {tx('تثبيت على شاشة هاتفك لتتبع أسرع', 'Install app on your home screen for instant tracking', '安装到手机桌面，随时追踪海运')}
               </p>
             </div>
           </div>
@@ -100,12 +102,12 @@ export default function PWAInstallBanner() {
               className="py-1.5 px-3 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-black text-xs rounded-xl shadow-lg transition active:scale-95 flex items-center gap-1 whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>تثبيت</span>
+              <span>{tx('تثبيت', 'Install', '安装')}</span>
             </button>
             <button
               onClick={handleDismiss}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg transition"
-              aria-label="إغلاق"
+              aria-label={tx('إغلاق', 'Close', '关闭')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -115,8 +117,8 @@ export default function PWAInstallBanner() {
 
       {/* iOS Safari Guide Modal Sheet */}
       {showIOSGuide && (
-        <div className="fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="bg-white text-slate-900 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4 animate-slideUp text-right">
+        <div className="fixed inset-0 z-[90] bg-navy-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <div className="bg-white text-slate-900 w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4 animate-slideUp">
             <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto sm:hidden mb-2"></div>
             
             <div className="flex items-center justify-between">
@@ -124,7 +126,9 @@ export default function PWAInstallBanner() {
                 <div className="w-9 h-9 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center">
                   <Smartphone className="w-5 h-5" />
                 </div>
-                <h3 className="font-black text-base text-navy-950">تثبيت التطبيق على آيفون (iOS)</h3>
+                <h3 className="font-black text-base text-navy-950">
+                  {tx('تثبيت التطبيق على آيفون (iOS)', 'Install App on iPhone (iOS)', '在 iPhone (iOS) 上安装应用')}
+                </h3>
               </div>
               <button onClick={handleDismiss} className="p-1 text-slate-400 hover:text-slate-700">
                 <X className="w-5 h-5" />
@@ -132,7 +136,10 @@ export default function PWAInstallBanner() {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              لتثبيت التطبيق مثل أي تطبيق أصيل من App Store، اتبع الخطوتين التاليتين في متصفح Safari:
+              {tx(
+                'لتثبيت التطبيق مثل أي تطبيق أصيل من App Store، اتبع الخطوتين التاليتين في متصفح Safari:',
+                'To install VISION SHIPPING on your iPhone home screen, follow these 2 quick steps in Safari:'
+              )}
             </p>
 
             <div className="space-y-2.5 text-xs">
@@ -141,11 +148,11 @@ export default function PWAInstallBanner() {
                   1
                 </div>
                 <div>
-                  اضغط على زر <strong>المشاركة (Share)</strong>{' '}
+                  {tx('اضغط على زر المشاركة (Share)', 'Tap the Share button')}{' '}
                   <span className="inline-block p-1 bg-slate-200 rounded text-slate-800">
                     <Share className="w-3.5 h-3.5 inline" />
                   </span>{' '}
-                  في شريط Safari السفلي.
+                  {tx('في شريط Safari السفلي.', 'in the Safari bottom bar.')}
                 </div>
               </div>
 
@@ -154,7 +161,10 @@ export default function PWAInstallBanner() {
                   2
                 </div>
                 <div>
-                  مرر للأسفل واختر <strong>إضافة إلى الصفحة الرئيسية (Add to Home Screen) ➕</strong>.
+                  {tx(
+                    'مرر للأسفل واختر إضافة إلى الصفحة الرئيسية (Add to Home Screen) ➕.',
+                    'Scroll down and tap "Add to Home Screen" ➕.'
+                  )}
                 </div>
               </div>
             </div>
@@ -163,7 +173,7 @@ export default function PWAInstallBanner() {
               onClick={handleDismiss}
               className="w-full py-3 bg-navy-950 text-gold-400 font-bold text-xs rounded-xl shadow-md transition"
             >
-              حسناً، فهمت
+              {tx('حسناً، فهمت', 'Got it', '知道了')}
             </button>
           </div>
         </div>

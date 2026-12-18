@@ -1,17 +1,71 @@
 version: '3.8'
 
 services:
-  vision-shipping-app:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vision_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vision_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vision_strong_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-vision_shipping}
+    volumes:
+      - vision_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vision_admin} -d ${POSTGRES_DB:-vision_shipping}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  vision-app:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: vision_shipping_prod
     restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
     environment:
-      - NODE_ENV=production
-      - JWT_SECRET=vision-shipping-secure-production-key-2026
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vision_admin}:${POSTGRES_PASSWORD:-vision_strong_pass_2026}@postgres:5432/${POSTGRES_DB:-vision_shipping}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-vision-shipping-enterprise-secret-2026}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      WHATSAPP_SESSION_DIR: /app/.whatsapp-session
+      CLOUDFLARE_R2_ACCOUNT_ID: ${CLOUDFLARE_R2_ACCOUNT_ID:-}
+      CLOUDFLARE_R2_ACCESS_KEY_ID: ${CLOUDFLARE_R2_ACCESS_KEY_ID:-}
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${CLOUDFLARE_R2_SECRET_ACCESS_KEY:-}
+      CLOUDFLARE_R2_BUCKET_NAME: ${CLOUDFLARE_R2_BUCKET_NAME:-vision-shipping-documents}
+      CLOUDFLARE_R2_PUBLIC_URL: ${CLOUDFLARE_R2_PUBLIC_URL:-}
     volumes:
-      - ./prisma/dev.db:/app/prisma/dev.db
-      - ./public/uploads:/app/public/uploads
+      - vision_whatsapp_session:/app/.whatsapp-session
+      - vision_uploads:/app/public/uploads
+
+  db-backup:
+    image: postgres:16-alpine
+    container_name: vision_db_autobackup
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-vision_strong_pass_2026}
+    volumes:
+      - vision_backups:/backups
+    entrypoint: >
+      /bin/sh -c "while true; do
+        STAMP=$$(date +%Y-%m-%d_%H-%M);
+        pg_dump -h postgres -U ${POSTGRES_USER:-vision_admin} ${POSTGRES_DB:-vision_shipping} | gzip > /backups/vision_db_$$STAMP.sql.gz;
+        find /backups -type f -mtime +14 -delete;
+        echo \"[AutoBackup] Saved backup vision_db_$$STAMP.sql.gz\";
+        sleep 86400;
+      done"
+
+volumes:
+  vision_pgdata:
+  vision_whatsapp_session:
+  vision_uploads:
+  vision_backups:

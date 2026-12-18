@@ -5,67 +5,101 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Ship,
-  Package,
   FileText,
-  Clock,
   CheckCircle2,
-  AlertCircle,
-  Truck,
-  ArrowRight,
   ShieldCheck,
   User,
   CreditCard,
-  DollarSign,
-  Download,
-  Calendar,
-  Phone,
-  Building,
-  Lock,
   Printer,
   Upload,
   Check,
+  LogOut,
+  ShoppingBag,
+  Copy,
+  QrCode,
+  Warehouse,
   ExternalLink,
-  LogOut
 } from 'lucide-react';
+import { useToast } from '@/components/ui/ToastProvider';
+import { useTranslation } from '@/lib/i18n';
+import VipShippingMarkCard3D from '@/components/three/VipShippingMarkCard3D';
+import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabelModal';
 
 export default function ClientPortalPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'shipments' | 'quotes' | 'invoices' | 'profile'>('shipments');
+  const { toast } = useToast();
+  const { tx, lang, isRTL } = useTranslation();
+
+  const [activeTab, setActiveTab] = useState<
+    'shipments' | 'orders' | 'quotes' | 'shipping_mark' | 'invoices' | 'profile'
+  >('shipments');
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [quotes, setQuotes] = useState<any[]>([]);
   const [shipments, setShipments] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [settings, setSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Profile Form State
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
   const [profileWhatsapp, setProfileWhatsapp] = useState('');
   const [profileCompany, setProfileCompany] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [profileMsg, setProfileMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [profileSaving, setProfileSaving] = useState(false);
 
-  // Official Quote PDF Modal State
   const [selectedQuoteForPdf, setSelectedQuoteForPdf] = useState<any>(null);
+  const [showCartonLabelModal, setShowCartonLabelModal] = useState(false);
 
-  // Bank Slip Upload State
-  const [uploadShipmentId, setUploadShipmentId] = useState<string | null>(null);
-  const [slipUploading, setSlipUploading] = useState(false);
-  const [slipSuccessMsg, setSlipSuccessMsg] = useState('');
+  const [slipUploading, setSlipUploading] = useState<string | null>(null);
+  const [paymobRedirecting, setPaymobRedirecting] = useState<string | null>(null);
 
-  const loadData = async (userId: string) => {
+  // Escape Key listener to dismiss printable modals cleanly
+  useEffect(() => {
+    if (!showCartonLabelModal && !selectedQuoteForPdf) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowCartonLabelModal(false);
+        setSelectedQuoteForPdf(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showCartonLabelModal, selectedQuoteForPdf]);
+
+  const loadData = async () => {
     setLoading(true);
     try {
-      const [resQuotes, resShipments] = await Promise.all([
-        fetch(`/api/quotes?userId=${userId}`),
-        fetch(`/api/shipments?userId=${userId}`),
+      const [resMe, resQuotes, resShipments, resOrders, resSettings] = await Promise.all([
+        fetch('/api/auth'),
+        fetch('/api/quotes'),
+        fetch('/api/shipments'),
+        fetch('/api/orders'),
+        fetch('/api/settings'),
       ]);
-      const dataQ = await resQuotes.json();
-      const dataS = await resShipments.json();
-      if (dataQ.success) setQuotes(dataQ.quotes);
-      if (dataS.success) setShipments(dataS.shipments);
+
+      const dataMe = await resMe.json();
+      if (dataMe.success && dataMe.user) {
+        setCurrentUser(dataMe.user);
+        localStorage.setItem('vision_user', JSON.stringify(dataMe.user));
+        setProfileName(dataMe.user.name || '');
+        setProfilePhone(dataMe.user.phone || '');
+        setProfileWhatsapp(dataMe.user.whatsapp || '');
+        setProfileCompany(dataMe.user.company || '');
+      }
+
+      const [dataQ, dataS, dataO, dataSet] = await Promise.all([
+        resQuotes.json(),
+        resShipments.json(),
+        resOrders.json(),
+        resSettings.json(),
+      ]);
+
+      if (dataQ.success) setQuotes(dataQ.quotes || []);
+      if (dataS.success) setShipments(dataS.shipments || []);
+      if (dataO.success) setOrders(dataO.orders || []);
+      if (dataSet.success) setSettings(dataSet.settings || {});
     } catch (e) {
       console.error(e);
     } finally {
@@ -79,7 +113,6 @@ export default function ClientPortalPage() {
       router.push('/login');
       return;
     }
-
     try {
       const u = JSON.parse(saved);
       setCurrentUser(u);
@@ -87,11 +120,23 @@ export default function ClientPortalPage() {
       setProfilePhone(u.phone || '');
       setProfileWhatsapp(u.whatsapp || '');
       setProfileCompany(u.company || '');
-      loadData(u.id);
-    } catch (e) {
+      loadData();
+    } catch {
       router.push('/login');
     }
   }, [router]);
+
+  const shippingMark = currentUser?.shippingMark || 'VS-EG-1001';
+  const paymobEnabled = settings.paymob_enabled === 'true';
+
+  const handleCopyText = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast(
+      tx(`تم نسخ ${label}`, `Copied ${label}`),
+      tx('يمكنك لصقه الآن وإرساله للمورد الصيني عبر WeChat أو Alibaba', 'Ready to paste to your Chinese supplier via WeChat or Alibaba'),
+      'gold'
+    );
+  };
 
   const handleQuoteAction = async (quoteId: string, action: 'ACCEPT_QUOTE' | 'REJECT_QUOTE') => {
     setActionLoading(quoteId);
@@ -102,8 +147,15 @@ export default function ClientPortalPage() {
         body: JSON.stringify({ action }),
       });
       const data = await res.json();
-      if (data.success && currentUser) {
-        await loadData(currentUser.id);
+      if (data.success) {
+        toast(
+          action === 'ACCEPT_QUOTE'
+            ? tx('تم قبول العرض وإنشاء الشحنة!', 'Quote accepted & shipment created!')
+            : tx('تم رفض عرض السعر', 'Quote declined'),
+          data.trackingNumber ? `#${data.trackingNumber}` : '',
+          'success'
+        );
+        await loadData();
       }
     } catch (e) {
       console.error(e);
@@ -112,11 +164,91 @@ export default function ClientPortalPage() {
     }
   };
 
+  const handlePaymobInstantPay = async (target: { shipmentId?: string; productOrderId?: string; currency?: string }) => {
+    const lockKey = target.shipmentId || target.productOrderId || 'pay';
+    setPaymobRedirecting(lockKey);
+    try {
+      const res = await fetch('/api/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          shipmentId: target.shipmentId,
+          productOrderId: target.productOrderId,
+          gateway: 'PAYMOB',
+          currency:
+            target.currency ||
+            (currentUser?.countryCode === 'SA' ? 'SAR' : currentUser?.countryCode === 'AE' ? 'AED' : 'EGP'),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.paymentUrl) {
+        toast(tx('جاري تحويلك لبوابة Paymob المؤمنة...', 'Redirecting to Paymob Secure Checkout...'), '', 'gold');
+        window.location.href = data.paymentUrl;
+      } else {
+        toast(tx('تعذر فتح بوابة Paymob', 'Could not initiate Paymob checkout'), data.error, 'error');
+      }
+    } catch (err: any) {
+      toast(tx('خطأ في الاتصال', 'Connection error'), err.message, 'error');
+    } finally {
+      setPaymobRedirecting(null);
+    }
+  };
+
+  const handleBankSlipUpload = async (
+    target: { shipmentId?: string; productOrderId?: string },
+    file: File
+  ) => {
+    const key = target.shipmentId || target.productOrderId || 'upload';
+    setSlipUploading(key);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const uploadRes = await fetch('/api/upload', { method: 'POST', body: formData });
+      const uploadData = await uploadRes.json();
+      if (!uploadData.success) {
+        toast(tx('فشل رفع الإيصال', 'Receipt upload failed'), uploadData.error, 'error');
+        return;
+      }
+
+      if (target.shipmentId) {
+        await fetch(`/api/shipments/${target.shipmentId}/documents`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: tx('إيصال سداد بنكي / تحويل إلكتروني', 'Bank Transfer Receipt'),
+            docType: 'PAYMENT_RECEIPT',
+            fileUrl: uploadData.fileUrl,
+          }),
+        });
+      } else if (target.productOrderId) {
+        await fetch('/api/payments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productOrderId: target.productOrderId,
+            gateway: 'BANK_TRANSFER',
+            receiptUrl: uploadData.fileUrl,
+          }),
+        });
+      }
+
+      toast(
+        tx('تم رفع إيصال السداد بنجاح!', 'Payment receipt uploaded!'),
+        tx('جاري مراجعته واعتماده من الإدارة المالية', 'Pending Finance Desk verification'),
+        'success'
+      );
+      await loadData();
+    } catch {
+      toast(tx('حدث خطأ أثناء رفع الإيصال', 'Error uploading receipt'), '', 'error');
+    } finally {
+      setSlipUploading(null);
+    }
+  };
+
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileSaving(true);
-    setProfileMsg(null);
-
     try {
       const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
@@ -130,330 +262,521 @@ export default function ClientPortalPage() {
           newPassword: newPassword || undefined,
         }),
       });
-
       const data = await res.json();
       if (data.success && data.user) {
-        setCurrentUser(data.user);
-        localStorage.setItem('vision_user', JSON.stringify(data.user));
+        const merged = { ...currentUser, ...data.user };
+        setCurrentUser(merged);
+        localStorage.setItem('vision_user', JSON.stringify(merged));
+        window.dispatchEvent(new Event('vision-auth-change'));
         setCurrentPassword('');
         setNewPassword('');
-        setProfileMsg({ text: 'تم تحديث بيانات الملف الشخصي بنجاح! ✅', type: 'success' });
+        toast(tx('تم حفظ بيانات الملف الشخصي بنجاح', 'Profile updated successfully'), '', 'success');
       } else {
-        setProfileMsg({ text: data.error || 'فشل تحديث البيانات', type: 'error' });
+        toast(tx('تعذر تحديث البيانات', 'Failed to update profile'), data.error, 'error');
       }
     } catch (err: any) {
-      setProfileMsg({ text: err.message || 'خطأ في الاتصال', type: 'error' });
+      toast(tx('خطأ في الاتصال', 'Connection error'), err.message, 'error');
     } finally {
       setProfileSaving(false);
     }
   };
 
-  const handleBankSlipUpload = async (shipmentId: string, file: File) => {
-    setSlipUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const uploadRes = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const uploadData = await uploadRes.json();
-      if (!uploadData.success) {
-        alert(uploadData.error || 'فشل رفع الملف');
-        return;
-      }
-
-      // Attach slip document to shipment
-      const docRes = await fetch(`/api/shipments/${shipmentId}/documents`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: 'إيصال سداد بنكي / تحويل إلكتروني',
-          type: 'PAYMENT_RECEIPT',
-          fileUrl: uploadData.fileUrl,
-        }),
-      });
-
-      if (docRes.ok) {
-        setSlipSuccessMsg('تم رفع إيصال السداد بنجاح وجاري مراجعته من الإدارة المالية! 💳');
-        setUploadShipmentId(null);
-        if (currentUser) await loadData(currentUser.id);
-      }
-    } catch (err) {
-      console.error(err);
-      alert('حدث خطأ أثناء رفع الإيصال');
-    } finally {
-      setSlipUploading(false);
-    }
-  };
-
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch('/api/auth?action=logout', { method: 'POST' }).catch(() => {});
     localStorage.removeItem('vision_user');
+    window.dispatchEvent(new Event('vision-auth-change'));
     router.push('/login');
   };
 
+  const totalShipmentsUSD = shipments.reduce((acc, s) => acc + (s.totalAmountUSD || 0), 0);
+  const paidShipmentsUSD = shipments.reduce((acc, s) => acc + (s.paidAmountUSD || 0), 0);
+
+  const chinaWarehouses = [
+    {
+      cityTitle: tx('مستودع إيوو الرئيسي (Yiwu Hub)', 'Yiwu Consolidation Hub'),
+      badge: tx('للإكسسوارات والسلع العامة والتجميع', 'General Merchandise & LCL Consolidation'),
+      addressZh: (
+        settings.warehouse_yiwu_zh ||
+        '收货人: VISION仓-{MARK} | 地址: 浙江省义乌市稠北街道宗泽北路515号 VISION国际物流集运仓 (外箱唛头: {MARK}) | 电话: +86 138-5790-8801'
+      ).replace(/\{MARK\}/g, shippingMark),
+    },
+    {
+      cityTitle: tx('مستودع كوانزو (Guangzhou Hub)', 'Guangzhou Regional Hub'),
+      badge: tx('للملابس، الأثاث، وتجهيزات المطاعم', 'Garments, Furniture & Commercial Kitchen'),
+      addressZh: (
+        settings.warehouse_guangzhou_zh ||
+        '收货人: VISION仓-{MARK} | 地址: 广东省广州市白云区石井大道大冈国际物流园B栋12号 (外箱唛头: {MARK}) | 电话: +86 139-2210-9902'
+      ).replace(/\{MARK\}/g, shippingMark),
+    },
+    {
+      cityTitle: tx('مستودع شينزن للإلكترونيات (Shenzhen Hub)', 'Shenzhen Tech & Solar Hub'),
+      badge: tx('للإلكترونيات، الطاقة الشمسية، والأنظمة الذكية', 'Electronics, Solar Panels & Smart IoT'),
+      addressZh: (
+        settings.warehouse_shenzhen_zh ||
+        '收货人: VISION仓-{MARK} | 地址: 广东省深圳市宝安区福永街道国际物流中心C区8号仓 (外箱唛头: {MARK}) | 电话: +86 137-1450-7703'
+      ).replace(/\{MARK\}/g, shippingMark),
+    },
+  ];
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 pb-28 sm:pb-12">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-navy-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 text-gold-400 text-xs font-bold mb-1">
+      {/* ========================================================================= */}
+      {/* 🚢 Merchant Executive Header with Unique China Shipping Mark */}
+      {/* ========================================================================= */}
+      <div className="aurora-hero-bg text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-navy-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-gold-400 text-xs font-bold">
             <ShieldCheck className="w-4 h-4" />
-            <span>بوابة المستوردين والتجار المعتمدة • VISION SHIPPING</span>
+            <span>
+              {tx(
+                'بوابة التاجر والمستورد المعتمدة • VISION SHIPPING & MARKET',
+                'Verified Importer & Merchant Portal • VISION SHIPPING & MARKET'
+              )}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black">
-            أهلاً بك، {currentUser?.name || 'التاجر العزيز'}
+            {tx('أهلاً بك،', 'Welcome back,')} {currentUser?.name || tx('شريكنا العزيز', 'Partner')}
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            {currentUser?.company ? `${currentUser.company} • ` : ''}
-            {currentUser?.email}
-          </p>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <span>{currentUser?.company || tx('حساب تجاري معتمد', 'Verified Trade Account')}</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('shipping_mark')}
+              className="px-3 py-1 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-300 font-mono font-black flex items-center gap-1.5 hover:bg-gold-500/30 transition"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>
+                {tx('ماركة الشحن الصينية:', 'Shipping Mark:')} <span className="ltr-num">{shippingMark}</span>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <Link
+            href="/market"
+            className="flex-1 lg:flex-none py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-black text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span>{tx('متجر المصانع', 'Factory Store')}</span>
+          </Link>
           <Link
             href="/quote"
-            className="flex-1 md:flex-none py-3 px-5 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-black text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-2"
+            className="flex-1 lg:flex-none py-3 px-4 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-black text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5"
           >
             <Ship className="w-4 h-4" />
-            <span>طلب شحنة جديدة ➔</span>
+            <span>{tx(`شحنة جديدة ${isRTL ? '⬅' : '➔'}`, 'New Shipment ➔')}</span>
           </Link>
           <button
             onClick={handleLogout}
             className="p-3 bg-navy-800 hover:bg-navy-700 text-slate-300 rounded-xl transition"
-            title="تسجيل الخروج"
+            title={tx('تسجيل الخروج', 'Sign Out')}
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('shipments')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'shipments'
-              ? 'bg-navy-900 text-gold-400 shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Ship className="w-4 h-4" />
-          <span>شحناتي الجارية ({shipments.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('quotes')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'quotes'
-              ? 'bg-navy-900 text-gold-400 shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>عروض الأسعار ({quotes.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('invoices')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'invoices'
-              ? 'bg-navy-900 text-gold-400 shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <CreditCard className="w-4 h-4" />
-          <span>الماليات والدفع</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('profile')}
-          className={`py-2 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'profile'
-              ? 'bg-navy-900 text-gold-400 shadow-md'
-              : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <User className="w-4 h-4" />
-          <span>الملف الشخصي والأمان</span>
-        </button>
+      {/* Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar">
+        {[
+          {
+            id: 'shipments',
+            label: tx(`شحناتي البحرية (${shipments.length})`, `Sea Shipments (${shipments.length})`),
+            icon: Ship,
+          },
+          {
+            id: 'orders',
+            label: tx(`طلبات المتجر (${orders.length})`, `Market Orders (${orders.length})`),
+            icon: ShoppingBag,
+          },
+          {
+            id: 'quotes',
+            label: tx(`عروض الأسعار (${quotes.length})`, `Freight Quotes (${quotes.length})`),
+            icon: FileText,
+          },
+          {
+            id: 'shipping_mark',
+            label: tx('بطاقة ماركة الشحن 3D ومخازن الصين 🇨🇳', '3D VIP Shipping Mark & China Hubs 🇨🇳'),
+            icon: Warehouse,
+          },
+          {
+            id: 'invoices',
+            label: tx('الماليات والسداد', 'Billing & Payments'),
+            icon: CreditCard,
+          },
+          {
+            id: 'profile',
+            label: tx('الملف الشخصي', 'Profile & Security'),
+            icon: User,
+          },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
+                active ? 'bg-navy-950 text-gold-400 shadow-md font-black' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tab 1: Shipments */}
+      {/* ========================================================================= */}
+      {/* TAB 1: Active 11-Stage Shipments */}
+      {/* ========================================================================= */}
       {activeTab === 'shipments' && (
         <div className="space-y-4">
-          {shipments.length > 0 ? (
+          {loading ? (
+            <div className="h-44 rounded-3xl skeleton-shimmer" />
+          ) : shipments.length > 0 ? (
             shipments.map((s) => (
               <div
                 key={s.id}
                 className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 hover:border-gold-500/50 transition flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
               >
-                <div className="space-y-3 flex-1">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono font-bold text-base text-navy-950 bg-slate-100 px-3 py-1 rounded-xl">
+                <div className="space-y-3 flex-1 w-full">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono font-black text-base text-navy-950 bg-slate-100 px-3 py-1 rounded-xl ltr-num">
                       {s.trackingNumber}
                     </span>
-                    <span className="text-xs font-bold text-gold-600 bg-gold-50 px-2.5 py-0.5 rounded-full border border-gold-200">
+                    <span className="text-xs font-bold text-gold-700 bg-gold-50 px-2.5 py-1 rounded-full border border-gold-200">
                       {s.cargoDescription}
                     </span>
                     {s.acidNumber && (
-                      <span className="text-[11px] font-mono font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-lg border border-blue-200">
+                      <span className="text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-lg border border-emerald-200 ltr-num">
                         ACID: {s.acidNumber}
+                      </span>
+                    )}
+                    {s.domesticAwb && (
+                      <span className="text-[11px] font-mono font-bold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-lg border border-amber-200 ltr-num">
+                        AWB: {s.domesticAwb}
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-slate-600">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-600">
                     <div>
-                      <span className="text-slate-400 block text-[10px]">مسار الشحنة</span>
-                      <strong>{s.originCity || s.supplierCity} ➔ {s.destinationPort}</strong>
+                      <span className="text-slate-400 block text-[10px]">{tx('المسار', 'Route')}</span>
+                      <strong>
+                        {s.supplierCity} {isRTL ? '⬅' : '➔'} {s.destinationPort}
+                      </strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[10px]">نوع الشحن</span>
-                      <strong>{s.shippingType}</strong>
+                      <span className="text-slate-400 block text-[10px]">{tx('الشحن الداخلي', 'Last-Mile Courier')}</span>
+                      <strong>
+                        {lang === 'ar'
+                          ? s.domesticCourier?.nameAr || (s.deliveryType === 'PORT_PICKUP' ? 'استلام ميناء' : 'أسطول فيجن')
+                          : s.domesticCourier?.nameEn ||
+                            s.domesticCourier?.nameAr ||
+                            (s.deliveryType === 'PORT_PICKUP' ? 'Port Pickup' : 'Vision Fleet')}
+                      </strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[10px]">الحجم والوزن</span>
-                      <strong>{s.volumeCBM ? `${s.volumeCBM} CBM` : '-'} • {s.grossWeightKg ? `${s.grossWeightKg} كجم` : '-'}</strong>
+                      <span className="text-slate-400 block text-[10px]">{tx('الحجم / الوزن', 'Volume / Weight')}</span>
+                      <strong className="ltr-num">
+                        {s.volumeCBM || '-'} CBM • {s.grossWeightKg || '-'} kg
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">{tx('الرصيد المالي', 'Financial Balance')}</span>
+                      <strong className={`ltr-num ${s.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-amber-600'}`}>
+                        ${s.paidAmountUSD} / ${s.totalAmountUSD} USD
+                      </strong>
                     </div>
                   </div>
 
-                  {/* Progress Mini Bar */}
-                  <div className="pt-2">
-                    <div className="flex justify-between text-[11px] text-slate-500 font-semibold mb-1">
-                      <span>مرحلة {s.currentStageIndex} من 11</span>
-                      <span>{Math.round((s.currentStageIndex / 11) * 100)}%</span>
+                  <div className="pt-1">
+                    <div className="flex justify-between text-[11px] text-slate-500 font-bold mb-1">
+                      <span>
+                        {tx(`المرحلة ${s.currentStageIndex} من 11:`, `Stage ${s.currentStageIndex}/11:`)}{' '}
+                        {s.currentStatusText}
+                      </span>
+                      <span className="ltr-num">{Math.round((s.currentStageIndex / 11) * 100)}%</span>
                     </div>
-                    <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-gold-500 to-amber-500 h-2 rounded-full"
+                        className="bg-gradient-to-r from-gold-500 to-amber-500 h-2.5 rounded-full transition-all"
                         style={{ width: `${(s.currentStageIndex / 11) * 100}%` }}
-                      ></div>
+                      />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0 w-full md:w-auto">
+                <div className="flex flex-col gap-2 shrink-0 w-full md:w-auto">
                   <Link
                     href={`/track?number=${s.trackingNumber}`}
-                    className="py-2.5 px-5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs rounded-xl transition text-center shadow-md flex items-center justify-center gap-2"
+                    className="py-2.5 px-5 bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs rounded-xl transition text-center shadow-md flex items-center justify-center gap-2"
                   >
                     <Ship className="w-4 h-4" />
-                    <span>تتبع الـ 11 مرحلة</span>
+                    <span>{tx('تتبع 3D والمراحل', '3D Track & Timeline')}</span>
                   </Link>
+
+                  {paymobEnabled && s.totalAmountUSD > s.paidAmountUSD && (
+                    <button
+                      type="button"
+                      disabled={paymobRedirecting === s.id}
+                      onClick={() => handlePaymobInstantPay({ shipmentId: s.id })}
+                      className="py-2 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow flex items-center justify-center gap-1.5"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" />
+                      <span>{tx('سداد فوري بـ Paymob', 'Pay via Paymob')}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             ))
           ) : (
-            <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
-              <Ship className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-600">لا توجد شحنات جارية لحسابك حتى الآن</p>
-              <Link
-                href="/quote"
-                className="inline-block mt-3 px-4 py-2 bg-navy-900 text-gold-400 font-bold text-xs rounded-xl"
-              >
-                قدم طلب شحنتك الأولى من الصين ➔
+            <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-3">
+              <Ship className="w-10 h-10 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-600">
+                {tx('لا توجد شحنات جارية لحسابك حتى الآن', 'No active sea shipments yet')}
+              </p>
+              <Link href="/quote" className="inline-block px-5 py-2.5 bg-navy-950 text-gold-400 font-bold text-xs rounded-xl">
+                {tx('اطلب شحنتك الأولى الآن', 'Request Your First Freight Quote')}
               </Link>
             </div>
           )}
         </div>
       )}
 
-      {/* Tab 2: Quote Requests */}
-      {activeTab === 'quotes' && (
+      {/* ========================================================================= */}
+      {/* TAB 2: Marketplace Sourcing Orders */}
+      {/* ========================================================================= */}
+      {activeTab === 'orders' && (
         <div className="space-y-4">
-          {quotes.length > 0 ? (
-            quotes.map((q) => (
+          {orders.length > 0 ? (
+            orders.map((ord) => (
               <div
-                key={q.id}
-                className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 hover:border-gold-500/40 transition space-y-4"
+                key={ord.id}
+                className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4"
               >
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
                   <div>
-                    <span className="font-mono font-bold text-sm text-navy-950 block">
-                      {q.requestNumber}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-black text-sm text-navy-950 ltr-num">{ord.orderNumber}</span>
+                      <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-navy-50 text-navy-900">
+                        {ord.fulfillmentMode === 'LOCAL_STOCK'
+                          ? tx('⚡ تسليم مخزن محلي', '⚡ Local Stock')
+                          : tx('🚢 توريد مصنع الصين', '🚢 China Factory Import')}
+                      </span>
+                    </div>
                     <span className="text-xs text-slate-500">
-                      تاريخ الطلب: {new Date(q.createdAt).toLocaleDateString('ar-EG')}
+                      {tx('الوجهة:', 'Destination:')} {ord.city} ({ord.countryCode}) •{' '}
+                      {tx('شركة التوصيل:', 'Courier:')}{' '}
+                      {lang === 'ar'
+                        ? ord.domesticCourier?.nameAr || 'معتمدة'
+                        : ord.domesticCourier?.nameEn || ord.domesticCourier?.nameAr || 'Verified'}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <span className="text-sm font-black text-navy-950 bg-gold-50 border border-gold-200 px-3 py-1 rounded-xl ltr-num">
+                      {ord.totalLocalAmount?.toLocaleString()} {ord.currencyCode}
+                    </span>
                     <span
                       className={`text-xs font-bold px-3 py-1 rounded-full ${
-                        q.status === 'ACCEPTED'
+                        ord.paymentStatus === 'PAID'
                           ? 'bg-emerald-100 text-emerald-800'
-                          : q.status === 'QUOTED'
-                          ? 'bg-blue-100 text-blue-800 animate-pulse'
-                          : q.status === 'REJECTED'
-                          ? 'bg-red-100 text-red-800'
+                          : ord.paymentStatus === 'PENDING_REVIEW'
+                          ? 'bg-blue-100 text-blue-800'
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {q.status === 'ACCEPTED'
-                        ? 'تم قبول العرض وتحويله لشحنة'
-                        : q.status === 'QUOTED'
-                        ? 'تم إرسال عرض السعر بانتظار موافقتك'
-                        : q.status === 'REJECTED'
-                        ? 'مرفوض'
-                        : 'قيد مراجعة وتجهيز التسعير'}
+                      {ord.paymentStatus === 'PAID'
+                        ? tx('خالص السداد', 'Paid')
+                        : ord.paymentStatus === 'PENDING_REVIEW'
+                        ? tx('إيصال قيد المراجعة', 'Receipt Under Review')
+                        : tx('بانتظار السداد', 'Payment Pending')}
                     </span>
                   </div>
                 </div>
 
+                <div className="space-y-1.5">
+                  {ord.items?.map((item: any) => (
+                    <div key={item.id} className="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
+                      <span className="font-bold text-navy-950">
+                        {item.productTitle} <span className="text-slate-400 font-mono ltr-num">({item.sku})</span>
+                      </span>
+                      <span className="font-mono font-bold text-slate-700 ltr-num">
+                        {item.quantity} × ${item.unitPriceUSD} = ${item.totalPriceUSD}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  {ord.linkedShipment ? (
+                    <Link
+                      href={`/track?number=${ord.linkedShipment.trackingNumber}`}
+                      className="text-xs font-black text-navy-950 hover:text-gold-600 flex items-center gap-1.5"
+                    >
+                      <Ship className="w-4 h-4 text-gold-500" />
+                      <span>
+                        {tx('شحنة التوريد المرتبطة:', 'Linked Sea Shipment:')}{' '}
+                        <span className="ltr-num">{ord.linkedShipment.trackingNumber}</span>
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-slate-500">
+                      {tx('حالة الطلب:', 'Order Status:')} {ord.status}
+                    </span>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    {ord.paymentStatus !== 'PAID' && paymobEnabled && (
+                      <button
+                        type="button"
+                        onClick={() => handlePaymobInstantPay({ productOrderId: ord.id, currency: ord.currencyCode })}
+                        className="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1.5"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        <span>{tx('سداد عبر Paymob', 'Pay with Paymob')}</span>
+                      </button>
+                    )}
+
+                    {ord.paymentStatus !== 'PAID' && (
+                      <label className="cursor-pointer py-2 px-4 rounded-xl bg-navy-950 text-gold-400 font-bold text-xs flex items-center gap-1.5">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>
+                          {slipUploading === ord.id
+                            ? tx('جاري الرفع...', 'Uploading...')
+                            : tx('رفع إيصال تحويل', 'Upload Receipt')}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          className="hidden"
+                          onChange={(e) =>
+                            e.target.files?.[0] &&
+                            handleBankSlipUpload({ productOrderId: ord.id }, e.target.files[0])
+                          }
+                        />
+                      </label>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-3">
+              <ShoppingBag className="w-10 h-10 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-600">
+                {tx('لم تقم بطلب منتجات من معرض الموردين بعد', 'No marketplace supply orders yet')}
+              </p>
+              <Link href="/market" className="inline-block px-5 py-2.5 bg-emerald-500 text-navy-950 font-black text-xs rounded-xl">
+                {tx('تصفح معرض المصانع المعتمدة الآن', 'Explore Factory Marketplace')}
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 3: Quote Requests */}
+      {/* ========================================================================= */}
+      {activeTab === 'quotes' && (
+        <div className="space-y-4">
+          {quotes.length > 0 ? (
+            quotes.map((q) => (
+              <div key={q.id} className="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b pb-4">
+                  <div>
+                    <span className="font-mono font-black text-sm text-navy-950 block ltr-num">{q.requestNumber}</span>
+                    <span className="text-xs text-slate-500">
+                      {tx('تاريخ الطلب:', 'Requested:')}{' '}
+                      <span className="ltr-num">
+                        {new Date(q.createdAt).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US')}
+                      </span>
+                    </span>
+                  </div>
+                  <span
+                    className={`text-xs font-bold px-3 py-1 rounded-full ${
+                      q.status === 'ACCEPTED'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : q.status === 'QUOTED'
+                        ? 'bg-blue-100 text-blue-800 animate-pulse'
+                        : q.status === 'REJECTED'
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {q.status === 'ACCEPTED'
+                      ? tx('تم قبول العرض وتحويله لشحنة', 'Accepted & Converted to Shipment')
+                      : q.status === 'QUOTED'
+                      ? tx('عرض سعر جاهز بانتظار موافقتك', 'Quotation Ready for Approval')
+                      : q.status === 'REJECTED'
+                      ? tx('مرفوض', 'Declined')
+                      : tx('قيد مراجعة قسم التسعير', 'Under Pricing Desk Review')}
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400 block">المسار:</span>
-                    <strong className="text-slate-800">{q.supplierCity} ➔ {q.destinationPort}</strong>
+                    <span className="text-slate-400 block">{tx('المسار:', 'Route:')}</span>
+                    <strong className="text-slate-800">
+                      {q.supplierCity} {isRTL ? '⬅' : '➔'} {q.destinationPort}
+                    </strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">النوع:</span>
-                    <strong className="text-slate-800">{q.shippingType} {q.containerType || ''}</strong>
+                    <span className="text-slate-400 block">{tx('النوع:', 'Mode:')}</span>
+                    <strong className="text-slate-800">{q.shippingType}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">البضاعة:</span>
+                    <span className="text-slate-400 block">{tx('البضاعة:', 'Commodity:')}</span>
                     <strong className="text-slate-800">{q.cargoType}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">الحجم / الوزن:</span>
-                    <strong className="text-slate-800">{q.volumeCBM || '-'} CBM • {q.grossWeight || '-'} كجم</strong>
+                    <span className="text-slate-400 block">{tx('الحجم / الوزن:', 'Volume / Weight:')}</span>
+                    <strong className="text-slate-800 ltr-num">
+                      {q.volumeCBM || '-'} CBM • {q.grossWeight || '-'} kg
+                    </strong>
                   </div>
                 </div>
 
-                {/* If Quoted, show detailed pricing offer & PDF export button */}
                 {q.status === 'QUOTED' && (
                   <div className="p-4 rounded-2xl bg-gradient-to-r from-navy-950 to-navy-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
-                      <span className="text-[11px] text-gold-400 font-bold block">عرض السعر الرسمي المعتمد:</span>
-                      <div className="flex items-baseline gap-2">
+                      <span className="text-[11px] text-gold-400 font-bold block">
+                        {tx('عرض السعر الرسمي المعتمد:', 'Official Binding Freight Quotation:')}
+                      </span>
+                      <div className="flex items-baseline gap-2 ltr-num">
                         <span className="text-3xl font-black text-white">${q.quotedPriceUSD?.toLocaleString()}</span>
-                        <span className="text-xs text-slate-300">USD إجمالي</span>
+                        <span className="text-xs text-slate-300">USD</span>
                       </div>
                       <p className="text-xs text-slate-300 mt-1">
-                        {q.quoteNotes || 'يشمل النولون البحري والمصاريف المحلية والتجهيز'} • مدة الرحلة: {q.estimatedTransitDays || '28 يوم'}
+                        {q.quoteNotes || tx('يشمل النولون البحري والمصاريف المحلية', 'Includes ocean freight & terminal handling')}{' '}
+                        • {tx('الإبحار:', 'Transit:')} {q.estimatedTransitDays}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => setSelectedQuoteForPdf(q)}
                         className="py-2.5 px-4 bg-navy-800 hover:bg-navy-700 text-gold-400 border border-gold-500/30 text-xs font-bold rounded-xl transition flex items-center gap-1.5"
                       >
                         <Printer className="w-4 h-4" />
-                        <span>عرض سعر رسمي PDF</span>
+                        <span>{tx('عرض سعر PDF', 'PDF Quotation')}</span>
                       </button>
 
                       <button
                         type="button"
                         disabled={actionLoading === q.id}
                         onClick={() => handleQuoteAction(q.id, 'ACCEPT_QUOTE')}
-                        className="flex-1 sm:flex-none py-2.5 px-5 bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-navy-950 font-black text-xs rounded-xl transition shadow-lg flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-none py-2.5 px-5 bg-gradient-to-r from-gold-500 to-amber-500 text-navy-950 font-black text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>قبول وبدء الشحن</span>
+                        <span>{tx('قبول وبدء الشحن', 'Approve & Book Shipment')}</span>
                       </button>
                     </div>
                   </div>
@@ -463,85 +786,227 @@ export default function ClientPortalPage() {
           ) : (
             <div className="bg-white rounded-3xl p-10 text-center border border-slate-200">
               <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-600">لا توجد طلبات أسعار سابقة</p>
+              <p className="text-sm font-bold text-slate-600">
+                {tx('لا توجد طلبات عروض أسعار سابقة', 'No freight quotation requests yet')}
+              </p>
             </div>
           )}
         </div>
       )}
 
-      {/* Tab 3: Invoices & Payments */}
+      {/* ========================================================================= */}
+      {/* TAB 4: 3D Metallic VIP Shipping Mark Card & Chinese Warehouses */}
+      {/* ========================================================================= */}
+      {activeTab === 'shipping_mark' && (
+        <div className="space-y-6">
+          <div className="aurora-hero-bg text-white rounded-3xl p-6 sm:p-8 border border-gold-500/40 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <span className="text-xs font-black text-gold-400 uppercase tracking-wider block">
+                {tx(
+                  'بطاقة التكويد المخزني الذكي ثلاثية الأبعاد (3D VIP Carton Pass)',
+                  '3D Interactive Smart Carton Shipping Mark Pass'
+                )}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black">
+                {tx('كود ماركة الشحن الخاص بك:', 'Your Exclusive Carton Mark:')}{' '}
+                <span className="text-gold-400 font-mono ltr-num">{shippingMark}</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {tx(
+                  'حرّك البطاقة ثلاثية الأبعاد أو اضغط عليها لقلبها ونسخ عنوان مستودعاتنا في الصين مباشرة! أرسل العنوان لموردك على WeChat واطلب منه لصق ملصق الكراتين الرسمي.',
+                  'Tilt or tap the 3D metallic card to flip it and copy your China consolidation warehouse address! Send it to your supplier on WeChat along with the printable PDF carton label.'
+                )}
+              </p>
+
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(shippingMark, tx('كود ماركة الشحن', 'Shipping Mark'))}
+                  className="py-3 px-5 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-gold-500/30 text-gold-400 font-bold text-xs flex items-center justify-center gap-2"
+                >
+                  <Copy className="w-4 h-4" />
+                  <span>
+                    {tx('نسخ الكود', 'Copy Mark')} (<span className="ltr-num">{shippingMark}</span>)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCartonLabelModal(true)}
+                  className="py-3 px-5 rounded-2xl bg-gradient-to-r from-gold-500 to-amber-500 text-navy-950 font-black text-xs shadow-lg flex items-center justify-center gap-2"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>{tx('طباعة ملصق الكراتين للمصنع PDF', 'Print Factory Carton Label PDF')}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <VipShippingMarkCard3D
+                shippingMark={shippingMark}
+                merchantName={currentUser?.name || 'Vision VIP Merchant'}
+                countryCode={currentUser?.countryCode || 'EG'}
+                onCopy={() =>
+                  toast(
+                    tx('تم النسخ للحافظة', 'Copied to clipboard'),
+                    tx('جاهز للإرسال للمصنع الصيني', 'Ready to send to your supplier'),
+                    'gold'
+                  )
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {chinaWarehouses.map((wh, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-3xl p-5 border border-slate-200 shadow-md flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold bg-gold-50 text-gold-700 border border-gold-200 px-2.5 py-0.5 rounded-full">
+                    {wh.badge}
+                  </span>
+                  <h3 className="text-base font-black text-navy-950">{wh.cityTitle}</h3>
+                  <div
+                    dir="ltr"
+                    className="p-3.5 rounded-2xl bg-slate-900 text-amber-300 font-mono text-xs leading-relaxed select-all"
+                  >
+                    {wh.addressZh}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(wh.addressZh, wh.cityTitle)}
+                  className="w-full py-2.5 rounded-xl bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs flex items-center justify-center gap-2 transition"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{tx('نسخ العنوان بالصينية لإرساله للمورد', 'Copy Chinese Address for Supplier')}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 5: Financial Ledger & Dual Payment */}
+      {/* ========================================================================= */}
       {activeTab === 'invoices' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white p-5 rounded-2xl border shadow-sm">
-              <span className="text-xs text-slate-400 font-bold">إجمالي المطالبات</span>
-              <div className="text-2xl font-black text-navy-950 mt-1">
-                ${shipments.reduce((acc, curr) => acc + (curr.totalCostUSD || 0), 0).toLocaleString()} USD
+              <span className="text-xs text-slate-400 font-bold">
+                {tx('إجمالي مطالبات الشحن', 'Total Freight Billed')}
+              </span>
+              <div className="text-2xl font-black text-navy-950 mt-1 ltr-num">
+                ${totalShipmentsUSD.toLocaleString()} USD
               </div>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border shadow-sm">
-              <span className="text-xs text-emerald-600 font-bold">المدفوع فعلياً</span>
-              <div className="text-2xl font-black text-emerald-600 mt-1">
-                ${shipments.reduce((acc, curr) => acc + (curr.paidAmountUSD || 0), 0).toLocaleString()} USD
+              <span className="text-xs text-emerald-600 font-bold">
+                {tx('المدفوع والمعتمد', 'Verified Paid')}
+              </span>
+              <div className="text-2xl font-black text-emerald-600 mt-1 ltr-num">
+                ${paidShipmentsUSD.toLocaleString()} USD
               </div>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border shadow-sm">
-              <span className="text-xs text-amber-600 font-bold">المتبقي عند الوصول</span>
-              <div className="text-2xl font-black text-amber-600 mt-1">
-                ${shipments.reduce((acc, curr) => acc + ((curr.totalCostUSD || 0) - (curr.paidAmountUSD || 0)), 0).toLocaleString()} USD
+              <span className="text-xs text-amber-600 font-bold">
+                {tx('الرصيد المتبقي', 'Remaining Balance')}
+              </span>
+              <div className="text-2xl font-black text-amber-600 mt-1 ltr-num">
+                ${Math.max(0, totalShipmentsUSD - paidShipmentsUSD).toLocaleString()} USD
               </div>
             </div>
           </div>
 
-          {slipSuccessMsg && (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{slipSuccessMsg}</span>
-            </div>
-          )}
-
           <div className="bg-white rounded-3xl p-6 border shadow-sm space-y-4">
-            <h3 className="font-bold text-base text-navy-950">سداد رسوم الشحن وإيصالات التحويل البنكي</h3>
-            <p className="text-xs text-slate-500">
-              يمكنك سداد الدفعة المقدمة أو الرصيد المتبقي عبر التحويل البنكي أو إنستاباي، ثم رفع صورة إشعار التحويل هنا ليتم قيده فوراً.
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-black text-base text-navy-950">
+                  {tx('سداد مستحقات الشحن والتوريد', 'Settle Freight & Supply Invoices')}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {paymobEnabled
+                    ? tx(
+                        'متاح السداد الإلكتروني الفوري عبر بوابة Paymob أو عبر التحويل البنكي وإنستاباي.',
+                        'Pay instantly online via Paymob or upload a bank transfer / InstaPay slip.'
+                      )
+                    : tx(
+                        'سدد عبر التحويل البنكي أو إنستاباي وارفع صورة الإيصال ليتم اعتماده فوراً.',
+                        'Settle via Bank Transfer or InstaPay and attach your transfer slip.'
+                      )}
+                </p>
+              </div>
+              {settings.instapay_address && (
+                <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-mono font-bold text-amber-900 ltr-num">
+                  InstaPay: {settings.instapay_address}
+                </span>
+              )}
+            </div>
 
             <div className="space-y-3 pt-2">
               {shipments.map((s) => {
-                const remaining = (s.totalCostUSD || 0) - (s.paidAmountUSD || 0);
+                const remaining = Math.max(0, (s.totalAmountUSD || 0) - (s.paidAmountUSD || 0));
                 return (
-                  <div key={s.id} className="p-4 rounded-2xl bg-slate-50 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div
+                    key={s.id}
+                    className="p-4 rounded-2xl bg-slate-50 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  >
                     <div>
-                      <span className="font-mono font-bold text-sm text-navy-950 block">{s.trackingNumber}</span>
+                      <span className="font-mono font-black text-sm text-navy-950 block ltr-num">
+                        {s.trackingNumber}
+                      </span>
                       <span className="text-xs text-slate-500">
-                        الإجمالي: ${s.totalCostUSD || 0} • المسدد: ${s.paidAmountUSD || 0} •{' '}
-                        <strong className={remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}>
-                          المتبقي: ${remaining} USD
+                        {tx('الإجمالي:', 'Total:')} <span className="ltr-num">${s.totalAmountUSD || 0} USD</span> •{' '}
+                        {tx('المسدد:', 'Paid:')} <span className="ltr-num">${s.paidAmountUSD || 0} USD</span> •{' '}
+                        <strong className={`ltr-num ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                          {tx('المتبقي:', 'Due:')} ${remaining} USD
                         </strong>
                       </span>
                     </div>
 
-                    <div>
+                    <div className="flex flex-wrap items-center gap-2">
                       {remaining > 0 ? (
-                        <label className="cursor-pointer py-2 px-4 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs rounded-xl transition flex items-center gap-2">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>{slipUploading ? 'جاري الرفع...' : 'رفع إيصال سداد بنكي'}</span>
-                          <input
-                            type="file"
-                            accept="image/*,.pdf"
-                            className="hidden"
-                            onChange={(e) => {
-                              const files = e.target.files;
-                              if (files && files[0]) handleBankSlipUpload(s.id, files[0]);
-                            }}
-                          />
-                        </label>
+                        <>
+                          {paymobEnabled && (
+                            <button
+                              type="button"
+                              disabled={paymobRedirecting === s.id}
+                              onClick={() => handlePaymobInstantPay({ shipmentId: s.id })}
+                              className="py-2 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow flex items-center gap-1.5"
+                            >
+                              <CreditCard className="w-3.5 h-3.5" />
+                              <span>{tx('ادفع الآن عبر Paymob', 'Pay Now via Paymob')}</span>
+                            </button>
+                          )}
+
+                          <label className="cursor-pointer py-2 px-4 bg-navy-950 hover:bg-navy-900 text-gold-400 font-bold text-xs rounded-xl transition flex items-center gap-2">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>
+                              {slipUploading === s.id
+                                ? tx('جاري الرفع...', 'Uploading...')
+                                : tx('رفع إيصال بنكي', 'Upload Bank Slip')}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*,.pdf"
+                              className="hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) handleBankSlipUpload({ shipmentId: s.id }, f);
+                              }}
+                            />
+                          </label>
+                        </>
                       ) : (
                         <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
                           <Check className="w-3.5 h-3.5" />
-                          <span>خالص السداد بالكامل</span>
+                          <span>{tx('خالص السداد بالكامل', 'Fully Settled')}</span>
                         </span>
                       )}
                     </div>
@@ -553,31 +1018,26 @@ export default function ClientPortalPage() {
         </div>
       )}
 
-      {/* Tab 4: Profile & Security */}
+      {/* ========================================================================= */}
+      {/* TAB 6: Profile & Security */}
+      {/* ========================================================================= */}
       {activeTab === 'profile' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 max-w-2xl mx-auto space-y-6">
           <div>
-            <h3 className="font-black text-xl text-navy-950">إعدادات الحساب والملف الشخصي</h3>
-            <p className="text-xs text-slate-500 mt-1">تعديل بيانات الاتصال وكلمة المرور الخاصة بك</p>
+            <h3 className="font-black text-xl text-navy-950">
+              {tx('إعدادات الحساب والملف الشخصي', 'Account Profile & Security')}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {tx('تعديل بيانات الاتصال وكلمة المرور الخاصة بك', 'Update your contact numbers and password')}
+            </p>
           </div>
-
-          {profileMsg && (
-            <div
-              className={`p-3.5 rounded-xl text-xs flex items-center gap-2 ${
-                profileMsg.type === 'success'
-                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
-                  : 'bg-red-50 border border-red-200 text-red-700'
-              }`}
-            >
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{profileMsg.text}</span>
-            </div>
-          )}
 
           <form onSubmit={handleProfileUpdate} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {tx('الاسم الكامل', 'Full Name')}
+                </label>
                 <input
                   type="text"
                   required
@@ -586,9 +1046,10 @@ export default function ClientPortalPage() {
                   className="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-navy-950 outline-none focus:border-gold-500"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">اسم الشركة / المؤسسة</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {tx('اسم الشركة / المؤسسة', 'Company Name')}
+                </label>
                 <input
                   type="text"
                   value={profileCompany}
@@ -600,19 +1061,24 @@ export default function ClientPortalPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {tx('رقم الهاتف', 'Mobile Phone')}
+                </label>
                 <input
                   type="tel"
+                  dir="ltr"
                   value={profilePhone}
                   onChange={(e) => setProfilePhone(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-navy-950 outline-none focus:border-gold-500"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">رقم واتساب للإشعارات</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {tx('رقم واتساب للإشعارات التلقائية', 'WhatsApp Number for Alerts')}
+                </label>
                 <input
                   type="tel"
+                  dir="ltr"
                   value={profileWhatsapp}
                   onChange={(e) => setProfileWhatsapp(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-navy-950 outline-none focus:border-gold-500"
@@ -621,150 +1087,157 @@ export default function ClientPortalPage() {
             </div>
 
             <div className="pt-4 border-t space-y-3">
-              <span className="text-xs font-bold text-navy-950 block">تغيير كلمة المرور (اختياري):</span>
-              
+              <span className="text-xs font-bold text-navy-950 block">
+                {tx('تغيير كلمة المرور (اختياري):', 'Change Password (Optional):')}
+              </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">كلمة المرور الحالية</label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-navy-950 outline-none focus:border-gold-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">كلمة المرور الجديدة</label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="6 أحرف على الأقل"
-                    className="w-full p-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-navy-950 outline-none focus:border-gold-500"
-                  />
-                </div>
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder={tx('كلمة المرور الحالية', 'Current password')}
+                  className="w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-semibold outline-none focus:border-gold-500"
+                />
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={tx('كلمة المرور الجديدة (6 أحرف على الأقل)', 'New password (min 6 chars)')}
+                  className="w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-semibold outline-none focus:border-gold-500"
+                />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={profileSaving}
-              className="w-full py-3 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs rounded-xl transition shadow-md"
+              className="w-full py-3 bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs rounded-xl transition shadow-md"
             >
-              {profileSaving ? 'جاري حفظ التعديلات...' : 'حفظ بيانات الملف الشخصي ➔'}
+              {profileSaving
+                ? tx('جاري الحفظ...', 'Saving...')
+                : tx('حفظ بيانات الملف الشخصي', 'Save Profile Changes')}
             </button>
           </form>
         </div>
       )}
 
-      {/* Official Printable Maritime Quotation Modal */}
+      {/* ========================================================================= */}
+      {/* MODAL 1: Industrial 4x6 Dual Code128 + QR Thermal Carton Label */}
+      {/* ========================================================================= */}
+      <ThermalBarcodeLabelModal
+        open={showCartonLabelModal}
+        onClose={() => setShowCartonLabelModal(false)}
+        code={shippingMark}
+        secondaryMark={shippingMark}
+        consigneeName={currentUser?.name || 'VISION IMPORTER'}
+        originText="YIWU / GUANGZHOU / SHENZHEN HUB"
+        destinationText={
+          currentUser?.countryCode === 'SA'
+            ? 'SAUDI ARABIA (JED/DMM)'
+            : currentUser?.countryCode === 'AE'
+            ? 'UAE (JEBEL ALI)'
+            : 'EGYPT (SOKHNA/ALEX)'
+        }
+        cargoSummary={currentUser?.company || 'COMMERCIAL MERCHANDISE'}
+        weightText="SCAN AT HUB"
+        cbmText="LASER AUDIT"
+      />
+
+      {/* ========================================================================= */}
+      {/* MODAL 2: Official Printable Maritime Quotation PDF (z-[90]) */}
+      {/* ========================================================================= */}
       {selectedQuoteForPdf && (
-        <div className="fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 space-y-6 relative print:p-0 print:border-none print:shadow-none">
-            {/* Header with Official Logo */}
+        <div
+          onClick={() => setSelectedQuoteForPdf(null)}
+          className="fixed inset-0 !mt-0 z-[90] bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl border border-slate-200 space-y-6"
+          >
             <div className="flex items-center justify-between border-b pb-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3" dir="ltr">
                 <div className="w-12 h-12 rounded-2xl bg-navy-950 text-gold-400 flex items-center justify-center font-bold">
                   <Ship className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-navy-950">VISION SHIPPING</h2>
+                  <h2 className="text-xl font-black text-navy-950">VISION SHIPPING & TRADE</h2>
                   <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">
-                    Maritime Freight Services • China to Egypt
+                    Official Maritime Freight Quotation • China to MENA
                   </p>
                 </div>
               </div>
-
-              <div className="text-left">
-                <span className="text-xs font-mono font-bold text-navy-950 block">
-                  عرض سعر رسمي: {selectedQuoteForPdf.requestNumber}
+              <div className="text-end">
+                <span className="text-xs font-mono font-bold text-navy-950 block ltr-num">
+                  {selectedQuoteForPdf.requestNumber}
                 </span>
-                <span className="text-[10px] text-slate-400">
-                  التاريخ: {new Date().toLocaleDateString('ar-EG')}
+                <span className="text-[10px] text-slate-400 ltr-num">
+                  {new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US')}
                 </span>
               </div>
             </div>
 
-            {/* Merchant Details & Route */}
-            <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div className="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-4 rounded-2xl border">
               <div>
-                <span className="text-slate-400 block text-[10px]">العميل / التاجر:</span>
-                <strong className="text-navy-950">{currentUser?.name}</strong>
-                <span className="block text-slate-500">{currentUser?.company}</span>
+                <span className="text-slate-400 block text-[10px]">{tx('العميل:', 'Client:')}</span>
+                <strong className="text-navy-950">
+                  {currentUser?.name} (<span className="ltr-num">{shippingMark}</span>)
+                </strong>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">خط السير البحري:</span>
+                <span className="text-slate-400 block text-[10px]">{tx('المسار الملاحي:', 'Corridor:')}</span>
                 <strong className="text-navy-950">
                   {selectedQuoteForPdf.supplierCity} ➔ {selectedQuoteForPdf.destinationPort}
                 </strong>
-                <span className="block text-slate-500">نوع الشحن: {selectedQuoteForPdf.shippingType}</span>
               </div>
             </div>
 
-            {/* Cost Breakdown Table */}
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-navy-950 block">بيان تكاليف وعناصر النولون البحري:</span>
-              <table className="w-full text-xs text-right border-collapse">
-                <thead>
-                  <tr className="bg-navy-950 text-white">
-                    <th className="p-2.5 rounded-r-xl">البند والخدمة</th>
-                    <th className="p-2.5">الملاحظات</th>
-                    <th className="p-2.5 rounded-l-xl text-left">القيمة (USD)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  <tr>
-                    <td className="p-2.5 font-bold">نولون الشحن البحري (Ocean Freight)</td>
-                    <td className="p-2.5 text-slate-500">{selectedQuoteForPdf.cargoType}</td>
-                    <td className="p-2.5 text-left font-mono font-bold">${selectedQuoteForPdf.seaFreightCost || selectedQuoteForPdf.quotedPriceUSD}</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2.5 font-bold">المصاريف المحلية بموانئ الصين (Origin Charges)</td>
-                    <td className="p-2.5 text-slate-500">استلام ومستودعات إيو/كوانزو</td>
-                    <td className="p-2.5 text-left font-mono">${selectedQuoteForPdf.originCharges || 0}</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2.5 font-bold">التفريغ والتخليص بالميناء المصري (Destination Charges)</td>
-                    <td className="p-2.5 text-slate-500">{selectedQuoteForPdf.destinationPort}</td>
-                    <td className="p-2.5 text-left font-mono">${selectedQuoteForPdf.destCharges || 0}</td>
-                  </tr>
-                  <tr className="bg-gold-50 font-black text-navy-950">
-                    <td className="p-3 rounded-r-xl text-sm">الإجمالي المعتمد النهائي</td>
-                    <td className="p-3 text-xs text-slate-600">مدة الإبحار المقدرة: {selectedQuoteForPdf.estimatedTransitDays || '28 يوم'}</td>
-                    <td className="p-3 rounded-l-xl text-left text-base font-mono text-navy-950">
-                      ${selectedQuoteForPdf.quotedPriceUSD?.toLocaleString()} USD
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <table className="w-full text-xs text-start border-collapse">
+              <thead>
+                <tr className="bg-navy-950 text-white">
+                  <th className="p-2.5 text-start">{tx('البند والخدمة', 'Service Item')}</th>
+                  <th className="p-2.5 text-end">USD</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="p-2.5 font-bold">{tx('نولون الشحن البحري الدولي', 'International Ocean Freight')}</td>
+                  <td className="p-2.5 text-end font-mono font-bold ltr-num">${selectedQuoteForPdf.seaFreightCost || 0}</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-bold">{tx('مصاريف الاستلام والتجميع بالصين', 'China Origin & Consolidation Charges')}</td>
+                  <td className="p-2.5 text-end font-mono ltr-num">${selectedQuoteForPdf.originCharges || 0}</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-bold">{tx('مصاريف الميناء والتفريغ', 'Destination Port & THC Charges')}</td>
+                  <td className="p-2.5 text-end font-mono ltr-num">${selectedQuoteForPdf.destCharges || 0}</td>
+                </tr>
+                <tr className="bg-gold-50 font-black text-navy-950">
+                  <td className="p-3 text-sm">{tx('الإجمالي المعتمد النهائي', 'Total Approved Quotation')}</td>
+                  <td className="p-3 text-end text-base font-mono ltr-num">
+                    ${selectedQuoteForPdf.quotedPriceUSD?.toLocaleString()} USD
+                  </td>
+                </tr>
+              </tbody>
+            </table>
 
-            {/* Terms & Official Seal */}
-            <div className="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-3 rounded-xl border">
-              <span className="font-bold text-slate-700 block">شروط وأحكام العرض:</span>
-              <p>• هذا العرض ساري لمدة 7 أيام عمل من تاريخ إصداره نظراً لتقلبات أسعار النولون البحري العالمي.</p>
-              <p>• يشترط إصدار رقم القيد الجمركي المسبق ACID عبر منظومة نافذة قبل تحميل الحاوية بالموانئ الصينية.</p>
-            </div>
-
-            {/* Actions */}
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
                 onClick={() => setSelectedQuoteForPdf(null)}
-                className="py-2.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition"
+                className="py-2.5 px-5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl"
               >
-                إغلاق
+                {tx('إغلاق', 'Close')}
               </button>
-
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="py-2.5 px-6 bg-navy-950 hover:bg-navy-900 text-gold-400 font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2"
+                className="py-2.5 px-6 bg-navy-950 text-gold-400 font-bold text-xs rounded-xl shadow-lg flex items-center gap-2"
               >
                 <Printer className="w-4 h-4" />
-                <span>طباعة / حفظ كملف PDF</span>
+                <span>{tx('طباعة / حفظ كملف PDF', 'Print / Save as PDF')}</span>
               </button>
             </div>
           </div>

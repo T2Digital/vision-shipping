@@ -1,114 +1,185 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
-import { Ship, MapPin, Phone, Mail, ShieldCheck, Clock, Award, Globe } from 'lucide-react';
+import { Ship, MapPin, ShieldCheck, Clock, Award, ShoppingBag } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 export default function Footer() {
+  const { tx } = useTranslation();
+
   return (
-    <footer className="bg-navy-950 text-slate-300 pt-16 pb-24 md:pb-12 border-t border-navy-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-navy-950 text-slate-300 pt-14 pb-28 lg:pb-12 border-t border-gold-500/15 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-32 bg-gold-500/10 blur-3xl rounded-full" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          {/* Col 1: About */}
+          {/* Col 1: Brand Identity */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gold-500 flex items-center justify-center text-navy-950 font-black shadow-md">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-amber-600 flex items-center justify-center text-navy-950 font-black shadow-gold-glow">
                 <Ship className="w-6 h-6" />
               </div>
-              <div className="text-right">
-                <span className="text-lg font-black text-white">VISION SHIPPING</span>
-                <p className="text-xs text-gold-400 font-semibold">فيجن للشحن البحري الدولي</p>
+              <div>
+                <div dir="ltr" className="text-lg font-black text-white tracking-tight">
+                  VISION <span className="gold-foil-text">SHIPPING</span>
+                </div>
+                <p className="text-xs text-gold-400 font-semibold">
+                  {tx(
+                    'التجارة والشحن البحري الدولي',
+                    'Global Trade & Maritime Logistics',
+                    '国际海运与跨境供应链'
+                  )}
+                </p>
               </div>
             </div>
-            <p className="text-sm text-slate-400 leading-relaxed mb-4">
-              شريكك اللوجستي الموثوق في الشحن البحري من جميع موانئ ومخازن الصين إلى مصر (الإسكندرية، السخنة، بورسعيد، دمياط). تجميع، فحص، شحن وتوصيل حتى باب مخزنك.
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
+              {tx(
+                'منظومتك الإقليمية المتكاملة للاستيراد من مصانعنا المعتمدة بالصين والشحن البحري والتوصيل الداخلي حتى باب مخزنك في مصر، السعودية، والإمارات.',
+                'Your integrated regional platform for direct sourcing from verified Chinese factories, sea freight, customs clearance, and door-to-door delivery across Egypt, Saudi Arabia, and UAE.',
+                '连接中国认证工厂与埃及、沙特、阿联酋的跨境采购、海运清关及门到门派送一体化平台。'
+              )}
             </p>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              خدمة عملاء على مدار الساعة طوال أيام الأسبوع
+            <div className="flex items-center gap-2 text-xs text-emerald-400 font-semibold">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>
+                {tx(
+                  'دعم لوجستي مباشر على مدار الساعة 24/7',
+                  '24/7 Live Regional Logistics Support',
+                  '7×24小时专属跨境物流客服'
+                )}
+              </span>
             </div>
           </div>
 
-          {/* Col 2: Quick Links */}
+          {/* Col 2: Quick Platform Links (NO /admin link exposed to public!) */}
           <div>
-            <h4 className="text-white font-bold text-base mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-gold-400 rounded-full"></span>
-              روابط المنصة
+            <h4 className="text-white font-black text-sm sm:text-base mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-gold-400 rounded-full" />
+              <span>{tx('خدمات المنصة', 'Platform Services', '平台核心服务')}</span>
             </h4>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <Link href="/market" className="hover:text-gold-400 transition flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 text-gold-400 shrink-0" />
+                  <span>
+                    {tx(
+                      'متجر الموردين والمصانع المعتمدة',
+                      'Verified Chinese Suppliers Market',
+                      '中国认证工厂直采商城'
+                    )}
+                  </span>
+                </Link>
+              </li>
               <li>
                 <Link href="/quote" className="hover:text-gold-400 transition flex items-center gap-2">
-                  <span>←</span> طلب عرض سعر شحن (FCL / LCL)
+                  <span className="text-gold-400 font-bold">•</span>
+                  <span>
+                    {tx(
+                      'حاسبة الحاويات 3D وطلب عرض سعر',
+                      '3D Container Simulator & Freight Quote',
+                      '3D装柜模拟与海运报价'
+                    )}
+                  </span>
                 </Link>
               </li>
               <li>
                 <Link href="/track" className="hover:text-gold-400 transition flex items-center gap-2">
-                  <span>←</span> تتبع شحنتك بالمراحل الـ 11
+                  <span className="text-gold-400 font-bold">•</span>
+                  <span>
+                    {tx(
+                      'التتبع التفاعلي عبر 11 مرحلة',
+                      '11-Stage Sea-to-Door Live Tracking',
+                      '11节点海陆联运实时追踪'
+                    )}
+                  </span>
                 </Link>
               </li>
               <li>
                 <Link href="/portal" className="hover:text-gold-400 transition flex items-center gap-2">
-                  <span>←</span> بوابة العميل وإدارة الشحنات
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="hover:text-gold-400 transition flex items-center gap-2">
-                  <span>←</span> بوابة الإدارة والعمليات البحرية
+                  <span className="text-gold-400 font-bold">•</span>
+                  <span>
+                    {tx(
+                      'بوابة التاجر وماركة الشحن الصينية',
+                      'Merchant Portal & China Shipping Mark',
+                      '客户中心与专属入仓唛头'
+                    )}
+                  </span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Branches / China & Egypt */}
+          {/* Col 3: Regional Hubs */}
           <div>
-            <h4 className="text-white font-bold text-base mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-gold-400 rounded-full"></span>
-              مكاتبنا ومستودعاتنا
+            <h4 className="text-white font-black text-sm sm:text-base mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-gold-400 rounded-full" />
+              <span>{tx('المراكز والمستودعات الإقليمية', 'Regional Hubs & Warehouses', '全球集运仓与分拨中心')}</span>
             </h4>
-            <div className="space-y-3 text-sm">
+            <div className="space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-1" />
+                <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-white block text-xs">مستودع الصين (Yiwu & Guangzhou):</strong>
-                  <span className="text-xs text-slate-400">سوق التجارة الدولي - إيوو / حي باييون - كوانزو</span>
+                  <strong className="text-white block">
+                    {tx('مراكز الصين (Yiwu • Guangzhou • Shenzhen)', 'China Consolidation Hubs', '中国三大集运中心')}
+                  </strong>
+                  <span className="text-slate-400">
+                    {tx(
+                      'استلام، فحص الجودة والتصوير، وتجميع الحاويات',
+                      'Factory pickup, QC inspection, & container consolidation',
+                      '义乌 • 广州 • 深圳（收货验货与装柜）'
+                    )}
+                  </span>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-1" />
+                <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-white block text-xs">مقر مصر ومستودعات التوزيع:</strong>
-                  <span className="text-xs text-slate-400">الإسكندرية (الميناء) / القاهرة / العاشر من رمضان</span>
+                  <strong className="text-white block">
+                    {tx('موانئ ومخازن مصر والسعودية والإمارات', 'Egypt • Saudi Arabia • UAE Hubs', '埃及 • 沙特 • 阿联酋分拨仓')}
+                  </strong>
+                  <span className="text-slate-400">
+                    {tx(
+                      'الإسكندرية والسخنة • جدة والدمام • جبل علي بدبي',
+                      'Alexandria & Sokhna • Jeddah & Dammam • Jebel Ali Dubai',
+                      '亚历山大/苏赫奈 • 吉达/达曼 • 迪拜杰贝阿里'
+                    )}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Col 4: Trust & Guarantees */}
+          {/* Col 4: Guarantees */}
           <div>
-            <h4 className="text-white font-bold text-base mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-gold-400 rounded-full"></span>
-              ضمانات فيجن
+            <h4 className="text-white font-black text-sm sm:text-base mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-gold-400 rounded-full" />
+              <span>{tx('ضمانات فيجن الذهبية', 'Vision Enterprise Guarantees', '远景服务保障')}</span>
             </h4>
-            <div className="space-y-2.5 text-xs text-slate-300">
-              <div className="flex items-center gap-2 bg-navy-900/60 p-2.5 rounded-lg border border-navy-800">
+            <div className="space-y-2.5 text-xs text-slate-200">
+              <div className="flex items-center gap-2.5 bg-navy-900/75 p-2.5 rounded-xl border border-navy-800">
                 <ShieldCheck className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>فحص وتصوير البضاعة قبل الشحن</span>
+                <span>{tx('فحص مصنعي وتوثيق بالصور قبل الشحن', 'Pre-shipment QC & photo verification', '装柜前严格验货与拍照留档')}</span>
               </div>
-              <div className="flex items-center gap-2 bg-navy-900/60 p-2.5 rounded-lg border border-navy-800">
+              <div className="flex items-center gap-2.5 bg-navy-900/75 p-2.5 rounded-xl border border-navy-800">
                 <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>مواعيد إبحار منتظمة أسبوعياً</span>
+                <span>{tx('رحلات بحرية أسبوعية وتوصيل لباب المخزن', 'Weekly sailings & last-mile courier link', '每周固定船期与本地派送到门')}</span>
               </div>
-              <div className="flex items-center gap-2 bg-navy-900/60 p-2.5 rounded-lg border border-navy-800">
+              <div className="flex items-center gap-2.5 bg-navy-900/75 p-2.5 rounded-xl border border-navy-800">
                 <Award className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>عقد رسمي ومسؤولية كاملة عن الحاوية</span>
+                <span>{tx('امتثال جمركي كامل (نافذة ACID وفسح سابر)', 'Full ACID & SABER customs compliance', '全面支持埃及ACID与沙特SABER清关')}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-8 border-t border-navy-900 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} فيجن للشحن البحري (VISION SHIPPING). جميع الحقوق محفوظة.</p>
-          <p className="flex items-center gap-2">
-            <span>From China to Egypt ... Your Cargo, Our Vision</span>
+        <div className="pt-6 border-t border-navy-900 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+          <p>
+            © {new Date().getFullYear()} <span dir="ltr">VISION SHIPPING & TRADE</span>.{' '}
+            {tx('جميع الحقوق محفوظة.', 'All rights reserved.', '版权所有')}
+          </p>
+          <p dir="ltr" className="font-mono text-[11px] text-slate-400">
+            China ➔ Egypt • Saudi Arabia • UAE | Spatial 3D Logistics Platform
           </p>
         </div>
       </div>

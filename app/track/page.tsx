@@ -1,41 +1,79 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
-import { 
-  Search, 
-  Ship, 
-  CheckCircle2, 
-  Clock, 
-  MapPin, 
-  Truck, 
-  FileText, 
-  Download, 
-  ShieldCheck, 
-  Anchor, 
+import {
+  Search,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Truck,
+  FileText,
+  Download,
+  Anchor,
   AlertCircle,
-  Building,
-  Calendar,
-  Layers,
-  ChevronDown,
-  ExternalLink
+  Eye,
+  X,
+  Globe2,
+  Ship,
+  QrCode,
 } from 'lucide-react';
+import { useToast } from '@/components/ui/ToastProvider';
+import TouchStageCarousel from '@/components/futuristic/TouchStageCarousel';
+import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabelModal';
+import { localizeLogisticsText } from '@/lib/three-cleanup';
+
+const MapLibreMaritimeGlobe = dynamic(
+  () => import('@/components/futuristic/MapLibreMaritimeGlobe'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[380px] rounded-3xl bg-navy-950 border border-gold-500/30 animate-pulse flex items-center justify-center text-gold-400 text-xs font-bold">
+        Initializing 3D GIS Maritime Globe...
+      </div>
+    ),
+  }
+);
+
+const VesselOceanTwin3D = dynamic(() => import('@/components/three/VesselOceanTwin3D'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[250px] rounded-3xl bg-navy-950 border border-navy-800 animate-pulse" />
+  ),
+});
 
 function TrackContent() {
-  const { lang, t } = useTranslation();
+  const { lang, t, tx, isRTL } = useTranslation();
   const searchParams = useSearchParams();
   const [trackingInput, setTrackingInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [shipment, setShipment] = useState<any>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Delivery toggle modal
+  const { toast } = useToast();
   const [deliveryChoice, setDeliveryChoice] = useState<'PORT_PICKUP' | 'WAREHOUSE_DELIVERY'>('PORT_PICKUP');
   const [warehouseAddress, setWarehouseAddress] = useState('');
   const [deliveryPhone, setDeliveryPhone] = useState('');
+  const [domesticCouriers, setDomesticCouriers] = useState<any[]>([]);
+  const [selectedCourierId, setSelectedCourierId] = useState('');
+  const [lightboxImage, setLightboxImage] = useState<{ title: string; url: string } | null>(null);
+  const [focusedStageIndex, setFocusedStageIndex] = useState<number>(7);
+  const [visualMode, setVisualMode] = useState<'GIS_RADAR' | 'VESSEL_TWIN'>('GIS_RADAR');
+  const [showBarcodeModal, setShowBarcodeModal] = useState(false);
   const [deliveryUpdating, setDeliveryUpdating] = useState(false);
   const [deliverySuccess, setDeliverySuccess] = useState(false);
+
+  // Escape Key listener for high-res Lightbox
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
 
   const fetchTracking = async (numberToFetch: string) => {
     if (!numberToFetch) return;
@@ -47,15 +85,23 @@ function TrackContent() {
       const data = await res.json();
       if (data.success && data.shipment) {
         setShipment(data.shipment);
+        setFocusedStageIndex(data.shipment.currentStageIndex || 1);
         setDeliveryChoice(data.shipment.deliveryType || 'PORT_PICKUP');
         setWarehouseAddress(data.shipment.warehouseAddress || '');
         setDeliveryPhone(data.shipment.deliveryPhone || data.shipment.clientPhone || '');
+        setSelectedCourierId(data.shipment.domesticCourierId || '');
+        fetch(`/api/couriers?country=${data.shipment.destinationCountry || 'EG'}`)
+          .then((r) => r.json())
+          .then((cData) => {
+            if (cData.success) setDomesticCouriers(cData.couriers || []);
+          })
+          .catch(() => {});
       } else {
         setShipment(null);
-        setErrorMsg(data.error || 'لم يتم العثور على شحنة بهذا الرقم');
+        setErrorMsg(data.error || tx('لم يتم العثور على شحنة بهذا الرقم', 'No shipment found with this tracking number'));
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'فشل الاتصال بنظام التتبع');
+      setErrorMsg(err.message || tx('فشل الاتصال بنظام التتبع', 'Tracking connection error'));
     } finally {
       setLoading(false);
     }
@@ -67,7 +113,6 @@ function TrackContent() {
       setTrackingInput(num);
       fetchTracking(num);
     } else {
-      // Default initial load with sample shipment
       setTrackingInput('VS-2026-1001');
       fetchTracking('VS-2026-1001');
     }
@@ -93,6 +138,7 @@ function TrackContent() {
           deliveryType: deliveryChoice,
           warehouseAddress: deliveryChoice === 'WAREHOUSE_DELIVERY' ? warehouseAddress : null,
           deliveryPhone: deliveryChoice === 'WAREHOUSE_DELIVERY' ? deliveryPhone : null,
+          domesticCourierId: deliveryChoice === 'WAREHOUSE_DELIVERY' ? selectedCourierId || null : null,
           deliveryCostUSD: deliveryChoice === 'WAREHOUSE_DELIVERY' ? 180 : 0,
         }),
       });
@@ -101,6 +147,11 @@ function TrackContent() {
       if (data.success) {
         setDeliverySuccess(true);
         setShipment(data.shipment);
+        toast(
+          tx('تم حفظ تفضيل الاستلام والتوصيل بنجاح', 'Delivery preference updated'),
+          '',
+          'success'
+        );
       }
     } catch (err) {
       console.error(err);
@@ -108,6 +159,15 @@ function TrackContent() {
       setDeliveryUpdating(false);
     }
   };
+
+  const currentStageObj = shipment?.stages?.find((st: any) => st.stageIndex === shipment.currentStageIndex);
+  const currentStageLocalized = currentStageObj
+    ? lang === 'en'
+      ? currentStageObj.titleEn || currentStageObj.titleAr
+      : lang === 'zh'
+      ? currentStageObj.titleZh || currentStageObj.titleAr
+      : currentStageObj.titleAr
+    : shipment?.currentStatusText;
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-28 sm:pb-12">
@@ -124,6 +184,7 @@ function TrackContent() {
         <form onSubmit={handleSearchSubmit} className="flex gap-2 max-w-lg mx-auto">
           <input
             type="text"
+            dir="ltr"
             placeholder={t('trackInputPlaceholder')}
             value={trackingInput}
             onChange={(e) => setTrackingInput(e.target.value)}
@@ -140,18 +201,26 @@ function TrackContent() {
         </form>
 
         <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400">
-          <span>أرقام جاهزة للتجربة:</span>
-          <button 
-            type="button" 
-            onClick={() => { setTrackingInput('VS-2026-1001'); fetchTracking('VS-2026-1001'); }} 
-            className="text-gold-600 hover:underline font-mono font-bold">
+          <span>{tx('أرقام جاهزة للتجربة:', 'Live Demo Shipments:', '示例运单:')}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setTrackingInput('VS-2026-1001');
+              fetchTracking('VS-2026-1001');
+            }}
+            className="text-gold-600 hover:underline font-mono font-bold ltr-num"
+          >
             VS-2026-1001
           </button>
           <span>•</span>
-          <button 
-            type="button" 
-            onClick={() => { setTrackingInput('VS-2026-1002'); fetchTracking('VS-2026-1002'); }} 
-            className="text-gold-600 hover:underline font-mono font-bold">
+          <button
+            type="button"
+            onClick={() => {
+              setTrackingInput('VS-2026-1002');
+              fetchTracking('VS-2026-1002');
+            }}
+            className="text-gold-600 hover:underline font-mono font-bold ltr-num"
+          >
             VS-2026-1002
           </button>
         </div>
@@ -167,183 +236,168 @@ function TrackContent() {
       {/* Shipment Results */}
       {shipment && (
         <div className="space-y-6 animate-fadeIn">
-          {/* Master Summary Card matching mockup */}
+          {/* Unified Primary 3D View Switcher (3D GIS Globe Radar vs 3D Vessel Digital Twin) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-navy-950 text-white px-4 py-2.5 rounded-2xl border border-gold-500/30 shadow-lg">
+            <span className="text-xs font-black text-gold-400">
+              {tx('منظور الرصد الملاحي الحي:', 'Live Spatial Telemetry View:')}
+            </span>
+            <div className="flex items-center gap-1.5 bg-navy-900 p-1 rounded-xl border border-navy-800">
+              <button
+                type="button"
+                onClick={() => setVisualMode('GIS_RADAR')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 ${
+                  visualMode === 'GIS_RADAR'
+                    ? 'bg-gold-500 text-navy-950 shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Globe2 className="w-3.5 h-3.5" />
+                <span>{tx('رادار الخريطة الجغرافية 3D', '3D GIS Naval Globe')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisualMode('VESSEL_TWIN')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 ${
+                  visualMode === 'VESSEL_TWIN'
+                    ? 'bg-emerald-400 text-navy-950 shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Ship className="w-3.5 h-3.5" />
+                <span>{tx('التوأم الرقمي للسفينة 3D', '3D Vessel Digital Twin')}</span>
+              </button>
+            </div>
+          </div>
+
+          {visualMode === 'GIS_RADAR' ? (
+            <MapLibreMaritimeGlobe
+              shipment={shipment}
+              focusedStageIndex={focusedStageIndex}
+              onSelectStage={(idx) => setFocusedStageIndex(idx)}
+            />
+          ) : (
+            <VesselOceanTwin3D
+              currentStageIndex={focusedStageIndex || shipment.currentStageIndex || 1}
+              vesselName={shipment.vesselName || 'COSCO SHIPPING GEMINI'}
+              trackingNumber={shipment.trackingNumber}
+              shippingMode={localizeLogisticsText(shipment.shippingType || 'FCL', lang, 'general')}
+            />
+          )}
+
+          {/* Touch-Swipeable 11-Stage Deck (Embla + Framer Motion + Vaul Sheet) */}
+          <TouchStageCarousel
+            shipment={shipment}
+            focusedStageIndex={focusedStageIndex}
+            onFocusStage={(idx) => setFocusedStageIndex(idx)}
+          />
+
+          {/* Master Summary Card */}
           <div className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-navy-800 relative overflow-hidden">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-navy-800 pb-6">
               <div>
                 <span className="text-xs text-gold-400 font-bold tracking-wider uppercase block mb-1">
-                  رقم الشحنة المعتمد
+                  {t('officialTrackNo')}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+                <h2 className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white ltr-num">
                   {shipment.trackingNumber}
                 </h2>
-                <p className="text-xs text-slate-300 mt-1">العميل: {shipment.clientName}</p>
+                <p className="text-xs text-slate-300 mt-1">
+                  {t('clientLabel')} {localizeLogisticsText(shipment.clientName, lang, 'general')}
+                </p>
               </div>
 
-              {/* Status Badge */}
-              <div className="bg-gold-500/20 border border-gold-400/40 text-gold-300 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-gold-400 animate-ping"></span>
-                <span>المرحلة الحالية: {shipment.currentStatusText}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="bg-gold-500/20 border border-gold-400/40 text-gold-300 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-gold-400 animate-ping"></span>
+                  <span>
+                    {t('currentStageBadge')} {currentStageLocalized}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBarcodeModal(true)}
+                  className="px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-gold-500 hover:text-navy-950 border border-gold-400/40 text-gold-300 text-xs font-black transition flex items-center gap-1.5"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>{tx('بوليصة الباركود QR', 'Barcode Waybill')}</span>
+                </button>
               </div>
             </div>
 
-            {/* Quick Details Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 text-xs sm:text-sm">
               <div className="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
-                <span className="text-slate-400 block text-[11px]">نوع الشحن</span>
-                <strong className="text-white font-bold">{shipment.shippingType}</strong>
+                <span className="text-slate-400 block text-[11px]">{t('shippingTypeLabel')}</span>
+                <strong className="text-white font-bold">
+                  {localizeLogisticsText(shipment.shippingType, lang, 'general')}
+                </strong>
               </div>
 
               <div className="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
-                <span className="text-slate-400 block text-[11px]">ميناء الوصول</span>
-                <strong className="text-gold-400 font-bold">{shipment.destinationPort}</strong>
+                <span className="text-slate-400 block text-[11px]">{t('destPortLabel')}</span>
+                <strong className="text-gold-400 font-bold">
+                  {localizeLogisticsText(shipment.destinationPort, lang, 'general')}
+                </strong>
               </div>
 
               <div className="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
-                <span className="text-slate-400 block text-[11px]">رقم الحاوية</span>
-                <strong className="text-white font-mono font-bold">{shipment.containerNumber || 'قيد التخصيص'}</strong>
+                <span className="text-slate-400 block text-[11px]">{t('containerNoLabel')}</span>
+                <strong className="text-white font-mono font-bold ltr-num">
+                  {shipment.containerNumber || tx('قيد التخصيص', 'Pending Allocation')}
+                </strong>
               </div>
 
               <div className="bg-navy-900/60 p-3 rounded-xl border border-navy-800">
-                <span className="text-slate-400 block text-[11px]">اسم السفينة والرحلة</span>
-                <strong className="text-white font-bold">{shipment.vesselName || 'خط COSCO / Maersk'}</strong>
+                <span className="text-slate-400 block text-[11px]">{t('vesselLabel')}</span>
+                <strong className="text-white font-bold ltr-num">{shipment.vesselName || 'COSCO / Maersk'}</strong>
               </div>
             </div>
 
-            {/* Egyptian Customs ACI Badge */}
+            {/* Customs Pre-Registration ACI / SABER Badge */}
             <div className="mt-4 p-3 rounded-2xl bg-navy-900/90 border border-emerald-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span className="text-slate-300 font-medium">منظومة التسجيل المسبق للشحنات (نافذة ACI):</span>
-                <strong className="text-emerald-400 font-mono tracking-wider font-bold">
+                <span className="text-slate-300 font-medium">
+                  {tx(
+                    'منظومة التسجيل المسبق للشحنات (ACID / SABER):',
+                    'Customs Pre-Clearance Registration (ACID / SABER):'
+                  )}
+                </span>
+                <strong className="text-emerald-400 font-mono tracking-wider font-bold ltr-num">
                   {shipment.acidNumber || '2026-981240182749102'}
                 </strong>
               </div>
               <span className="bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-emerald-500/30">
-                ✓ معتمد للإفراج الجمركي بمصر
+                ✓ {tx('معتمد للإفراج الجمركي', 'Verified for Customs Release')}
               </span>
             </div>
 
-            {/* Vessel Transit Bar */}
             <div className="mt-6 pt-4 border-t border-navy-800 flex items-center justify-between text-xs text-slate-300">
               <span className="flex items-center gap-1.5">
                 <Anchor className="w-4 h-4 text-gold-400" />
-                من: {shipment.supplierCity} (الصين)
+                {tx('من:', 'Origin:')} {localizeLogisticsText(shipment.supplierCity, lang, 'general')} (🇨🇳)
               </span>
               <span className="text-gold-400 font-bold">══════ 🚢 ══════</span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-emerald-400" />
-                إلى: {shipment.destinationPort} (مصر)
+                {tx('إلى:', 'Destination:')} {localizeLogisticsText(shipment.destinationPort, lang, 'general')}
               </span>
             </div>
           </div>
 
-          {/* 11-Stage Interactive Timeline (Core Feature from Mockup) */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b pb-4 mb-8">
-              <div>
-                <h3 className="text-lg font-black text-navy-950">مراحل الشحن والتتبع (11 مرحلة)</h3>
-                <p className="text-xs text-slate-500">تحديثات حية وموثقة من إدارة العمليات</p>
-              </div>
-              <span className="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full">
-                إنجاز {shipment.currentStageIndex} من 11
-              </span>
-            </div>
-
-            <div className="relative border-r-2 border-slate-200 mr-4 sm:mr-6 space-y-8 pr-6 sm:pr-8">
-              {shipment.stages?.map((stage: any) => {
-                const isCompleted = stage.isCompleted;
-                const isCurrent = stage.isCurrent;
-
-                return (
-                  <div key={stage.id} className="relative group">
-                    {/* Circle Node on Timeline */}
-                    <div
-                      className={`absolute -right-[33px] sm:-right-[41px] top-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-md ${
-                        isCurrent
-                          ? 'bg-gold-500 text-navy-950 ring-4 ring-gold-200 timeline-step-pulse z-10'
-                          : isCompleted
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-slate-200 text-slate-400 border border-slate-300'
-                      }`}
-                    >
-                      {isCompleted ? (
-                        <CheckCircle2 className="w-5 h-5" />
-                      ) : (
-                        <span>{stage.stageIndex}</span>
-                      )}
-                    </div>
-
-                    {/* Stage Card */}
-                    <div
-                      className={`p-4 rounded-2xl border transition-all ${
-                        isCurrent
-                          ? 'bg-amber-50/70 border-gold-400 shadow-md'
-                          : isCompleted
-                          ? 'bg-slate-50/80 border-slate-200'
-                          : 'bg-white border-dashed border-slate-200 opacity-60'
-                      }`}
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className={`text-sm sm:text-base font-black ${isCurrent ? 'text-navy-950 font-black' : isCompleted ? 'text-slate-900' : 'text-slate-400'}`}>
-                            {lang === 'en' ? (stage.titleEn || stage.titleAr) : lang === 'zh' ? (stage.titleZh || stage.titleAr) : stage.titleAr}
-                          </h4>
-                          {isCurrent && (
-                            <span className="bg-gold-500 text-navy-950 text-[10px] font-black px-2 py-0.5 rounded-full animate-bounce">
-                              الوضع الحالي
-                            </span>
-                          )}
-                        </div>
-
-                        {stage.completedAt && (
-                          <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-slate-400" />
-                            {new Date(stage.completedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                        {stage.description}
-                      </p>
-
-                      {stage.location && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-2 font-medium">
-                          <MapPin className="w-3.5 h-3.5 text-gold-600" />
-                          <span>الموقع: {stage.location}</span>
-                        </div>
-                      )}
-
-                      {stage.notes && (
-                        <div className="mt-2 p-2.5 rounded-xl bg-white border border-amber-200 text-xs text-amber-900 font-semibold">
-                          📌 ملاحظة العمليات: {stage.notes}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Delivery Preference Box (Mockup Screen 7: Pickup from Port vs Deliver to Warehouse) */}
+          {/* Delivery Preference Box */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 space-y-6">
             <div className="border-b pb-4">
               <span className="text-xs text-gold-600 font-bold tracking-wider uppercase block">
-                خيارات استلام وتوصيل البضاعة بمصر
+                {t('deliveryOptionsTitle')}
               </span>
-              <h3 className="text-lg font-black text-navy-950 mt-1">
-                نوصل شحنتك لحد باب مخزنك أو استلمها من ساحة الميناء
-              </h3>
+              <h3 className="text-lg font-black text-navy-950 mt-1">{t('deliveryOptionsHeader')}</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Option A: Pickup from Port */}
               <button
                 type="button"
                 onClick={() => setDeliveryChoice('PORT_PICKUP')}
-                className={`p-5 rounded-2xl border-2 text-right transition flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border-2 text-start transition flex flex-col justify-between ${
                   deliveryChoice === 'PORT_PICKUP'
                     ? 'border-gold-500 bg-gold-50/60 shadow-md'
                     : 'border-slate-200 hover:border-slate-300 bg-slate-50'
@@ -353,19 +407,18 @@ function TrackContent() {
                   <div className="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center mb-3">
                     <Anchor className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-navy-950 text-base">استلام من الميناء</h4>
-                  <p className="text-xs text-slate-500 mt-1">
-                    استلام الحاوية أو الطرود من ساحة ميناء الوصول بعد إنهاء الإفراج الجمركي مباشرة.
-                  </p>
+                  <h4 className="font-bold text-navy-950 text-base">{t('optPortPickup')}</h4>
+                  <p className="text-xs text-slate-500 mt-1">{t('optPortPickupSub')}</p>
                 </div>
-                <span className="text-xs font-bold text-emerald-600 mt-4 block">✓ بدون تكلفة نقل داخلي إضافية</span>
+                <span className="text-xs font-bold text-emerald-600 mt-4 block">
+                  ✓ {tx('بدون تكلفة نقل داخلي إضافية', 'Zero extra inland transport fee')}
+                </span>
               </button>
 
-              {/* Option B: Warehouse Delivery */}
               <button
                 type="button"
                 onClick={() => setDeliveryChoice('WAREHOUSE_DELIVERY')}
-                className={`p-5 rounded-2xl border-2 text-right transition flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border-2 text-start transition flex flex-col justify-between ${
                   deliveryChoice === 'WAREHOUSE_DELIVERY'
                     ? 'border-gold-500 bg-gold-50/60 shadow-md'
                     : 'border-slate-200 hover:border-slate-300 bg-slate-50'
@@ -375,34 +428,60 @@ function TrackContent() {
                   <div className="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 flex items-center justify-center mb-3">
                     <Truck className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-navy-950 text-base">توصيل لحد باب مخزنك</h4>
-                  <p className="text-xs text-slate-500 mt-1">
-                    سيارات نقل وتريلات متخصصة لنقل بضاعتك من الميناء مباشرة لمخزنك في أي محافظة بمصر.
-                  </p>
+                  <h4 className="font-bold text-navy-950 text-base">{t('optWarehouseDelivery')}</h4>
+                  <p className="text-xs text-slate-500 mt-1">{t('optWarehouseDeliverySub')}</p>
                 </div>
-                <span className="text-xs font-bold text-amber-700 mt-4 block">⚡ نقل داخلي آمن وسريع</span>
+                <span className="text-xs font-bold text-amber-700 mt-4 block">
+                  ⚡ {tx('نقل داخلي آمن وسريع لباب المخزن', 'Insured last-mile delivery to your doorstep')}
+                </span>
               </button>
             </div>
 
-            {/* Warehouse Address Inputs if Delivery selected */}
             {deliveryChoice === 'WAREHOUSE_DELIVERY' && (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 animate-fadeIn">
-                <label className="block text-xs font-bold text-slate-700">عنوان المخزن بالتفصيل في مصر</label>
+                {domesticCouriers.length > 0 && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      {tx('شركة الشحن الداخلي المفضلة', 'Preferred Domestic Courier')}
+                    </label>
+                    <select
+                      value={selectedCourierId}
+                      onChange={(e) => setSelectedCourierId(e.target.value)}
+                      className="w-full p-3 border rounded-xl font-bold text-slate-800 text-xs bg-white outline-none focus:border-gold-500"
+                    >
+                      <option value="">
+                        {tx('اختيار تلقائي عبر إدارة العمليات', 'Auto-assign via Operations Desk')}
+                      </option>
+                      {domesticCouriers.map((cr) => (
+                        <option key={cr.id} value={cr.id}>
+                          {lang === 'ar' ? cr.nameAr : cr.nameEn || cr.nameAr} (
+                          {localizeLogisticsText(cr.estimatedDays, lang, 'sla')})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <label className="block text-xs font-bold text-slate-700">{t('warehouseAddressLabel')}</label>
                 <input
                   type="text"
-                  placeholder="مثال: مدينة العاشر من رمضان - المنطقة الصناعية B4 - مخزن رقم 12"
+                  placeholder={tx(
+                    'مثال: مدينة العاشر من رمضان - المنطقة الصناعية B4 - مخزن رقم 12',
+                    'e.g. Industrial Zone B4 - Warehouse #12'
+                  )}
                   value={warehouseAddress}
                   onChange={(e) => setWarehouseAddress(e.target.value)}
-                  className="w-full p-3 border rounded-xl font-medium text-slate-800 text-sm focus:border-gold-500 bg-white"
+                  className="w-full p-3 border rounded-xl font-medium text-slate-800 text-sm focus:border-gold-500 bg-white outline-none"
                 />
 
-                <label className="block text-xs font-bold text-slate-700">رقم هاتف مسؤول استلام المخزن</label>
+                <label className="block text-xs font-bold text-slate-700">{t('deliveryPhoneLabel')}</label>
                 <input
-                  type="text"
-                  placeholder="010XXXXXXXX"
+                  type="tel"
+                  dir="ltr"
+                  placeholder="+201012345678"
                   value={deliveryPhone}
                   onChange={(e) => setDeliveryPhone(e.target.value)}
-                  className="w-full p-3 border rounded-xl font-medium text-slate-800 text-sm focus:border-gold-500 bg-white"
+                  className="w-full p-3 border rounded-xl font-medium text-slate-800 text-sm focus:border-gold-500 bg-white outline-none"
                 />
 
                 <button
@@ -411,12 +490,12 @@ function TrackContent() {
                   disabled={deliveryUpdating}
                   className="py-2.5 px-5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs rounded-xl transition shadow-md"
                 >
-                  {deliveryUpdating ? 'جاري الحفظ...' : 'حفظ عنوان وتفضيل التوصيل'}
+                  {deliveryUpdating ? tx('جاري الحفظ...', 'Saving...') : t('saveDeliveryBtn')}
                 </button>
 
                 {deliverySuccess && (
-                  <span className="text-xs font-bold text-emerald-600 block mr-2">
-                    ✓ تم حفظ طلب التوصيل الداخلي بنجاح!
+                  <span className="text-xs font-bold text-emerald-600 block">
+                    ✓ {tx('تم حفظ طلب التوصيل الداخلي بنجاح!', 'Doorstep delivery details saved!')}
                   </span>
                 )}
               </div>
@@ -427,7 +506,7 @@ function TrackContent() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
             <h3 className="text-lg font-black text-navy-950 mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-gold-500" />
-              مستندات الشحنة وصور الفحص
+              {t('docsTitle')}
             </h3>
 
             {shipment.documents && shipment.documents.length > 0 ? (
@@ -438,32 +517,99 @@ function TrackContent() {
                     className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between hover:border-gold-500 transition"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-xs">
-                        PDF
+                      <div className="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold text-xs ltr-num">
+                        {doc.docType === 'INSPECTION_PHOTO' ? 'IMG' : 'PDF'}
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-navy-950">{doc.title}</h4>
-                        <span className="text-[10px] text-slate-500">{doc.fileSize || 'ملف رقمي'}</span>
+                        <h4 className="text-xs font-bold text-navy-950">
+                          {localizeLogisticsText(doc.title, lang, 'general')}
+                        </h4>
+                        <span className="text-[10px] text-slate-500 ltr-num">
+                          {doc.fileSize || tx('ملف رقمي موثق', 'Verified Document')}
+                        </span>
                       </div>
                     </div>
 
-                    <a
-                      href={doc.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 rounded-xl bg-white border text-navy-900 hover:bg-gold-50 hover:text-gold-700 transition"
-                      title="عرض / تحميل"
-                    >
-                      <Download className="w-4 h-4" />
-                    </a>
+                    <div className="flex items-center gap-1.5">
+                      {(doc.docType === 'INSPECTION_PHOTO' || doc.fileUrl?.startsWith('http')) && (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxImage({ title: doc.title, url: doc.fileUrl })}
+                          className="p-2 rounded-xl bg-navy-950 text-gold-400 hover:bg-navy-800 transition"
+                          title={tx('معاينة مكبرة', 'Preview')}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      )}
+                      <a
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-xl bg-white border text-navy-900 hover:bg-gold-50 hover:text-gold-700 transition"
+                        title={tx('عرض / تحميل', 'Download')}
+                      >
+                        <Download className="w-4 h-4" />
+                      </a>
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
               <p className="text-xs text-slate-400 text-center py-6">
-                لا توجد مستندات مرفوعة بعد لهذه الشحنة. سيتم إضافتها فور صدورها من الجمارك والخط الملاحي.
+                {tx(
+                  'لا توجد مستندات مرفوعة بعد لهذه الشحنة. سيتم إضافتها فور صدورها من الجمارك والخط الملاحي.',
+                  'No documents uploaded yet. Bills of lading & inspection photos appear here once issued.'
+                )}
               </p>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Industrial Dual Code128 + QR Thermal Barcode Label Modal */}
+      {shipment && (
+        <ThermalBarcodeLabelModal
+          open={showBarcodeModal}
+          onClose={() => setShowBarcodeModal(false)}
+          code={shipment.trackingNumber}
+          secondaryMark={shipment.containerNumber || 'VISION-VIP'}
+          consigneeName={shipment.clientName || 'VISION IMPORTER'}
+          originText={`${shipment.supplierCity || 'YIWU'}, CHINA`}
+          destinationText={shipment.destinationPort || 'EGYPT PORT'}
+          cargoSummary={shipment.cargoDescription || shipment.shippingType}
+          weightText={shipment.grossWeightKg ? `${shipment.grossWeightKg} KG` : 'FCL'}
+          cbmText={shipment.volumeCBM ? `${shipment.volumeCBM} CBM` : 'STD'}
+        />
+      )}
+
+      {/* High-Res Inspection Lightbox Modal (z-[90]) */}
+      {lightboxImage && (
+        <div
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 !mt-0 z-[90] bg-navy-950/90 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-navy-900 border border-gold-500/40 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-navy-800 text-white">
+              <span className="text-xs sm:text-sm font-black text-gold-400">{lightboxImage.title}</span>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                aria-label="Close"
+                className="p-1.5 rounded-xl bg-navy-800 text-slate-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 bg-black flex items-center justify-center max-h-[75vh] overflow-auto">
+              <img
+                src={lightboxImage.url}
+                alt={lightboxImage.title}
+                className="max-h-[70vh] w-auto rounded-xl object-contain"
+              />
+            </div>
           </div>
         </div>
       )}
@@ -473,7 +619,7 @@ function TrackContent() {
 
 export default function TrackPage() {
   return (
-    <Suspense fallback={<div className="text-center py-20 text-slate-500 font-bold">جاري تحميل نظام التتبع...</div>}>
+    <Suspense fallback={<div className="text-center py-20 text-slate-500 font-bold">Loading 3D Tracking...</div>}>
       <TrackContent />
     </Suspense>
   );

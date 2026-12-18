@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { signJwtToken, setAuthCookie } from '@/lib/auth';
+import { generateShippingMark } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +53,8 @@ export async function POST(request: Request) {
       }
     } else {
       // Create new client user via Google
+      const userCount = await prisma.user.count();
+      const shippingMark = generateShippingMark('EG', userCount + 1);
       user = await prisma.user.create({
         data: {
           name: name || 'مستخدم Google',
@@ -61,6 +64,7 @@ export async function POST(request: Request) {
           provider: 'GOOGLE',
           providerId: providerId || `google_${Date.now()}`,
           avatar: avatar || null,
+          shippingMark,
         },
       });
 

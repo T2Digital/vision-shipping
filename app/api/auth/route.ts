@@ -1,17 +1,19 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { 
-  hashPassword, 
-  verifyPassword, 
-  signJwtToken, 
-  setAuthCookie, 
-  clearAuthCookie, 
-  getSessionFromCookies 
+import {
+  hashPassword,
+  verifyPassword,
+  signJwtToken,
+  setAuthCookie,
+  clearAuthCookie,
+  getSessionFromCookies,
 } from '@/lib/auth';
+import { generateShippingMark } from '@/lib/api-guard';
+import { recordAuditLog } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const session = getSessionFromCookies();
     if (!session) {
@@ -28,7 +30,11 @@ export async function GET(request: Request) {
         whatsapp: true,
         company: true,
         role: true,
+        shippingMark: true,
+        countryCode: true,
+        provider: true,
         isBlocked: true,
+        avatar: true,
         createdAt: true,
       },
     });
@@ -58,7 +64,14 @@ export async function POST(request: Request) {
 
     if (action === 'login') {
       const { email, password } = body;
-      const user = await prisma.user.findUnique({
+      if (!email || !password) {
+        return NextResponse.json(
+          { success: false, error: 'يرجى إدخال البريد الإلكتروني وكلمة المرور' },
+          { status: 400 }
+        );
+      }
+
+      let user = await prisma.user.findUnique({
         where: { email: email.trim().toLowerCase() },
       });
 
@@ -84,7 +97,16 @@ export async function POST(request: Request) {
         );
       }
 
-      // Generate JWT and set HttpOnly cookie
+      // Ensure every CLIENT has a unique China Shipping Mark
+      if (user.role === 'CLIENT' && !user.shippingMark) {
+        const count = await prisma.user.count();
+        const mark = generateShippingMark(user.countryCode || 'EG', count + 1);
+        user = await prisma.user.update({
+          where: { id: user.id },
+          data: { shippingMark: mark },
+        });
+      }
+
       const token = signJwtToken({
         id: user.id,
         email: user.email,
@@ -99,7 +121,7 @@ export async function POST(request: Request) {
     }
 
     if (action === 'register') {
-      const { name, email, phone, whatsapp, company, password } = body;
+      const { name, email, phone, whatsapp, company, password, countryCode } = body;
 
       const existing = await prisma.user.findUnique({
         where: { email: email.trim().toLowerCase() },
@@ -112,32 +134,47 @@ export async function POST(request: Request) {
         );
       }
 
-      // Hash password with bcrypt before storing in database
       const hashedPassword = await hashPassword(password || '123456');
+      const cleanCountry = ['EG', 'SA', 'AE'].includes((countryCode || '').toUpperCase())
+        ? countryCode.toUpperCase()
+        : 'EG';
+      const userCount = await prisma.user.count();
+      const shippingMark = generateShippingMark(cleanCountry, userCount + 1);
 
       const user = await prisma.user.create({
         data: {
           name,
           email: email.trim().toLowerCase(),
-          phone,
-          whatsapp: whatsapp || phone,
+          phone: phone || '',
+          whatsapp: whatsapp || phone || '',
           company: company || 'تاجر مستورد',
           password: hashedPassword,
           role: 'CLIENT',
+          countryCode: cleanCountry,
+          shippingMark,
         },
       });
 
-      // Send welcome notification
       await prisma.notification.create({
         data: {
           userId: user.id,
-          title: 'مرحباً بك في منصة فيجن للشحن البحري!',
-          message: 'تم تفعيل حسابك بنجاح بأعلى معايير التشفير والأمان. يمكنك الآن طلب عروض الأسعار ومتابعة شحناتك.',
+          title: 'مرحباً بك في منظومة فيجن للتجارة والشحن البحري!',
+          message: `تم تفعيل حسابك وإصدار ماركة الشحن الصينية الخاصة بك (${shippingMark}). يمكنك الآن الشراء من المصانع أو طلب شحن بضاعتك.`,
+          link: '/portal',
           type: 'SYSTEM',
         },
       });
 
-      // Generate session token
+      await recordAuditLog({
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: 'CLIENT',
+        action: 'CLIENT_REGISTERED',
+        entityType: 'USER',
+        entityId: user.id,
+        summaryAr: `تسجيل حساب عميل جديد (${user.name}) بكود ماركة شحن ${shippingMark}`,
+      });
+
       const token = signJwtToken({
         id: user.id,
         email: user.email,

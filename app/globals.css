@@ -2,49 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary-navy: #0A1D37;
-  --secondary-navy: #0E294B;
+  --primary-navy: #040B16;
+  --secondary-navy: #081529;
   --accent-gold: #D4AF37;
-  --gold-hover: #C59B27;
-  --maritime-blue: #1A365D;
+  --champagne-gold: #E5C158;
+}
+
+html, body {
+  overscroll-behavior-y: none;
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+html[dir="rtl"] body {
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 body {
-  font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #F8FAFC;
+  background-color: #F4F7FB;
   color: #0F172A;
-  direction: rtl;
-  -webkit-tap-highlight-color: transparent;
+  top: 0 !important;
 }
 
-/* Custom Scrollbar */
+/* Keep Universal Foreign Auto-Translator bar invisible */
+.goog-te-banner-frame.skiptranslate,
+.skiptranslate > iframe {
+  display: none !important;
+}
+
+/* Tabular Numbers & Strict BiDi Isolation for Currencies, Phones & Codes */
+.font-mono,
+.tabular-nums {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #081529;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-
-/* PWA Mobile Optimization & Safe Areas */
-html, body {
-  overscroll-behavior-y: none;
-  -webkit-font-smoothing: antialiased;
-  -webkit-touch-callout: none;
-}
-
-.mobile-safe-area {
-  padding-bottom: env(safe-area-inset-bottom, 12px);
+  background: linear-gradient(180deg, #D4AF37, #9A7B1C);
+  border-radius: 999px;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -55,9 +75,84 @@ html, body {
   scrollbar-width: none;
 }
 
+.mobile-safe-area {
+  padding-bottom: env(safe-area-inset-bottom, 12px);
+}
+
+/* ========================================================================= */
+/* ✨ ULTRA-PREMIUM 3D SPATIAL, GLASSMORPHISM & AURORA EFFECTS                */
+/* ========================================================================= */
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.premium-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 20px 45px -15px rgba(4, 11, 22, 0.08);
+}
+
+.premium-dark-glass {
+  background: linear-gradient(145deg, rgba(12, 30, 58, 0.82), rgba(4, 11, 22, 0.92));
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(229, 193, 88, 0.22);
+  box-shadow: 0 24px 55px -12px rgba(0, 0, 0, 0.55);
+}
+
+.gold-foil-text {
+  background: linear-gradient(135deg, #FBF0C4 0%, #E5C158 45%, #D4AF37 75%, #FBF0C4 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilShine 6s linear infinite;
+}
+
+.aurora-hero-bg {
+  background:
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(212, 175, 55, 0.16), transparent),
+    radial-gradient(ellipse 60% 50% at 15% 85%, rgba(56, 189, 248, 0.14), transparent),
+    linear-gradient(160deg, #030811 0%, #081529 52%, #040B16 100%);
+}
+
+.spatial-card-3d {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.spatial-card-3d:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 24px 48px -12px rgba(8, 21, 41, 0.16);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+@keyframes foilShine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotateX(3deg) rotateY(-2deg);
+  }
+}
+
+.animate-float3d {
+  animation: float3d 5.5s ease-in-out infinite;
+}
+
 @keyframes slideDown {
   from {
-    transform: translateY(-100%);
+    transform: translateY(-24px);
     opacity: 0;
   }
   to {
@@ -68,7 +163,7 @@ html, body {
 
 @keyframes slideUp {
   from {
-    transform: translateY(100%);
+    transform: translateY(28px);
     opacity: 0;
   }
   to {
@@ -77,12 +172,42 @@ html, body {
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-slideDown {
-  animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideDown 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-slideUp {
-  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 1.6s infinite linear;
 }
 
 .timeline-step-pulse {
@@ -91,9 +216,9 @@ html, body {
 
 @keyframes pulse-ring {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6);
+    box-shadow: 0 0 0 0 rgba(229, 193, 88, 0.65);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(212, 175, 55, 0);
+    box-shadow: 0 0 0 11px rgba(229, 193, 88, 0);
   }
 }

@@ -8,143 +8,383 @@ datasource db {
 }
 
 model User {
-  id               String         @id @default(uuid())
+  id               String               @id @default(uuid())
   name             String
-  email            String         @unique
-  phone            String         @default("")
+  email            String               @unique
+  phone            String               @default("")
   whatsapp         String?
   company          String?
-  password         String         @default("123456")
-  role             String         @default("CLIENT") // CLIENT, ADMIN, PRICING, OPERATIONS, FINANCE
-  provider         String         @default("LOCAL") // LOCAL, GOOGLE, APPLE
+  password         String               @default("123456")
+  role             String               @default("CLIENT") // CLIENT, ADMIN, PRICING, OPERATIONS, FINANCE
+  provider         String               @default("LOCAL") // LOCAL, GOOGLE
   providerId       String?
+  shippingMark     String?              @unique // e.g. VS-EG-1001 (Printed on China cartons)
+  countryCode      String               @default("EG") // EG, SA, AE
   resetToken       String?
   resetTokenExpiry DateTime?
-  isBlocked        Boolean        @default(false)
+  isBlocked        Boolean              @default(false)
   avatar           String?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   quoteRequests    QuoteRequest[]
   shipments        Shipment[]
   notifications    Notification[]
+  productOrders    ProductOrder[]
+  payments         PaymentTransaction[]
 }
 
 model QuoteRequest {
-  id                 String    @id @default(uuid())
-  requestNumber      String    @unique
-  userId             String?
-  user               User?     @relation(fields: [userId], references: [id])
-  clientName         String
-  clientPhone        String
-  clientEmail        String?
-  originCountry      String    @default("الصين")
-  supplierCity       String
-  supplierName       String?
-  supplierContact    String?   // Phone or WeChat ID
-  supplierAddress    String?
-  destinationPort    String
-  shippingType       String    // LCL, FCL
-  containerType      String?   // 20ft, 40ft, 40HC
-  containerCount     Int       @default(1)
-  packageCount       Int?
-  grossWeight        Float?    // KG
-  volumeCBM          Float?    // CBM
-  cargoType          String
-  needInspection     Boolean   @default(false)
-  needInsurance      Boolean   @default(false)
-  acidNumber         String?   // Egyptian Customs ACI Number (19 digits)
-  documentsJson      String?   // JSON list of uploaded docs
-  status             String    @default("PENDING") // PENDING, QUOTED, ACCEPTED, REJECTED
-  
+  id                   String    @id @default(uuid())
+  requestNumber        String    @unique
+  userId               String?
+  user                 User?     @relation(fields: [userId], references: [id])
+  clientName           String
+  clientPhone          String
+  clientEmail          String?
+  originCountry        String    @default("الصين")
+  destinationCountry   String    @default("EG") // EG, SA, AE
+  supplierCity         String
+  supplierName         String?
+  supplierContact      String?   // Phone or WeChat ID
+  supplierAddress      String?
+  destinationPort      String
+  domesticCity         String?
+  domesticCourierId    String?
+  shippingType         String    // LCL, FCL
+  containerType        String?   // 20ft, 40ft, 40HC
+  containerCount       Int       @default(1)
+  packageCount         Int?
+  grossWeight          Float?    // KG
+  volumeCBM            Float?    // CBM
+  cargoType            String
+  needInspection       Boolean   @default(false)
+  needInsurance        Boolean   @default(false)
+  acidNumber           String?   // Egyptian Customs ACI Number (19 digits) or SABER ref
+  documentsJson        String?   // JSON list of uploaded docs
+  status               String    @default("PENDING") // PENDING, QUOTED, ACCEPTED, REJECTED
+
   // Quotation fields filled by Admin
-  quotedPriceUSD     Float?
-  seaFreightCost     Float?
-  originCharges      Float?
-  destCharges        Float?
-  extraServicesCost  Float?
+  quotedPriceUSD       Float?
+  seaFreightCost       Float?
+  originCharges        Float?
+  destCharges          Float?
+  domesticDeliveryCost Float?
+  extraServicesCost    Float?
   estimatedTransitDays String?
-  quoteNotes         String?
-  quotedAt           DateTime?
-  
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-  shipment           Shipment?
+  quoteNotes           String?
+  quotedAt             DateTime?
+
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  shipment             Shipment?
+}
+
+model MasterContainer {
+  id                 String     @id @default(uuid())
+  containerCode      String     @unique // e.g. VS-MCONT-2026-01
+  containerNumber    String     // e.g. COSU6291048
+  sealNumber         String?
+  containerType      String     @default("40HC") // 20ft, 40ft, 40HC
+  maxCBM             Float      @default(68.0)
+  maxWeightKg        Float      @default(26500)
+  vesselName         String?
+  voyageNumber       String?
+  billOfLading       String?
+  originPort         String     @default("Ningbo / Yiwu")
+  destinationCountry String     @default("EG") // EG, SA, AE
+  destinationPort    String     @default("ميناء العين السخنة")
+  currentStageIndex  Int        @default(3)
+  status             String     @default("CONSOLIDATING") // CONSOLIDATING, SEALED, IN_TRANSIT, ARRIVED, CLEARED
+  departureDate      DateTime?
+  estimatedArrival   DateTime?
+  notes              String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  shipments          Shipment[]
+}
+
+model DomesticCourier {
+  id                  String         @id @default(uuid())
+  code                String         @unique // e.g. BOSTA_EG, SMSA_SA, ARAMEX_AE
+  nameAr              String
+  nameEn              String
+  countryCode         String         // EG, SA, AE
+  serviceType         String         @default("PARCEL_AND_PALLET") // EXPRESS_PARCEL, HEAVY_PALLET, CONTAINER_TRUCK
+  coverageZones       String         // Comma-separated cities/regions
+  logoUrl             String?
+  baseFeeUSD          Float          @default(6.0)
+  ratePerKgUSD        Float          @default(0.35)
+  ratePerCbmUSD       Float          @default(18.0)
+  estimatedDays       String         @default("1 - 3 أيام")
+  trackingUrlTemplate String?        // e.g. https://bosta.co/tracking-shipments?shipment-number={AWB}
+  apiAdapterType      String         @default("MANUAL") // MANUAL, BOSTA, ARAMEX, SMSA, WEBHOOK
+  apiEndpoint         String?
+  apiKey              String?
+  contactPhone        String?
+  isActive            Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  shipments           Shipment[]
+  productOrders       ProductOrder[]
 }
 
 model Shipment {
-  id                 String             @id @default(uuid())
-  trackingNumber     String             @unique // e.g. VS-2026-1001
-  quoteRequestId     String?            @unique
-  quoteRequest       QuoteRequest?      @relation(fields: [quoteRequestId], references: [id])
-  userId             String?
-  user               User?              @relation(fields: [userId], references: [id])
-  clientName         String
-  clientPhone        String
-  
+  id                  String               @id @default(uuid())
+  trackingNumber      String               @unique // e.g. VS-2026-1001
+  quoteRequestId      String?              @unique
+  quoteRequest        QuoteRequest?        @relation(fields: [quoteRequestId], references: [id])
+  userId              String?
+  user                User?                @relation(fields: [userId], references: [id])
+  clientName          String
+  clientPhone         String
+  destinationCountry  String               @default("EG") // EG, SA, AE
+
+  // Master Container link for LCL Consolidation
+  masterContainerId   String?
+  masterContainer     MasterContainer?     @relation(fields: [masterContainerId], references: [id])
+
   // Logistics Info
-  shippingType       String             // LCL, FCL
-  containerType      String?            // 20ft, 40ft, 40HC
-  containerNumber    String?
-  vesselName         String?
-  voyageNumber       String?
-  billOfLading       String?            // B/L
-  acidNumber         String?            // Egyptian Customs ACI Number (19 digits)
-  supplierCity       String             // e.g. Yiwu, Guangzhou
-  destinationPort    String             // e.g. Alexandria, Sokhna
-  cargoDescription   String
-  grossWeightKg      Float?
-  volumeCBM          Float?
-  packagesCount      Int?
-  
+  shippingType        String               // LCL, FCL
+  containerType       String?              // 20ft, 40ft, 40HC
+  containerNumber     String?
+  vesselName          String?
+  voyageNumber        String?
+  billOfLading        String?              // B/L
+  acidNumber          String?              // Egyptian Customs ACI Number (19 digits) or SABER
+  supplierCity        String               // e.g. Yiwu, Guangzhou
+  destinationPort     String               // e.g. Alexandria, Sokhna, Jeddah, Jebel Ali
+  cargoDescription    String
+  grossWeightKg       Float?
+  volumeCBM           Float?
+  packagesCount       Int?
+
   // Tracking Progress (1 to 11)
-  currentStageIndex  Int                @default(1)
-  currentStatusText  String             @default("تم استلام طلب الشحن")
-  estimatedArrival   DateTime?
-  
-  // Delivery Choice
-  deliveryType       String             @default("PORT_PICKUP") // PORT_PICKUP, WAREHOUSE_DELIVERY
-  warehouseAddress   String?
-  deliveryPhone      String?
-  deliveryCostUSD    Float?             @default(0)
-  
+  currentStageIndex   Int                  @default(1)
+  currentStatusText   String               @default("تم استلام طلب الشحن")
+  estimatedArrival    DateTime?
+
+  // Delivery & Domestic Courier Integration
+  deliveryType        String               @default("PORT_PICKUP") // PORT_PICKUP, WAREHOUSE_DELIVERY
+  deliveryCity        String?
+  warehouseAddress    String?
+  deliveryPhone       String?
+  deliveryCostUSD     Float?               @default(0)
+  domesticCourierId   String?
+  domesticCourier     DomesticCourier?     @relation(fields: [domesticCourierId], references: [id])
+  domesticAwb         String?              // Waybill number with domestic courier
+  domesticTrackingUrl String?
+  domesticDriverName  String?
+  domesticDriverPhone String?
+  domesticStatus      String               @default("PENDING") // PENDING, ASSIGNED, PICKED_FROM_PORT, IN_TRANSIT, DELIVERED
+
   // Financial
-  totalAmountUSD     Float              @default(0)
-  paidAmountUSD      Float              @default(0)
-  paymentStatus      String             @default("UNPAID") // UNPAID, PARTIAL, PAID
-  
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-  
-  stages             ShipmentStage[]
-  documents          ShipmentDocument[]
+  totalAmountUSD      Float                @default(0)
+  paidAmountUSD       Float                @default(0)
+  paymentStatus       String               @default("UNPAID") // UNPAID, PENDING_REVIEW, PARTIAL, PAID
+
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  stages              ShipmentStage[]
+  documents           ShipmentDocument[]
+  payments            PaymentTransaction[]
+  linkedOrder         ProductOrder?
 }
 
 model ShipmentStage {
-  id           String    @id @default(uuid())
-  shipmentId   String
-  shipment     Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
-  stageIndex   Int       // 1 to 11
-  titleAr      String
-  titleEn      String
-  titleZh      String
-  description  String?
-  location     String?
-  isCompleted  Boolean   @default(false)
-  isCurrent    Boolean   @default(false)
-  completedAt  DateTime?
-  notes        String?
-  createdAt    DateTime  @default(now())
+  id          String    @id @default(uuid())
+  shipmentId  String
+  shipment    Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  stageIndex  Int       // 1 to 11
+  titleAr     String
+  titleEn     String
+  titleZh     String
+  description String?
+  location    String?
+  isCompleted Boolean   @default(false)
+  isCurrent   Boolean   @default(false)
+  completedAt DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
 }
 
 model ShipmentDocument {
-  id           String    @id @default(uuid())
-  shipmentId   String
-  shipment     Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
-  title        String
-  docType      String    // BL, INVOICE, PACKING_LIST, INSPECTION_PHOTO, CUSTOMS_RELEASE, OTHER
-  fileUrl      String
-  fileSize     String?
-  createdAt    DateTime  @default(now())
+  id         String   @id @default(uuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  title      String
+  docType    String   // BL, INVOICE, PACKING_LIST, INSPECTION_PHOTO, CUSTOMS_RELEASE, PAYMENT_RECEIPT, OTHER
+  fileUrl    String
+  fileSize   String?
+  createdAt  DateTime @default(now())
+}
+
+model Supplier {
+  id            String    @id @default(uuid())
+  code          String    @unique // e.g. SUP-CN-101
+  nameAr        String
+  nameEn        String
+  nameZh        String?
+  city          String    // Yiwu, Guangzhou, Shenzhen, Foshan, Ningbo
+  province      String?
+  specialtyAr   String
+  specialtyEn   String?
+  rating        Float     @default(4.9)
+  yearsVerified Int       @default(5)
+  isVerified    Boolean   @default(true)
+  contractBadge String    @default("مورد متعاقد ومفحوص")
+  logoUrl       String?
+  coverUrl      String?
+  wechatId      String?
+  contactPhone  String?
+  descriptionAr String?
+  descriptionEn String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  products      Product[]
+}
+
+model Product {
+  id                 String             @id @default(uuid())
+  sku                String             @unique // e.g. VS-PRD-1001
+  supplierId         String
+  supplier           Supplier           @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  titleAr            String
+  titleEn            String
+  titleZh            String?
+  descriptionAr      String
+  descriptionEn      String?
+  category           String             // ELECTRONICS, SOLAR_ENERGY, HOME_KITCHEN, INDUSTRIAL, SMART_GADGETS, AUTO_PARTS
+  model3dType        String             @default("CUBE_TECH") // Visual 3D archetype for interactive showcase
+  imagesJson         String             // JSON array of image URLs
+  basePriceUSD       Float              // Default wholesale price per unit in USD
+  comparePriceUSD    Float?
+  tierPricingJson    String?            // JSON: [{ minQty: 10, priceUSD: 18 }, { minQty: 100, priceUSD: 15.5 }]
+  moq                Int                @default(10) // Minimum Order Quantity
+  unitNameAr         String             @default("قطعة")
+  unitNameEn         String             @default("Unit")
+  unitWeightKg       Float              @default(1.2)
+  unitVolumeCBM      Float              @default(0.015)
+  availableCountries String             @default("EG,SA,AE") // Markets where VISION supplies this item
+  stockEgypt         Int                @default(0) // Ready local warehouse stock in Egypt
+  stockSaudi         Int                @default(0) // Ready local warehouse stock in KSA
+  stockUAE           Int                @default(0) // Ready local warehouse stock in UAE
+  factoryLeadDays    Int                @default(7) // Days to prepare at China factory if imported
+  specsJson          String?            // JSON key-value technical specs
+  isFeatured         Boolean            @default(false)
+  isActive           Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  orderItems         ProductOrderItem[]
+}
+
+model ProductOrder {
+  id                  String               @id @default(uuid())
+  orderNumber         String               @unique // e.g. VS-ORD-2026-1001
+  userId              String?
+  user                User?                @relation(fields: [userId], references: [id])
+  clientName          String
+  clientPhone         String
+  clientWhatsapp      String?
+  clientEmail         String?
+  countryCode         String               @default("EG") // EG, SA, AE
+  city                String
+  deliveryAddress     String
+  fulfillmentMode     String               @default("CHINA_IMPORT") // LOCAL_STOCK, CHINA_IMPORT
+
+  // Cost Breakdown in USD + Target Regional Currency
+  subtotalUSD         Float                @default(0)
+  seaFreightUSD       Float                @default(0)
+  customsClearanceUSD Float                @default(0)
+  domesticDeliveryUSD Float                @default(0)
+  totalAmountUSD      Float                @default(0)
+  currencyCode        String               @default("EGP") // EGP, SAR, AED, USD
+  exchangeRateUsed    Float                @default(50.0)
+  totalLocalAmount    Float                @default(0)
+  paidAmountUSD       Float                @default(0)
+
+  // Payment & Fulfillment Status
+  paymentMethod       String               @default("BANK_TRANSFER") // PAYMOB, BANK_TRANSFER, INSTAPAY, COD
+  paymentStatus       String               @default("UNPAID") // UNPAID, PENDING_REVIEW, PARTIAL, PAID
+  receiptFileUrl      String?
+  status              String               @default("PENDING") // PENDING, CONFIRMED, SOURCING_CHINA, IN_SEA_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, CANCELLED
+  notes               String?
+
+  // Linked Domestic Courier & Sea Shipment
+  domesticCourierId   String?
+  domesticCourier     DomesticCourier?     @relation(fields: [domesticCourierId], references: [id])
+  domesticAwb         String?
+  linkedShipmentId    String?              @unique
+  linkedShipment      Shipment?            @relation(fields: [linkedShipmentId], references: [id])
+
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  items               ProductOrderItem[]
+  payments            PaymentTransaction[]
+}
+
+model ProductOrderItem {
+  id            String       @id @default(uuid())
+  orderId       String
+  order         ProductOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product      @relation(fields: [productId], references: [id])
+  productTitle  String
+  sku           String
+  quantity      Int
+  unitPriceUSD  Float
+  totalPriceUSD Float
+  totalWeightKg Float        @default(0)
+  totalCBM      Float        @default(0)
+}
+
+model PaymentTransaction {
+  id                  String        @id @default(uuid())
+  transactionRef      String        @unique // e.g. VS-PAY-2026-1001
+  userId              String?
+  user                User?         @relation(fields: [userId], references: [id])
+  shipmentId          String?
+  shipment            Shipment?     @relation(fields: [shipmentId], references: [id])
+  productOrderId      String?
+  productOrder        ProductOrder? @relation(fields: [productOrderId], references: [id])
+  gateway             String        // PAYMOB, BANK_TRANSFER, INSTAPAY, COD
+  amountUSD           Float
+  currency            String        @default("EGP") // EGP, SAR, AED, USD
+  exchangeRate        Float         @default(1.0)
+  amountLocal         Float
+  status              String        @default("PENDING") // PENDING, UNDER_REVIEW, PAID, FAILED, REJECTED
+  paymobIntentionId   String?
+  paymobOrderId       String?
+  paymobTransactionId String?
+  paymobPaymentUrl    String?
+  receiptUrl          String?
+  reviewedBy          String?
+  reviewNotes         String?
+  rawPayloadJson      String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  group       String   @default("GENERAL") // PAYMENT, WHATSAPP, WAREHOUSES, CURRENCY, COMPANY
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorId     String?
+  actorName   String
+  actorRole   String
+  action      String   // e.g. PAYMOB_TOGGLED, QUOTE_PRICED, STAGE_UPDATED, PRODUCT_CREATED, RECEIPT_APPROVED
+  entityType  String   // QUOTE, SHIPMENT, ORDER, PRODUCT, PAYMENT, SETTING, USER
+  entityId    String?
+  summaryAr   String
+  detailsJson String?
+  createdAt   DateTime @default(now())
 }
 
 model Notification {
@@ -155,6 +395,6 @@ model Notification {
   message   String
   link      String?
   isRead    Boolean  @default(false)
-  type      String   @default("INFO") // QUOTE, SHIPMENT, STAGE, SYSTEM
+  type      String   @default("INFO") // QUOTE, SHIPMENT, STAGE, ORDER, PAYMENT, SYSTEM
   createdAt DateTime @default(now())
 }

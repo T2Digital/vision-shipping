@@ -1,0 +1,318 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { Compass, Globe2, Maximize2, Navigation, Ship, Truck } from 'lucide-react';
+import { getMaritimeRouteWaypoints, GeoWaypoint } from '@/lib/governance';
+import { useTranslation } from '@/lib/i18n';
+
+interface MapLibreMaritimeGlobeProps {
+  shipment: any;
+  focusedStageIndex: number;
+  onSelectStage: (stageIdx: number) => void;
+}
+
+export default function MapLibreMaritimeGlobe({
+  shipment,
+  focusedStageIndex,
+  onSelectStage,
+}: MapLibreMaritimeGlobeProps) {
+  const { tx, lang } = useTranslation();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [viewMode, setViewMode] = useState<'TACTICAL' | 'GLOBE_OVERVIEW'>('TACTICAL');
+  const [mapFailed, setMapFailed] = useState(false);
+
+  const country = shipment?.destinationCountry || 'EG';
+  const currentStage = shipment?.currentStageIndex || 1;
+  const waypoints = getMaritimeRouteWaypoints(country);
+  const activeWp: GeoWaypoint =
+    waypoints.find((w) => w.stageIndex === focusedStageIndex) ||
+    waypoints.find((w) => w.stageIndex === currentStage) ||
+    waypoints[0];
+
+  // Initialize MapLibre GL v5 3D Globe & Dark Maritime GIS Style
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: el,
+        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        center: [activeWp.lng, activeWp.lat],
+        zoom: 3.4,
+        pitch: 42,
+        bearing: -15,
+        attributionControl: false,
+      });
+    } catch {
+      setMapFailed(true);
+      return;
+    }
+
+    mapRef.current = map;
+
+    map.on('error', () => {
+      // Keep map interactive even if an individual vector tile retries
+    });
+
+    map.on('style.load', () => {
+      // Enable MapLibre v5 native 3D Spherical Globe Projection!
+      try {
+        (map as any).setProjection?.({ type: 'globe' });
+      } catch {}
+
+      const completedCoords = waypoints
+        .filter((w) => w.stageIndex <= Math.max(2, currentStage))
+        .map((w) => [w.lng, w.lat]);
+      const fullCoords = waypoints.map((w) => [w.lng, w.lat]);
+
+      if (!map.getSource('route-full')) {
+        map.addSource('route-full', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: fullCoords },
+          },
+        });
+
+        map.addLayer({
+          id: 'route-full-dashed',
+          type: 'line',
+          source: 'route-full',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#38BDF8',
+            'line-width': 2.5,
+            'line-opacity': 0.45,
+            'line-dasharray': [2, 2],
+          },
+        });
+      }
+
+      if (!map.getSource('route-completed')) {
+        map.addSource('route-completed', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: completedCoords },
+          },
+        });
+
+        // Outer Gold Halo Glow
+        map.addLayer({
+          id: 'route-completed-glow',
+          type: 'line',
+          source: 'route-completed',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#FBBF24',
+            'line-width': 8,
+            'line-opacity': 0.25,
+            'line-blur': 4,
+          },
+        });
+
+        // Core Gold-Emerald Active Corridor Line
+        map.addLayer({
+          id: 'route-completed-core',
+          type: 'line',
+          source: 'route-completed',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#F59E0B',
+            'line-width': 3.5,
+            'line-opacity': 0.95,
+          },
+        });
+      }
+
+      // Mount Interactive Touch Waypoint Beacons
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+
+      waypoints.forEach((wp) => {
+        const isDone = wp.stageIndex < currentStage;
+        const isLive = wp.stageIndex === currentStage;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Stage ${wp.stageIndex}`);
+        btn.style.cssText = `
+          width: ${isLive ? '38px' : '26px'};
+          height: ${isLive ? '38px' : '26px'};
+          border-radius: 9999px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 900;
+          font-size: ${isLive ? '13px' : '10px'};
+          font-family: 'JetBrains Mono', monospace;
+          cursor: pointer;
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+          border: 2px solid ${isLive ? '#FFFFFF' : isDone ? '#34D399' : '#475569'};
+          background: ${
+            isLive
+              ? 'linear-gradient(135deg, #FBBF24, #D97706)'
+              : isDone
+              ? '#065F46'
+              : 'rgba(15, 23, 42, 0.88)'
+          };
+          color: ${isLive ? '#040B16' : isDone ? '#A7F3D0' : '#94A3B8'};
+          box-shadow: ${
+            isLive
+              ? '0 0 22px rgba(251, 191, 36, 0.85)'
+              : '0 4px 12px rgba(0,0,0,0.5)'
+          };
+        `;
+        btn.textContent = isLive ? (wp.stageIndex >= 10 ? '🚚' : '🚢') : String(wp.stageIndex);
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          onSelectStage(wp.stageIndex);
+        };
+
+        const marker = new maplibregl.Marker({ element: btn })
+          .setLngLat([wp.lng, wp.lat])
+          .addTo(map);
+        markersRef.current.push(marker);
+      });
+    });
+
+    return () => {
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+      try {
+        map.remove();
+      } catch {}
+      mapRef.current = null;
+    };
+  }, [country, currentStage]);
+
+  // Smooth Cinematic Camera Fly-To whenever user swipes or taps a stage!
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    try {
+      if (viewMode === 'GLOBE_OVERVIEW') {
+        map.flyTo({
+          center: [76.5, 22.0],
+          zoom: 2.15,
+          pitch: 20,
+          bearing: 0,
+          padding: { top: 76, bottom: 48, left: 36, right: 36 },
+          duration: 1500,
+          essential: true,
+        });
+      } else {
+        map.flyTo({
+          center: [activeWp.lng, activeWp.lat],
+          zoom: activeWp.zoom,
+          pitch: activeWp.pitch,
+          bearing: activeWp.bearing,
+          padding: { top: 86, bottom: 52, left: 42, right: 42 },
+          duration: 1550,
+          essential: true,
+        });
+      }
+    } catch {}
+  }, [focusedStageIndex, viewMode, activeWp.lng, activeWp.lat]);
+
+  return (
+    <div className="relative rounded-3xl overflow-hidden border-2 border-gold-500/35 bg-[#040B16] shadow-2xl">
+      {/* Top Floating Tactical Telemetry HUD */}
+      <div className="absolute top-3 inset-x-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="pointer-events-auto bg-navy-950/85 backdrop-blur-xl border border-gold-500/40 px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-xl">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 text-navy-950 flex items-center justify-center">
+            {focusedStageIndex >= 10 ? <Truck className="w-4 h-4" /> : <Ship className="w-4 h-4" />}
+          </div>
+          <div>
+            <div className="text-[10px] font-mono text-gold-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>
+                {tx(
+                  `رادار الملاحة الجغرافي 3D • المرحلة ${focusedStageIndex}/11`,
+                  `3D GIS Naval Radar • Milestone ${focusedStageIndex}/11`
+                )}
+              </span>
+            </div>
+            <div className="text-xs sm:text-sm font-black text-white">
+              {lang === 'ar' ? activeWp.labelAr : activeWp.labelEn}
+            </div>
+          </div>
+        </div>
+
+        {/* Camera View Switcher (Stage Tactical Zoom vs Global 3D Corridor) */}
+        <div className="pointer-events-auto flex items-center gap-1.5 bg-navy-950/85 backdrop-blur-xl p-1 rounded-2xl border border-navy-700/90 shadow-xl">
+          <button
+            type="button"
+            onClick={() => setViewMode('TACTICAL')}
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1.5 ${
+              viewMode === 'TACTICAL'
+                ? 'bg-gold-500 text-navy-950 shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Navigation className="w-3.5 h-3.5" />
+            <span>{tx('تركيز المرحلة', 'Stage Fly-To')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('GLOBE_OVERVIEW')}
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1.5 ${
+              viewMode === 'GLOBE_OVERVIEW'
+                ? 'bg-emerald-400 text-navy-950 shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Globe2 className="w-3.5 h-3.5" />
+            <span>{tx('الكرة الأرضية 3D', '3D Globe Corridor')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* MapLibre 3D Globe Viewport */}
+      {!mapFailed ? (
+        <div
+          ref={containerRef}
+          className="w-full h-[340px] sm:h-[430px] cursor-grab active:cursor-grabbing"
+        />
+      ) : (
+        <div className="w-full h-[340px] flex flex-col items-center justify-center text-gold-400 p-6 text-center space-y-2">
+          <Globe2 className="w-10 h-10 animate-pulse" />
+          <p className="text-sm font-black">
+            {lang === 'ar' ? activeWp.labelAr : activeWp.labelEn}
+          </p>
+          <span className="text-xs font-mono text-slate-400 ltr-num">
+            GPS: {activeWp.lat.toFixed(3)}°N, {activeWp.lng.toFixed(3)}°E
+          </span>
+        </div>
+      )}
+
+      {/* Bottom GPS Coordinates & Touch Hint Bar */}
+      <div className="px-4 py-2.5 bg-navy-950/95 border-t border-navy-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+        <div className="flex items-center gap-2 font-mono text-[10px] text-sky-300 ltr-num">
+          <Compass className="w-3.5 h-3.5 text-gold-400" />
+          <span>
+            LAT {activeWp.lat.toFixed(3)}° • LNG {activeWp.lng.toFixed(3)}° • PITCH {activeWp.pitch}°
+          </span>
+        </div>
+        <div className="text-[10px] text-gold-300 font-bold flex items-center gap-1.5">
+          <Maximize2 className="w-3 h-3" />
+          <span>
+            {tx(
+              'اسحب بطاقات المراحل بالأسفل بإصبعك لتحليق الكاميرا تلقائياً بين الموانئ!',
+              'Swipe the stage cards below to fly the 3D camera across ports!'
+            )}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

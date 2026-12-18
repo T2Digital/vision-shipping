@@ -2,13 +2,20 @@ services:
   - type: web
     name: vision-shipping
     runtime: node
-    plan: free
+    plan: starter
     region: frankfurt
-    buildCommand: npm install && node -e "const fs=require('fs'); let s=fs.readFileSync('prisma/schema.prisma','utf8'); fs.writeFileSync('prisma/schema.prisma', s.replace('provider = \"sqlite\"', 'provider = \"postgresql\"'));" && npx prisma generate && npx prisma db push --skip-generate && node prisma/seed.js && npm run build
-    startCommand: npm start
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    disk:
+      name: whatsapp-and-uploads
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
+      - key: WHATSAPP_SESSION_DIR
+        value: /var/data/whatsapp-session
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL

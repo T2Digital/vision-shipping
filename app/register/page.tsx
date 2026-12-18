@@ -1,13 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Ship, User, Phone, Mail, Building, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Ship, User, Phone, Mail, Building, Lock, AlertCircle, Sparkles } from 'lucide-react';
 import { signInWithGoogleFirebase, isFirebaseConfigured } from '@/lib/firebase';
+import { useTranslation } from '@/lib/i18n';
+
+const MaritimeNetworkBg3D = dynamic(() => import('@/components/three/MaritimeNetworkBg3D'), {
+  ssr: false,
+});
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { tx, isRTL } = useTranslation();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -40,12 +47,13 @@ export default function RegisterPage() {
       const data = await res.json();
       if (data.success && data.user) {
         localStorage.setItem('vision_user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('vision-auth-change'));
         router.push('/portal');
       } else {
-        setErrorMsg(data.error || 'فشل تسجيل الحساب');
+        setErrorMsg(data.error || tx('فشل تسجيل الحساب', 'Registration failed'));
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'حدث خطأ في الاتصال');
+      setErrorMsg(err.message || tx('حدث خطأ في الاتصال', 'Connection error'));
     } finally {
       setLoading(false);
     }
@@ -65,7 +73,7 @@ export default function RegisterPage() {
         const fbResult = await signInWithGoogleFirebase();
         if (!fbResult.success) {
           if (fbResult.error !== 'FIREBASE_NOT_CONFIGURED') {
-            setErrorMsg(fbResult.error || 'تم إلغاء التسجيل عبر Google');
+            setErrorMsg(fbResult.error || tx('تم إلغاء التسجيل عبر Google', 'Google sign-up cancelled'));
             setOauthLoading(null);
             return;
           }
@@ -79,7 +87,7 @@ export default function RegisterPage() {
 
       if (!oauthEmail) {
         oauthEmail = email || 'merchant.google@gmail.com';
-        oauthName = name || 'تاجر فيجن (Google)';
+        oauthName = name || tx('تاجر فيجن (Google)', 'Vision Merchant (Google)');
         oauthProviderId = `google_oauth_${Date.now()}`;
       }
 
@@ -91,33 +99,48 @@ export default function RegisterPage() {
           email: oauthEmail,
           name: oauthName,
           avatar: oauthAvatar,
-          providerId: oauthProviderId
+          providerId: oauthProviderId,
         }),
       });
 
       const data = await res.json();
       if (data.success && data.user) {
         localStorage.setItem('vision_user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('vision-auth-change'));
         router.push('/portal');
       } else {
-        setErrorMsg(data.error || 'فشل التسجيل عبر Google');
+        setErrorMsg(data.error || tx('فشل التسجيل عبر Google', 'Google sign-up failed'));
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'حدث خطأ أثناء الاتصال بمزود الخدمة');
+      setErrorMsg(err.message || tx('حدث خطأ أثناء الاتصال بمزود الخدمة', 'OAuth connection error'));
     } finally {
       setOauthLoading(null);
     }
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-lg w-full bg-white rounded-3xl p-8 shadow-2xl border border-slate-200 space-y-6">
+    <div className="relative min-h-[88vh] flex items-center justify-center px-4 py-12 overflow-hidden bg-gradient-to-br from-navy-950 via-[#071529] to-navy-950">
+      <MaritimeNetworkBg3D variant="emerald" />
+
+      <div className="relative z-10 max-w-lg w-full bg-white/95 backdrop-blur-2xl rounded-3xl p-7 sm:p-8 shadow-2xl border border-gold-500/30 space-y-6">
         <div className="text-center">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-900 text-gold-400 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-navy-950/20">
-            <Ship className="w-8 h-8" />
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 text-gold-400 border border-gold-500/40 flex items-center justify-center mx-auto mb-3 shadow-gold-glow">
+            <Ship className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-black text-navy-950">تسجيل حساب تاجر جديد</h1>
-          <p className="text-xs text-slate-500 mt-1">ابدأ استيراد وشحن بضاعتك من الصين بأفضل الأسعار الملاحية</p>
+          <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-600 uppercase tracking-wider mb-1">
+            <Sparkles className="w-3 h-3" />
+            <span>{tx('إصدار كود تخزين VIP فوري', 'INSTANT VIP SHIPPING MARK')}</span>
+          </span>
+          <h1 className="text-2xl font-black text-navy-950">
+            {tx('تسجيل حساب تاجر جديد', 'Create Merchant Account', '注册新商户账户')}
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            {tx(
+              'ابدأ استيراد وشحن بضاعتك من الصين إلى مصر والسعودية والإمارات',
+              'Start sourcing & shipping cargo from China to Egypt, Saudi Arabia & UAE',
+              '开启从中国到埃及、沙特和阿联酋的直采与海运'
+            )}
+          </p>
         </div>
 
         {errorMsg && (
@@ -153,20 +176,28 @@ export default function RegisterPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span>{oauthLoading === 'GOOGLE' ? 'جاري التسجيل بـ Google...' : 'تسجيل سريع باستخدام حساب Google'}</span>
+            <span>
+              {oauthLoading === 'GOOGLE'
+                ? tx('جاري التسجيل بـ Google...', 'Connecting to Google...')
+                : tx('تسجيل سريع باستخدام حساب Google', 'Sign Up with Google', '使用 Google 快速注册')}
+            </span>
           </button>
         </div>
 
         <div className="relative flex py-1 items-center">
           <div className="flex-grow border-t border-slate-200"></div>
-          <span className="flex-shrink mx-4 text-slate-400 text-xs font-bold">أو البيانات التقليدية</span>
+          <span className="flex-shrink mx-4 text-slate-400 text-xs font-bold">
+            {tx('أو البيانات التقليدية', 'or fill merchant details', '或填写商户资料')}
+          </span>
           <div className="flex-grow border-t border-slate-200"></div>
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {tx('الاسم الكامل *', 'Full Name *', '姓名 *')}
+              </label>
               <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
                 <span className="p-3 text-slate-400">
                   <User className="w-4 h-4" />
@@ -176,14 +207,16 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="محمد أحمد"
+                  placeholder={tx('محمد أحمد', 'Mohamed Ahmed')}
                   className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">اسم المؤسسة أو الشركة</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {tx('اسم المؤسسة أو الشركة', 'Company Name', '公司名称')}
+              </label>
               <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
                 <span className="p-3 text-slate-400">
                   <Building className="w-4 h-4" />
@@ -192,7 +225,7 @@ export default function RegisterPage() {
                   type="text"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="شركة الأهرام للتجارة"
+                  placeholder={tx('شركة الأهرام للتجارة', 'Al-Ahram Trading Co.')}
                   className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
                 />
               </div>
@@ -200,8 +233,13 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني *</label>
-            <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {tx('البريد الإلكتروني *', 'Email Address *', '电子邮箱 *')}
+            </label>
+            <div
+              dir="ltr"
+              className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden"
+            >
               <span className="p-3 text-slate-400">
                 <Mail className="w-4 h-4" />
               </span>
@@ -211,15 +249,20 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="trade@example.com"
-                className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
+                className="w-full py-2.5 px-2 bg-transparent text-sm font-semibold outline-none text-navy-950"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف *</label>
-              <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {tx('رقم الهاتف *', 'Mobile Phone *', '手机号码 *')}
+              </label>
+              <div
+                dir="ltr"
+                className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden"
+              >
                 <span className="p-3 text-slate-400">
                   <Phone className="w-4 h-4" />
                 </span>
@@ -228,15 +271,20 @@ export default function RegisterPage() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="01012345678"
-                  className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
+                  placeholder="+201012345678"
+                  className="w-full py-2.5 px-2 bg-transparent text-sm font-semibold outline-none text-navy-950"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">رقم واتساب للإشعارات</label>
-              <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {tx('رقم واتساب للإشعارات', 'WhatsApp for Alerts', 'WhatsApp 号码')}
+              </label>
+              <div
+                dir="ltr"
+                className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden"
+              >
                 <span className="p-3 text-slate-400">
                   <Phone className="w-4 h-4 text-emerald-500" />
                 </span>
@@ -244,16 +292,21 @@ export default function RegisterPage() {
                   type="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="01012345678"
-                  className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
+                  placeholder="+201012345678"
+                  className="w-full py-2.5 px-2 bg-transparent text-sm font-semibold outline-none text-navy-950"
                 />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">كلمة المرور *</label>
-            <div className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {tx('كلمة المرور *', 'Password *', '密码 *')}
+            </label>
+            <div
+              dir="ltr"
+              className="flex items-center border rounded-xl bg-slate-50 focus-within:border-gold-500 overflow-hidden"
+            >
               <span className="p-3 text-slate-400">
                 <Lock className="w-4 h-4" />
               </span>
@@ -263,8 +316,8 @@ export default function RegisterPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="6 أحرف أو أرقام على الأقل"
-                className="w-full py-2.5 px-1 bg-transparent text-sm font-semibold outline-none text-navy-950"
+                placeholder={tx('6 أحرف أو أرقام على الأقل', 'At least 6 characters')}
+                className="w-full py-2.5 px-2 bg-transparent text-sm font-semibold outline-none text-navy-950"
               />
             </div>
           </div>
@@ -272,16 +325,18 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm rounded-xl transition shadow-lg flex items-center justify-center gap-2"
+            className="w-full py-3.5 bg-gradient-to-r from-navy-950 to-navy-900 hover:from-gold-500 hover:to-amber-500 text-gold-400 hover:text-navy-950 font-black text-sm rounded-xl transition-all shadow-lg flex items-center justify-center gap-2"
           >
-            {loading ? 'جاري إنشاء الحساب...' : 'تأكيد التسجيل وبدء الاستيراد ➔'}
+            {loading
+              ? tx('جاري إنشاء الحساب...', 'Creating account...', '正在创建...')
+              : tx(`تأكيد التسجيل وبدء الاستيراد ${isRTL ? '⬅' : '➔'}`, `Create Account & Start Importing ➔`)}
           </button>
         </form>
 
-        <div className="text-center text-xs text-slate-500 pt-2">
-          لديك حساب بالفعل؟{' '}
+        <div className="text-center text-xs text-slate-500 pt-1">
+          {tx('لديك حساب بالفعل؟', 'Already have an account?', '已有账户？')}{' '}
           <Link href="/login" className="text-gold-600 hover:underline font-bold">
-            تسجيل الدخول
+            {tx('تسجيل الدخول', 'Sign In', '登录')}
           </Link>
         </div>
       </div>

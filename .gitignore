@@ -7,6 +7,8 @@
 test-*.js
 dev-*.log
 *.log
+/.cache/
+/.whatsapp-session/
 
 # Next.js build output
 /.next/

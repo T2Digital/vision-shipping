@@ -1,20 +1,32 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getRequestSession } from '@/lib/api-guard';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
+    const session = getRequestSession(request);
+    if (!session) {
+      return NextResponse.json({ success: true, notifications: [], unreadCount: 0 });
+    }
+
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
+    const requestedUserId = searchParams.get('userId');
 
     const where: any = {};
-    if (userId) where.userId = userId;
+    if (session.role === 'CLIENT') {
+      where.userId = session.id;
+    } else if (requestedUserId) {
+      where.userId = requestedUserId;
+    } else {
+      where.userId = session.id;
+    }
 
     const notifications = await prisma.notification.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      take: 20,
+      take: 25,
     });
 
     const unreadCount = await prisma.notification.count({
@@ -33,20 +45,25 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const body = await request.json();
-    const { id, markAllRead, userId } = body;
+    const session = getRequestSession(request);
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
 
-    if (markAllRead && userId) {
+    const body = await request.json();
+    const { id, markAllRead } = body;
+
+    if (markAllRead) {
       await prisma.notification.updateMany({
-        where: { userId, isRead: false },
+        where: { userId: session.id, isRead: false },
         data: { isRead: true },
       });
       return NextResponse.json({ success: true });
     }
 
     if (id) {
-      await prisma.notification.update({
-        where: { id },
+      await prisma.notification.updateMany({
+        where: session.role === 'CLIENT' ? { id, userId: session.id } : { id },
         data: { isRead: true },
       });
       return NextResponse.json({ success: true });

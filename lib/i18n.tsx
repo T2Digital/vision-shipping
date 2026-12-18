@@ -7,11 +7,12 @@ export type Language = 'ar' | 'en' | 'zh';
 export const DICTIONARY: Record<Language, Record<string, string>> = {
   ar: {
     // Top & Nav
-    directLine: 'خط الملاحة المباشر: الصين 🇨🇳 ➔ مصر 🇪🇬',
+    directLine: 'خط التجارة والملاحة المباشر: الصين 🇨🇳 ➔ مصر • السعودية • الإمارات',
     customerSupport: 'خدمة العملاء: +20 100 000 0001',
     brandName: 'VISION SHIPPING',
-    brandTagline: 'فيجن للشحن البحري • الصين ➔ مصر',
+    brandTagline: 'التجارة والشحن البحري • الصين ➔ الشرق الأوسط',
     navHome: 'الرئيسية',
+    navMarket: 'متجر المصانع',
     navQuote: 'طلب عرض سعر',
     navTrack: 'تتبع شحنتك',
     navPortal: 'بوابة العميل',
@@ -146,11 +147,12 @@ export const DICTIONARY: Record<Language, Record<string, string>> = {
 
   en: {
     // Top & Nav
-    directLine: 'Direct Shipping Line: China 🇨🇳 ➔ Egypt 🇪🇬',
+    directLine: 'Direct Trade & Freight: China 🇨🇳 ➔ Egypt • KSA • UAE',
     customerSupport: 'Support: +20 100 000 0001',
     brandName: 'VISION SHIPPING',
-    brandTagline: 'Maritime Cargo Logistics • China ➔ Egypt',
+    brandTagline: 'Trade & Sea Freight • China ➔ MENA',
     navHome: 'Home',
+    navMarket: 'Suppliers Market',
     navQuote: 'Request Quote',
     navTrack: 'Track Shipment',
     navPortal: 'Client Portal',
@@ -288,8 +290,9 @@ export const DICTIONARY: Record<Language, Record<string, string>> = {
     directLine: '中埃直航海运干线：中国 🇨🇳 ➔ 埃及 🇪🇬',
     customerSupport: '客服热线：+20 100 000 0001',
     brandName: 'VISION SHIPPING',
-    brandTagline: '远景海运 • 中国至埃及货运平台',
+    brandTagline: '远景海运与供应链 • 中国至埃及/沙特/阿联酋',
     navHome: '首页',
+    navMarket: '认证工厂商城',
     navQuote: '申请报价',
     navTrack: '货物追踪',
     navPortal: '客户中心',
@@ -423,51 +426,162 @@ export const DICTIONARY: Record<Language, Record<string, string>> = {
   },
 };
 
+const RTL_LANG_CODES = ['ar', 'ur', 'fa', 'he', 'ps', 'ku', 'sd'];
+
 interface I18nContextType {
   lang: Language;
   setLang: (l: Language) => void;
   dir: 'rtl' | 'ltr';
+  isRTL: boolean;
+  deviceLocale: string;
+  foreignLangCode: string | null;
   t: (key: string) => string;
+  tx: (ar: string, en: string, zh?: string) => string;
 }
 
 const I18nContext = createContext<I18nContextType>({
   lang: 'ar',
   setLang: () => {},
   dir: 'rtl',
+  isRTL: true,
+  deviceLocale: 'ar-EG',
+  foreignLangCode: null,
   t: (k) => k,
+  tx: (ar) => ar,
 });
+
+function engageUniversalForeignBridge(sourceLang: string, targetLang: string) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    const cookieVal = `/${sourceLang}/${targetLang}`;
+    document.cookie = `googtrans=${cookieVal}; path=/; SameSite=Lax`;
+
+    if (!document.getElementById('vision-universal-translate-holder')) {
+      const holder = document.createElement('div');
+      holder.id = 'vision-universal-translate-holder';
+      holder.style.display = 'none';
+      document.body.appendChild(holder);
+
+      (window as any).visionTranslateInit = () => {
+        try {
+          if ((window as any).google?.translate?.TranslateElement) {
+            new (window as any).google.translate.TranslateElement(
+              { pageLanguage: sourceLang, autoDisplay: false },
+              'vision-universal-translate-holder'
+            );
+          }
+        } catch {}
+      };
+
+      const script = document.createElement('script');
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=visionTranslateInit';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  } catch {}
+}
+
+function clearUniversalForeignBridge() {
+  if (typeof document === 'undefined') return;
+  try {
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  } catch {}
+}
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>('ar');
+  const [dir, setDirState] = useState<'rtl' | 'ltr'>('rtl');
+  const [deviceLocale, setDeviceLocale] = useState<string>('ar-EG');
+  const [foreignLangCode, setForeignLangCode] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem('vision_lang') as Language;
-    if (saved && (saved === 'ar' || saved === 'en' || saved === 'zh')) {
-      setLangState(saved);
-      document.documentElement.lang = saved;
-      document.documentElement.dir = saved === 'ar' ? 'rtl' : 'ltr';
-    } else {
+    const rawDeviceLocale =
+      (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'ar-EG';
+    setDeviceLocale(rawDeviceLocale);
+    const primaryDeviceCode = rawDeviceLocale.split('-')[0].toLowerCase();
+
+    // 1. Check if user explicitly selected a manual language override
+    const manualSaved = localStorage.getItem('vision_lang_manual') as Language | null;
+    if (manualSaved && (manualSaved === 'ar' || manualSaved === 'en' || manualSaved === 'zh')) {
+      const resolvedDir = manualSaved === 'ar' ? 'rtl' : 'ltr';
+      setLangState(manualSaved);
+      setDirState(resolvedDir);
+      setForeignLangCode(null);
+      clearUniversalForeignBridge();
+      document.documentElement.lang = manualSaved;
+      document.documentElement.dir = resolvedDir;
+      return;
+    }
+
+    // 2. Automatic Device-Language Adaptation ("يفتح بلغة الجهاز مهما كانت")
+    if (primaryDeviceCode === 'ar') {
+      setLangState('ar');
+      setDirState('rtl');
+      setForeignLangCode(null);
       document.documentElement.lang = 'ar';
       document.documentElement.dir = 'rtl';
+    } else if (primaryDeviceCode === 'zh') {
+      setLangState('zh');
+      setDirState('ltr');
+      setForeignLangCode(null);
+      document.documentElement.lang = 'zh';
+      document.documentElement.dir = 'ltr';
+    } else if (primaryDeviceCode === 'en') {
+      setLangState('en');
+      setDirState('ltr');
+      setForeignLangCode(null);
+      document.documentElement.lang = 'en';
+      document.documentElement.dir = 'ltr';
+    } else {
+      // Any other device language worldwide (fr, tr, de, es, ru, hi, ur, fa, it, pt, ja, ko...)
+      const isDeviceRtl = RTL_LANG_CODES.includes(primaryDeviceCode);
+      const baseLang: Language = isDeviceRtl ? 'ar' : 'en';
+      const resolvedDir: 'rtl' | 'ltr' = isDeviceRtl ? 'rtl' : 'ltr';
+      setLangState(baseLang);
+      setDirState(resolvedDir);
+      setForeignLangCode(primaryDeviceCode);
+      document.documentElement.lang = primaryDeviceCode;
+      document.documentElement.dir = resolvedDir;
+      engageUniversalForeignBridge(baseLang, primaryDeviceCode);
     }
   }, []);
 
   const setLang = (newLang: Language) => {
+    const resolvedDir = newLang === 'ar' ? 'rtl' : 'ltr';
     setLangState(newLang);
+    setDirState(resolvedDir);
+    setForeignLangCode(null);
+    localStorage.setItem('vision_lang_manual', newLang);
     localStorage.setItem('vision_lang', newLang);
+    clearUniversalForeignBridge();
     document.documentElement.lang = newLang;
-    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = resolvedDir;
   };
 
   const t = (key: string): string => {
-    const dict = DICTIONARY[lang] || DICTIONARY.ar;
-    return dict[key] || DICTIONARY.ar[key] || key;
+    const dict = DICTIONARY[lang] || DICTIONARY.en;
+    return dict[key] || DICTIONARY.en[key] || DICTIONARY.ar[key] || key;
   };
 
-  const dir: 'rtl' | 'ltr' = lang === 'ar' ? 'rtl' : 'ltr';
+  const tx = (ar: string, en: string, zh?: string): string => {
+    if (lang === 'ar') return ar;
+    if (lang === 'zh') return zh || en;
+    return en;
+  };
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, dir, t }}>
+    <I18nContext.Provider
+      value={{
+        lang,
+        setLang,
+        dir,
+        isRTL: dir === 'rtl',
+        deviceLocale,
+        foreignLangCode,
+        t,
+        tx,
+      }}
+    >
       {children}
     </I18nContext.Provider>
   );

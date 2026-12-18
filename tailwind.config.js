@@ -8,30 +8,40 @@ module.exports = {
     extend: {
       colors: {
         navy: {
-          950: '#071526',
-          900: '#0a1d37',
-          800: '#0e2a4f',
-          700: '#143867',
-          600: '#1c4c87',
+          950: '#040B16',
+          900: '#081529',
+          850: '#0C1E3A',
+          800: '#10274A',
+          700: '#173766',
+          600: '#204B87',
         },
         gold: {
-          600: '#b8860b',
-          500: '#d4af37',
-          400: '#e5be49',
-          300: '#f1d279',
-          100: '#fef9e7',
+          600: '#B5891C',
+          500: '#D4AF37',
+          400: '#E5C158',
+          300: '#F3D98B',
+          200: '#FBF0C4',
+          100: '#FEF9E7',
+          50: '#FFFDF5',
         },
         maritime: {
           blue: '#0E294B',
-          accent: '#E69E26',
-          light: '#F0F4F8',
+          accent: '#E5C158',
+          light: '#F4F7FB',
           border: '#E2E8F0',
-        }
+        },
       },
       fontFamily: {
-        cairo: ['Cairo', 'sans-serif'],
-      }
+        sans: ['IBM Plex Sans Arabic', 'Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+        latin: ['Plus Jakarta Sans', 'IBM Plex Sans Arabic', 'sans-serif'],
+        cairo: ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      boxShadow: {
+        'gold-glow': '0 10px 35px -5px rgba(212, 175, 55, 0.35)',
+        'navy-deep': '0 24px 60px -12px rgba(4, 11, 22, 0.55)',
+      },
     },
   },
   plugins: [],
-}
+};

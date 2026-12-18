@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
   request: Request,
   { params }: { params: { trackingNumber: string } }
@@ -13,6 +15,26 @@ export async function GET(
       include: {
         stages: { orderBy: { stageIndex: 'asc' } },
         documents: { orderBy: { createdAt: 'desc' } },
+        domesticCourier: {
+          select: {
+            id: true,
+            nameAr: true,
+            nameEn: true,
+            countryCode: true,
+            estimatedDays: true,
+            contactPhone: true,
+          },
+        },
+        masterContainer: {
+          select: {
+            containerCode: true,
+            containerNumber: true,
+            vesselName: true,
+            voyageNumber: true,
+            originPort: true,
+            destinationPort: true,
+          },
+        },
       },
     });
 
