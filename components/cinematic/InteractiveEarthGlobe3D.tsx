@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Anchor, Compass, Hand, Navigation, Sparkles } from 'lucide-react';
+import { Anchor, Compass, Hand, Maximize2, Navigation, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { disposeThreeScene } from '@/lib/three-cleanup';
 import CountryFlag from '@/components/ui/CountryFlag';
+import GlobePortZoomModal from './GlobePortZoomModal';
 
 export type ChinaHubId = 'NINGBO' | 'GUANGZHOU' | 'SHENZHEN';
 export type DestCountryId = 'EG' | 'SA' | 'AE';
@@ -131,6 +132,8 @@ export default function InteractiveEarthGlobe3D({
   const [selectedOrigin, setSelectedOrigin] = useState<ChinaHubId>('NINGBO');
   const [isGrabbing, setIsGrabbing] = useState(false);
   const [webglOk, setWebglOk] = useState(true);
+  const [zoomModalOpen, setZoomModalOpen] = useState(false);
+  const camDistRef = useRef<number>(4.25);
 
   const originRef = useRef<ChinaHubId>(selectedOrigin);
   const destRef = useRef<DestCountryId>(selectedCountry);
@@ -175,7 +178,7 @@ export default function InteractiveEarthGlobe3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.25, 4.35);
+    camera.position.set(0, 0.22, camDistRef.current);
     camera.lookAt(0, 0, 0);
 
     // Rich Dual Maritime Lighting (Moonlight Cyan + Warm City/Port Gold)
@@ -544,6 +547,7 @@ export default function InteractiveEarthGlobe3D({
       }
 
       kineticEnergy *= 0.94;
+      camera.position.z += (camDistRef.current - camera.position.z) * 0.09;
       atmosphereMat.uniforms.uEnergy.value = kineticEnergy;
       orbitalRing.rotation.z = elapsed * 0.12;
 
@@ -612,7 +616,7 @@ export default function InteractiveEarthGlobe3D({
         }`}
       />
 
-      {/* Top Interactive Origin (China Ports) Pill Selector */}
+      {/* Top Interactive Origin (China Ports) Pill Selector + Full-Screen Port Zoom Button */}
       <div className="relative z-20 flex flex-wrap items-center justify-center gap-1.5 mb-1">
         <div className="rim-lit-capsule px-2.5 py-1.5 rounded-2xl flex items-center gap-1.5 text-[10px] sm:text-[11px]">
           <span className="text-gold-300 font-black flex items-center gap-1 px-1">
@@ -635,7 +639,7 @@ export default function InteractiveEarthGlobe3D({
                 className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
                   active
                     ? 'bg-sky-400 text-navy-950 font-black shadow-[0_0_14px_rgba(56,189,248,0.65)]'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 {label}
@@ -643,6 +647,15 @@ export default function InteractiveEarthGlobe3D({
             );
           })}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setZoomModalOpen(true)}
+          className="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-[11px] shadow-[0_0_20px_rgba(245,158,11,0.5)] flex items-center gap-1.5 transition active:scale-95"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span>{tx('تكبير الكرة وزووم الموانئ', 'Expand & Zoom Real Ports')}</span>
+        </button>
       </div>
 
       {/* Main 3D Textured Glass Earth Canvas */}
@@ -716,6 +729,47 @@ export default function InteractiveEarthGlobe3D({
           })}
         </div>
       </div>
+      {/* Floating Quick + / - Zoom Pills on Hero Globe */}
+      <div className="absolute end-2 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            camDistRef.current = Math.max(2.45, camDistRef.current - 0.45);
+          }}
+          title={tx('تقريب الكرة', 'Zoom In Globe')}
+          className="p-2 rounded-xl rim-lit-capsule text-sky-200 hover:text-gold-300 transition"
+        >
+          <ZoomIn className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            camDistRef.current = Math.min(4.8, camDistRef.current + 0.45);
+          }}
+          title={tx('تبعيد الكرة', 'Zoom Out Globe')}
+          className="p-2 rounded-xl rim-lit-capsule text-sky-200 hover:text-gold-300 transition"
+        >
+          <ZoomOut className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setZoomModalOpen(true)}
+          title={tx('ملء الشاشة وزووم الموانئ', 'Full-Screen Port Zoom')}
+          className="p-2 rounded-xl bg-gold-400 text-navy-950 font-black shadow-lg hover:bg-gold-300 transition"
+        >
+          <Maximize2 className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Full-Screen 3D Globe & Real-World China/MENA Port Berth Zoom Theatre */}
+      <GlobePortZoomModal
+        open={zoomModalOpen}
+        onClose={() => setZoomModalOpen(false)}
+        initialOrigin={selectedOrigin}
+        initialCountry={selectedCountry}
+        onChangeOrigin={(o) => setSelectedOrigin(o)}
+        onChangeCountry={(c) => onSelectCountry?.(c)}
+      />
     </div>
   );
 }

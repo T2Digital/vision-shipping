@@ -66,7 +66,7 @@ export default function CommandPalette({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-3xl bg-navy-950 text-white border-2 border-gold-500/40 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-3xl rim-lit-capsule text-white border-2 border-sky-300/50 shadow-2xl overflow-hidden"
       >
         <Command className="w-full">
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-navy-800">

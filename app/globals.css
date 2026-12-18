@@ -5,8 +5,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary-navy: #040B16;
-  --secondary-navy: #081529;
+  --primary-navy: #071F4A;
+  --secondary-navy: #0B2D69;
+  --luminous-blue: #12489C;
   --accent-gold: #D4AF37;
   --champagne-gold: #E5C158;
 }
@@ -19,19 +20,20 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
+  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 html[dir="rtl"] body {
-  font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  font-family: 'Cairo', system-ui, sans-serif;
 }
 
 html[dir="ltr"] body {
-  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 body {
-  background-color: #F4F7FB;
-  color: #0F172A;
+  background: linear-gradient(180deg, #ECF3FD 0%, #F4F8FF 45%, #EAF2FC 100%);
+  color: #071F4A;
   top: 0 !important;
 }
 
@@ -117,34 +119,45 @@ body {
 
 .aurora-hero-bg {
   background:
-    radial-gradient(ellipse 72% 55% at 82% 16%, rgba(56, 189, 248, 0.22), transparent),
-    radial-gradient(ellipse 65% 50% at 18% 78%, rgba(229, 193, 88, 0.18), transparent),
-    linear-gradient(165deg, #04132e 0%, #07224d 48%, #030d22 100%);
+    radial-gradient(ellipse 75% 60% at 78% 18%, rgba(56, 189, 248, 0.34), transparent),
+    radial-gradient(ellipse 65% 55% at 20% 76%, rgba(37, 99, 235, 0.36), transparent),
+    radial-gradient(ellipse 50% 40% at 50% 95%, rgba(245, 158, 11, 0.18), transparent),
+    linear-gradient(160deg, #072252 0%, #0C357A 48%, #061C44 100%);
 }
 
-/* Rim-Lit Specular Sapphire Glassmorphism (Luxury Maritime Standard) */
+.luminous-blue-bar {
+  background:
+    radial-gradient(ellipse 60% 100% at 50% 0%, rgba(56, 189, 248, 0.22), transparent),
+    linear-gradient(90deg, #061D46 0%, #0B2F6B 50%, #061D46 100%);
+  border-color: rgba(125, 211, 252, 0.34);
+  box-shadow: 0 12px 36px -6px rgba(7, 34, 82, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.28);
+}
+
+/* Rim-Lit Specular Sapphire Glassmorphism (Luminous Royal Blue Standard) */
 .rim-lit-capsule {
-  background: linear-gradient(155deg, rgba(10, 33, 72, 0.78) 0%, rgba(4, 15, 36, 0.88) 100%);
+  background: linear-gradient(155deg, rgba(14, 52, 112, 0.82) 0%, rgba(7, 29, 70, 0.9) 100%);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(125, 211, 252, 0.3);
+  border: 1px solid rgba(125, 211, 252, 0.42);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.32),
-    inset 0 -1px 1px rgba(229, 193, 88, 0.18),
-    0 20px 48px -12px rgba(2, 8, 24, 0.78);
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 1px rgba(229, 193, 88, 0.22),
+    0 18px 44px -10px rgba(6, 26, 64, 0.65),
+    0 0 24px rgba(56, 189, 248, 0.16);
 }
 
 .rim-lit-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(11, 37, 80, 0.76) 0%, rgba(4, 15, 35, 0.9) 100%);
+  background: linear-gradient(160deg, rgba(16, 60, 128, 0.8) 0%, rgba(8, 33, 78, 0.9) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(125, 211, 252, 0.28);
+  border: 1px solid rgba(125, 211, 252, 0.38);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 1px rgba(212, 175, 55, 0.16),
-    0 18px 40px -10px rgba(2, 8, 24, 0.72);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(212, 175, 55, 0.2),
+    0 18px 40px -10px rgba(6, 26, 64, 0.65),
+    0 0 22px rgba(56, 189, 248, 0.14);
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease, box-shadow 0.32s ease;
 }
 

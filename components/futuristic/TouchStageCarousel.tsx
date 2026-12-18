@@ -89,7 +89,7 @@ export default function TouchStageCarousel({
     mergedStages.find((s) => s.index === focusedStageIndex) || mergedStages[0];
 
   return (
-    <div className="bg-gradient-to-b from-navy-950 via-[#071428] to-navy-950 text-white rounded-3xl p-5 sm:p-7 border border-gold-500/30 shadow-2xl space-y-5 overflow-hidden">
+    <div className="aurora-hero-bg text-white rounded-3xl p-5 sm:p-7 border-2 border-sky-400/40 shadow-[0_24px_60px_rgba(7,34,88,0.5)] space-y-5 overflow-hidden">
       {/* Header + Touch Gesture Hint + Prev/Next Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -189,10 +189,10 @@ export default function TouchStageCarousel({
                   transition={{ type: 'spring', stiffness: 320, damping: 26 }}
                   className={`relative h-full rounded-3xl p-5 border-2 transition-colors flex flex-col justify-between space-y-4 ${
                     isFocused
-                      ? 'bg-gradient-to-br from-[#0D2242] via-[#08172E] to-[#050E1D] border-gold-400 shadow-gold-glow'
+                      ? 'bg-gradient-to-br from-[#13469E] via-[#0C3377] to-[#082254] border-gold-400 shadow-gold-glow'
                       : st.isCompleted
-                      ? 'bg-navy-900/80 border-emerald-500/35'
-                      : 'bg-navy-900/50 border-navy-800'
+                      ? 'bg-navy-900/85 border-emerald-400/40'
+                      : 'bg-navy-900/55 border-sky-400/25'
                   }`}
                 >
                   <div className="space-y-3">

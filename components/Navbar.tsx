@@ -126,8 +126,8 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top Bar - Desktop Only */}
-      <div className="hidden lg:block bg-navy-950 text-slate-300 text-xs py-1.5 px-6 border-b border-navy-800/80 relative z-30">
+      {/* Top Bar - Desktop Only (Luminous Royal Blue) */}
+      <div className="hidden lg:block bg-gradient-to-r from-[#061A3E] via-[#0B2E6B] to-[#061A3E] text-sky-100 text-xs py-1.5 px-6 border-b border-sky-400/25 relative z-30">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-2 text-gold-300 font-semibold">
@@ -196,8 +196,8 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Luxury Glass Header (z-30 so z-[90] drawers & modals always overlay cleanly!) */}
-      <header className="sticky top-0 z-30 bg-[#04122a]/95 backdrop-blur-2xl border-b border-sky-400/20 shadow-navy-deep text-white">
+      {/* Main Luminous Royal-Blue Glass Header (z-30 so z-[90] drawers & modals always overlay cleanly!) */}
+      <header className="sticky top-0 z-30 luminous-blue-bar backdrop-blur-2xl border-b text-white">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Brand Logo - Sleek Golden Ocean-Liner Prow + Strictly LTR Wordmark */}
@@ -223,7 +223,7 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Navigation Links (xl & lg responsive without wrapping/collision) */}
-            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-navy-900/75 p-1 rounded-2xl border border-navy-800/90 min-w-0">
+            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-[#082456]/80 p-1 rounded-2xl border border-sky-400/25 shadow-inner min-w-0">
               {navLinks.map((link) => {
                 const Icon = link.icon;
                 const isActive = pathname === link.href;
@@ -414,10 +414,10 @@ export default function Navbar() {
         )}
       </header>
 
-      {/* Mobile Bottom App Dock (z-30 so z-[90] drawers & modals cover it cleanly) */}
+      {/* Mobile Bottom App Dock (Luminous Royal Blue) */}
       <nav
         aria-label="Mobile Navigation Dock"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-navy-950/95 backdrop-blur-2xl border-t border-gold-500/15 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] shadow-2xl"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 luminous-blue-bar backdrop-blur-2xl border-t px-2 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+8px)]"
       >
         <div className="max-w-md mx-auto flex items-center justify-around relative">
           <Link

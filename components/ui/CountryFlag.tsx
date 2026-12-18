@@ -11,12 +11,15 @@ export default function CountryFlag({
   code: FlagCode;
   className?: string;
 }) {
+  const sizedClass = /\bw-\d|\bh-\d/.test(className) ? className : `w-4 h-3 ${className}`;
   if (code === 'EG') {
     return (
       <svg
+        width="16"
+        height="12"
         viewBox="0 0 24 16"
         aria-hidden="true"
-        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${className}`}
+        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${sizedClass}`}
       >
         <rect width="24" height="5.34" y="0" fill="#CE1126" />
         <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
@@ -29,9 +32,11 @@ export default function CountryFlag({
   if (code === 'SA') {
     return (
       <svg
+        width="16"
+        height="12"
         viewBox="0 0 24 16"
         aria-hidden="true"
-        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${className}`}
+        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${sizedClass}`}
       >
         <rect width="24" height="16" fill="#006C35" />
         <rect x="5" y="5.5" width="14" height="1.8" rx="0.9" fill="#FFFFFF" opacity="0.92" />
@@ -43,9 +48,11 @@ export default function CountryFlag({
   if (code === 'AE') {
     return (
       <svg
+        width="16"
+        height="12"
         viewBox="0 0 24 16"
         aria-hidden="true"
-        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${className}`}
+        className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${sizedClass}`}
       >
         <rect width="24" height="5.34" x="6" y="0" fill="#00732F" />
         <rect width="24" height="5.34" x="6" y="5.33" fill="#FFFFFF" />
@@ -58,9 +65,11 @@ export default function CountryFlag({
   // CN (China)
   return (
     <svg
+      width="16"
+      height="12"
       viewBox="0 0 24 16"
       aria-hidden="true"
-      className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${className}`}
+      className={`inline-block shrink-0 rounded-[3px] shadow-sm ring-1 ring-white/20 ${sizedClass}`}
     >
       <rect width="24" height="16" fill="#DE2910" />
       <polygon

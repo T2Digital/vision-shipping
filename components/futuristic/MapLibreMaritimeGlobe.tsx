@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Compass, Globe2, Maximize2, Navigation, Ship, Truck } from 'lucide-react';
+import { Compass, Globe2, Maximize2, Navigation, Ship, Truck, ZoomIn } from 'lucide-react';
 import { getMaritimeRouteWaypoints, GeoWaypoint } from '@/lib/governance';
 import { useTranslation } from '@/lib/i18n';
+import { applyLuminousRoyalBlueMapStyle } from '@/lib/luminous-map-style';
 
 interface MapLibreMaritimeGlobeProps {
   shipment: any;
@@ -44,8 +45,8 @@ export default function MapLibreMaritimeGlobe({
         container: el,
         style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
         center: [activeWp.lng, activeWp.lat],
-        zoom: 3.4,
-        pitch: 42,
+        zoom: 3.6,
+        pitch: 46,
         bearing: -15,
         attributionControl: false,
       });
@@ -61,10 +62,8 @@ export default function MapLibreMaritimeGlobe({
     });
 
     map.on('style.load', () => {
-      // Enable MapLibre v5 native 3D Spherical Globe Projection!
-      try {
-        (map as any).setProjection?.({ type: 'globe' });
-      } catch {}
+      // Enable MapLibre v5 native 3D Spherical Globe Projection & Luminous Royal-Blue Ocean Water!
+      applyLuminousRoyalBlueMapStyle(map);
 
       const completedCoords = waypoints
         .filter((w) => w.stageIndex <= Math.max(2, currentStage))
@@ -224,21 +223,36 @@ export default function MapLibreMaritimeGlobe({
     } catch {}
   }, [focusedStageIndex, viewMode, activeWp.lng, activeWp.lat]);
 
+  const zoomToPort = (stageIdx: number, zoomLevel = 11.2) => {
+    onSelectStage(stageIdx);
+    const wp = waypoints.find((w) => w.stageIndex === stageIdx);
+    if (wp && mapRef.current) {
+      mapRef.current.flyTo({
+        center: [wp.lng, wp.lat],
+        zoom: zoomLevel,
+        pitch: 58,
+        bearing: wp.bearing,
+        padding: { top: 86, bottom: 52, left: 42, right: 42 },
+        duration: 1500,
+      });
+    }
+  };
+
   return (
-    <div className="relative rounded-3xl overflow-hidden border-2 border-gold-500/35 bg-[#040B16] shadow-2xl">
+    <div className="relative rounded-3xl overflow-hidden border-2 border-sky-400/50 bg-[#082A63] shadow-[0_24px_60px_rgba(7,34,88,0.5)]">
       {/* Top Floating Tactical Telemetry HUD */}
       <div className="absolute top-3 inset-x-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto bg-navy-950/85 backdrop-blur-xl border border-gold-500/40 px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-xl">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-gold-400 to-amber-600 text-navy-950 flex items-center justify-center">
+        <div className="pointer-events-auto rim-lit-capsule px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-xl">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-navy-950 flex items-center justify-center">
             {focusedStageIndex >= 10 ? <Truck className="w-4 h-4" /> : <Ship className="w-4 h-4" />}
           </div>
           <div>
-            <div className="text-[10px] font-mono text-gold-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <div className="text-[10px] font-mono text-gold-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               <span>
                 {tx(
-                  `رادار الملاحة الجغرافي 3D • المرحلة ${focusedStageIndex}/11`,
-                  `3D GIS Naval Radar • Milestone ${focusedStageIndex}/11`
+                  `رادار الملاحة الجغرافي المضيء 3D • المرحلة ${focusedStageIndex}/11`,
+                  `Luminous 3D GIS Naval Radar • Milestone ${focusedStageIndex}/11`
                 )}
               </span>
             </div>
@@ -248,31 +262,47 @@ export default function MapLibreMaritimeGlobe({
           </div>
         </div>
 
-        {/* Camera View Switcher (Stage Tactical Zoom vs Global 3D Corridor) */}
-        <div className="pointer-events-auto flex items-center gap-1.5 bg-navy-950/85 backdrop-blur-xl p-1 rounded-2xl border border-navy-700/90 shadow-xl">
+        {/* Camera View & Real Port Zoom Switcher */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1 rim-lit-capsule p-1 rounded-2xl shadow-xl">
+          <button
+            type="button"
+            onClick={() => zoomToPort(5, 11.4)}
+            className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-sky-200 hover:bg-sky-400 hover:text-navy-950 transition flex items-center gap-1"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+            <span>{tx('زووم ميناء الصين', 'China Port')}</span>
+          </button>
           <button
             type="button"
             onClick={() => setViewMode('TACTICAL')}
-            className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${
               viewMode === 'TACTICAL'
-                ? 'bg-gold-500 text-navy-950 shadow'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-gold-400 text-navy-950 shadow'
+                : 'text-sky-100 hover:text-white'
             }`}
           >
             <Navigation className="w-3.5 h-3.5" />
-            <span>{tx('تركيز المرحلة', 'Stage Fly-To')}</span>
+            <span>{tx('موقع المرحلة', 'Stage Fly-To')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => zoomToPort(8, 11.8)}
+            className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-gold-300 hover:bg-gold-400 hover:text-navy-950 transition flex items-center gap-1"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+            <span>{tx('زووم ميناء الوصول', 'Arrival Port')}</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('GLOBE_OVERVIEW')}
-            className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${
               viewMode === 'GLOBE_OVERVIEW'
                 ? 'bg-emerald-400 text-navy-950 shadow'
-                : 'text-slate-300 hover:text-white'
+                : 'text-sky-100 hover:text-white'
             }`}
           >
             <Globe2 className="w-3.5 h-3.5" />
-            <span>{tx('الكرة الأرضية 3D', '3D Globe Corridor')}</span>
+            <span>{tx('الكرة 3D', '3D Globe')}</span>
           </button>
         </div>
       </div>
@@ -296,7 +326,7 @@ export default function MapLibreMaritimeGlobe({
       )}
 
       {/* Bottom GPS Coordinates & Touch Hint Bar */}
-      <div className="px-4 py-2.5 bg-navy-950/95 border-t border-navy-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+      <div className="px-4 py-2.5 luminous-blue-bar border-t flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-100">
         <div className="flex items-center gap-2 font-mono text-[10px] text-sky-300 ltr-num">
           <Compass className="w-3.5 h-3.5 text-gold-400" />
           <span>

@@ -10,8 +10,8 @@ export default function Footer() {
   const { tx } = useTranslation();
 
   return (
-    <footer className="bg-navy-950 text-slate-300 pt-14 pb-28 lg:pb-12 border-t border-gold-500/15 relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-32 bg-gold-500/10 blur-3xl rounded-full" />
+    <footer className="aurora-hero-bg text-slate-200 pt-14 pb-28 lg:pb-12 border-t border-sky-400/30 relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-40 bg-sky-400/20 blur-3xl rounded-full" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">

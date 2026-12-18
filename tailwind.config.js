@@ -8,12 +8,12 @@ module.exports = {
     extend: {
       colors: {
         navy: {
-          950: '#040B16',
-          900: '#081529',
-          850: '#0C1E3A',
-          800: '#10274A',
-          700: '#173766',
-          600: '#204B87',
+          950: '#071F4A',
+          900: '#0B2D69',
+          850: '#103A84',
+          800: '#1649A0',
+          700: '#1E5BC0',
+          600: '#2B6FE0',
         },
         gold: {
           600: '#B5891C',
@@ -32,14 +32,15 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['IBM Plex Sans Arabic', 'Plus Jakarta Sans', 'Cairo', 'sans-serif'],
-        latin: ['Plus Jakarta Sans', 'IBM Plex Sans Arabic', 'sans-serif'],
-        cairo: ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+        sans: ['Cairo', 'Plus Jakarta Sans', 'sans-serif'],
+        latin: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+        cairo: ['Cairo', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        'gold-glow': '0 10px 35px -5px rgba(212, 175, 55, 0.35)',
-        'navy-deep': '0 24px 60px -12px rgba(4, 11, 22, 0.55)',
+        'gold-glow': '0 10px 35px -5px rgba(229, 193, 88, 0.45)',
+        'navy-deep': '0 22px 55px -10px rgba(7, 36, 88, 0.58), 0 0 26px rgba(56, 189, 248, 0.16)',
+        'sapphire-glow': '0 0 32px rgba(56, 189, 248, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.35)',
       },
     },
   },
