@@ -21,6 +21,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import VisionShipLogo from '@/components/ui/VisionShipLogo';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -196,14 +197,12 @@ export default function Navbar() {
       </div>
 
       {/* Main Luxury Glass Header (z-30 so z-[90] drawers & modals always overlay cleanly!) */}
-      <header className="sticky top-0 z-30 bg-navy-950/95 backdrop-blur-2xl border-b border-gold-500/20 shadow-navy-deep text-white">
+      <header className="sticky top-0 z-30 bg-[#04122a]/95 backdrop-blur-2xl border-b border-sky-400/20 shadow-navy-deep text-white">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
-            {/* Brand Logo - Strictly LTR wordmark so VISION SHIPPING never reverses in RTL */}
+            {/* Brand Logo - Sleek Golden Ocean-Liner Prow + Strictly LTR Wordmark */}
             <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-amber-600 flex items-center justify-center shadow-gold-glow group-hover:scale-105 transition-transform">
-                <Ship className="w-5 h-5 sm:w-6 sm:h-6 text-navy-950" />
-              </div>
+              <VisionShipLogo className="w-11 h-10 sm:w-13 sm:h-11 group-hover:scale-105 transition-transform" />
               <div>
                 <div dir="ltr" className="flex items-center gap-1.5 leading-none">
                   <span className="text-base sm:text-xl font-black tracking-tight text-white">

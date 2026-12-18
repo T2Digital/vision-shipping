@@ -14,23 +14,47 @@ import {
   ArrowRight,
   Sparkles,
   Globe2,
+  Search,
+  ScanBarcode,
+  ShieldCheck,
+  Zap,
+  Box,
+  Film,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { SHIPPING_STAGES } from '@/lib/stages';
 import ProductCard3D from '@/components/three/ProductCard3D';
 import { localizeLogisticsText } from '@/lib/three-cleanup';
-import SpotlightCard from '@/components/futuristic/SpotlightCard';
 import CountryFlag from '@/components/ui/CountryFlag';
+import CarrierPartnersStrip from '@/components/cinematic/CarrierPartnersStrip';
 import { motion } from 'framer-motion';
 
-const CobeRealGlobe = dynamic(() => import('@/components/futuristic/CobeRealGlobe'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-[340px] sm:h-[395px] rounded-3xl bg-navy-900/50 border border-navy-800 flex items-center justify-center text-gold-400 text-xs font-bold animate-pulse">
-      Loading Real-World 3D Continents Globe...
-    </div>
-  ),
-});
+// Progressive lazy loading of WebGL 3D engines so First Contentful Paint stays instant
+const InteractiveEarthGlobe3D = dynamic(
+  () => import('@/components/cinematic/InteractiveEarthGlobe3D'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[380px] sm:h-[440px] rounded-full bg-sky-950/30 border border-sky-400/20 flex items-center justify-center text-gold-300 text-xs font-bold animate-pulse">
+        Loading 3D Night-Lights Earth...
+      </div>
+    ),
+  }
+);
+
+const CinematicMaritimeJourney = dynamic(
+  () => import('@/components/cinematic/CinematicMaritimeJourney'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="w-full h-[540px] rounded-[32px] bg-[#04122a] border border-sky-400/25 flex items-center justify-center text-gold-300 text-xs font-bold animate-pulse">
+          Initializing 5-Act 3D Port, Gantry Cranes & Vessel Stage...
+        </div>
+      </div>
+    ),
+  }
+);
 
 const ContainerLoader3D = dynamic(() => import('@/components/three/ContainerLoader3D'), {
   ssr: false,
@@ -46,7 +70,6 @@ export default function HomePage() {
 
   const REGIONAL_HUBS = {
     EG: {
-      flag: '🇪🇬',
       name: tx('مصر', 'Egypt', '埃及'),
       ports: tx('السخنة • الإسكندرية • بورسعيد', 'Sokhna • Alexandria • Port Said', '苏赫奈 • 亚历山大 • 塞得港'),
       currency: 'EGP',
@@ -54,7 +77,6 @@ export default function HomePage() {
       cbmSea: 145,
     },
     SA: {
-      flag: '🇸🇦',
       name: tx('السعودية', 'Saudi Arabia', '沙特'),
       ports: tx('جدة الإسلامي • الدمام', 'Jeddah Islamic • Dammam', '吉达 • 达曼'),
       currency: 'SAR',
@@ -62,7 +84,6 @@ export default function HomePage() {
       cbmSea: 130,
     },
     AE: {
-      flag: '🇦🇪',
       name: tx('الإمارات', 'UAE', '阿联酋'),
       ports: tx('ميناء جبل علي • خليفة', 'Jebel Ali • Khalifa Port', '杰贝阿里 • 哈利法港'),
       currency: 'AED',
@@ -109,6 +130,8 @@ export default function HomePage() {
     e.preventDefault();
     if (quickTrackingNumber.trim()) {
       router.push(`/track?number=${encodeURIComponent(quickTrackingNumber.trim())}`);
+    } else {
+      router.push('/track?number=VS-2026-1001');
     }
   };
 
@@ -116,141 +139,201 @@ export default function HomePage() {
   const currentCBM = calculateCBMNumber();
 
   return (
-    <div className="space-y-10 sm:space-y-14 pb-28 sm:pb-14">
+    <div className="space-y-12 sm:space-y-16 pb-28 sm:pb-16">
       {/* ========================================================================= */}
-      {/* 🌐 ULTRA-PREMIUM 3D DUAL-WORLD HERO (Split Interactive Portal + 3D Globe) */}
+      {/* 🌐 ACT 0: ROYAL MARITIME CINEMATIC HERO + LIVE 3D TEXTURED EARTH + TRUST  */}
       {/* ========================================================================= */}
-      <section className="relative overflow-hidden aurora-hero-bg text-white pt-6 pb-12 sm:pt-10 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-navy-800">
+      <section className="relative overflow-hidden aurora-hero-bg text-white pt-6 pb-12 sm:pt-9 sm:pb-16 border-b border-sky-400/20">
+        {/* Photorealistic Nano Banana Panoramic Underlay (Smooth Cross-Fade between Freight Harbor & Smart Factory!) */}
         <div
-          className={`pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-20 transition-colors duration-700 ${
-            activeWorld === 'MARKET' ? 'bg-emerald-500' : 'bg-gold-500'
+          className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+            activeWorld === 'FREIGHT' ? 'opacity-45' : 'opacity-0'
           }`}
+          style={{ backgroundImage: "url('/assets/cinematic/hero-maritime-backdrop.jpg')" }}
         />
-        <div className="pointer-events-none absolute -bottom-28 -left-24 w-96 h-96 rounded-full bg-sky-500 blur-3xl opacity-15" />
+        <div
+          className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+            activeWorld === 'MARKET' ? 'opacity-40' : 'opacity-0'
+          }`}
+          style={{ backgroundImage: "url('/assets/cinematic/market-factory-backdrop.jpg')" }}
+        />
 
-        <div className="max-w-7xl mx-auto relative z-10 space-y-8">
-          {/* Top Morphing Dual-World Switcher Pill */}
-          <div className="flex flex-col items-center justify-center gap-3">
-            <div className="inline-flex p-1.5 rounded-2xl bg-navy-900/90 backdrop-blur-xl border border-gold-500/35 shadow-2xl">
-              <button
-                type="button"
-                onClick={() => setActiveWorld('FREIGHT')}
-                className={`px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-                  activeWorld === 'FREIGHT'
-                    ? 'bg-gradient-to-r from-gold-500 to-amber-400 text-navy-950 shadow-lg scale-[1.02]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Ship className="w-4 h-4" />
-                <span>{tx('الشحن البحري والتخليص', 'Sea Freight & Customs', '海运与清关')}</span>
-              </button>
+        {/* Deep Royal Sapphire Atmospheric Lighting Vignette */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 22% 42%, rgba(14,165,233,0.18), transparent 48%), linear-gradient(180deg, rgba(4,18,43,0.72) 0%, rgba(5,22,52,0.58) 52%, rgba(3,12,28,0.94) 100%)',
+          }}
+        />
 
-              <button
-                type="button"
-                onClick={() => setActiveWorld('MARKET')}
-                className={`px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 ${
-                  activeWorld === 'MARKET'
-                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-navy-950 shadow-lg scale-[1.02]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>{tx('متجر المصانع والاستيراد', 'Factory Store & Sourcing', '工厂直采商城')}</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-navy-950 text-gold-400 font-mono">
-                  {tx('جديد', 'NEW', '新')}
-                </span>
-              </button>
-            </div>
-          </div>
+        {/* Sweeping Golden Silk Vector Ribbons across Lower Hero Frame */}
+        <svg
+          viewBox="0 0 1440 240"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-44 sm:h-56 opacity-75"
+        >
+          <defs>
+            <linearGradient id="goldSilkRibbon1" x1="0" y1="120" x2="1440" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.65" />
+              <stop offset="28%" stopColor="#FDE68A" stopOpacity="0.18" />
+              <stop offset="72%" stopColor="#38BDF8" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.55" />
+            </linearGradient>
+            <linearGradient id="goldSilkRibbon2" x1="1440" y1="180" x2="0" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.5" />
+              <stop offset="45%" stopColor="#0EA5E9" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#FDE047" stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-40 70 C 260 190, 560 215, 940 165 C 1180 135, 1340 155, 1480 205"
+            stroke="url(#goldSilkRibbon1)"
+            strokeWidth="3"
+          />
+          <path
+            d="M-40 165 C 320 245, 760 130, 1140 195 C 1290 220, 1390 185, 1480 150"
+            stroke="url(#goldSilkRibbon2)"
+            strokeWidth="2.2"
+          />
+        </svg>
 
-          {/* Main Split Grid: Text/Controls + Interactive 3D Globe */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-start">
-              <div className="inline-flex flex-wrap items-center gap-2 bg-navy-900/80 border border-navy-700 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-slate-200">
-                <Globe2 className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                <span className="inline-flex items-center gap-1.5">
-                  <span>{tx('الممر التجاري المباشر: الصين', 'Direct Trade Corridor: China', '直航贸易走廊：中国')}</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+          {/* Main Split Grid: Royal Typography & Rim-Lit Controls + Live 3D Night-Lights Earth */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-start">
+              {/* Aligned Dual-World Switcher Pill Right Above Headline */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                <div className="inline-flex p-1 rounded-full rim-lit-capsule">
+                  <button
+                    type="button"
+                    onClick={() => setActiveWorld('FREIGHT')}
+                    className={`px-4 sm:px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 ${
+                      activeWorld === 'FREIGHT'
+                        ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-[0_0_22px_rgba(245,158,11,0.55)]'
+                        : 'text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    <Ship className="w-3.5 h-3.5" />
+                    <span>{tx('الشحن البحري والتخليص', 'Sea Freight & Customs', '海运与清关')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveWorld('MARKET')}
+                    className={`px-4 sm:px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 ${
+                      activeWorld === 'MARKET'
+                        ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-navy-950 shadow-[0_0_22px_rgba(52,211,153,0.5)]'
+                        : 'text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>{tx('متجر المصانع والاستيراد', 'Factory Store & Sourcing', '工厂直采商城')}</span>
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-300/30 text-[11px] font-bold text-sky-100 backdrop-blur-md">
+                  <span>{tx('خط مباشر:', 'Direct Line:')}</span>
                   <CountryFlag code="CN" />
                   <span>{isRTL ? '⬅' : '➔'}</span>
                   <CountryFlag code={selectedCountry} />
-                  <span>{hub.name}</span>
-                  <span className="opacity-85">— {hub.ports}</span>
-                </span>
+                  <span className="text-gold-300 font-black">{hub.name}</span>
+                </div>
               </div>
 
               {activeWorld === 'FREIGHT' ? (
                 <>
-                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">
-                    {tx('منظومة الشحن البحري الذكية', 'Smart Maritime Freight Ecosystem', '智能海运物流生态系统')}{' '}
-                    <span className="gold-foil-text block sm:inline">
-                      {tx('من مصانع الصين لباب مخزنك', 'From China Factories to Your Doorstep', '从中国工厂直达您的仓库')}
+                  <h1
+                    className={`text-3xl sm:text-4xl ${
+                      lang === 'en' ? 'lg:text-[38px] xl:text-[43px]' : 'lg:text-[45px]'
+                    } font-black leading-[1.22] tracking-tight drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]`}
+                  >
+                    <span className="block text-white">
+                      {tx('منظومة الشحن البحري الذكية من', 'Smart Maritime Freight Ecosystem', '智能海运物流生态系统')}
+                    </span>
+                    <span className="gold-foil-text block mt-1">
+                      {tx('مصانع الصين لباب مخزنك', 'From China Factories to Your Warehouse', '从中国工厂直达您的仓库')}
                     </span>
                   </h1>
 
-                  <p className="text-slate-300 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
                     {tx(
-                      'شحن حاويات كاملة وجزئي (FCL/LCL) لموانئ مصر والسعودية والإمارات، تتبع حي عبر 11 مرحلة، تخليص جمركي معتمد، وربط مباشر مع شركات الشحن الداخلي لتسليم بضاعتك لبابك.',
+                      'شحن حاويات كاملة وجزئي (FCL/LCL) لموانئ مصر والسعودية والإمارات، تتبع حي عبر 11 مرحلة، تخليص جمركي معتمد، وربط مباشر مع شركات الشحن الداخلي لتسليم بضاعتك ليديك.',
                       'Full-container & consolidated LCL shipping to Egypt, Saudi Arabia & UAE ports—featuring 11-stage live telemetry, customs clearance, and integrated domestic last-mile couriers.',
                       '提供至埃及、沙特、阿联酋港口的整柜/拼箱海运，11阶段实时追踪、专业清关及本地最后一公里派送。'
                     )}
                   </p>
 
-                  {/* Quick Tracking Bar */}
-                  <div className="max-w-xl mx-auto lg:mx-0">
+                  {/* Rounded-Full Luxury Capsule Tracking Bar with Golden Button & Barcode Icon */}
+                  <div className="max-w-xl mx-auto lg:mx-0 pt-1">
                     <form
                       onSubmit={handleTrackSubmit}
-                      className="flex items-center shadow-2xl rounded-2xl overflow-hidden border-2 border-gold-500/50 focus-within:border-gold-400 transition bg-white text-slate-900 p-1.5"
+                      className="flex items-center rounded-full bg-white/95 backdrop-blur-xl p-1.5 shadow-[0_18px_45px_rgba(2,12,32,0.75),0_0_0_2px_rgba(125,211,252,0.35)] focus-within:ring-2 focus-within:ring-gold-400 transition"
                     >
+                      <div className="ps-3.5 pe-2 text-slate-500 shrink-0">
+                        <ScanBarcode className="w-5 h-5 text-navy-900" />
+                      </div>
                       <input
                         type="text"
                         placeholder={tx(
-                          'أدخل رقم الشحنة للتتبع الحي (مثال: \u2066VS-2026-1001\u2069)',
+                          'أدخل رقم الشحنة (مثال: \u2066VS-2026-1001\u2069)',
                           'Enter Tracking No. (e.g. VS-2026-1001)',
                           '输入运单号 (例如: VS-2026-1001)'
                         )}
                         value={quickTrackingNumber}
                         onChange={(e) => setQuickTrackingNumber(e.target.value)}
                         dir={quickTrackingNumber ? 'ltr' : undefined}
-                        className="w-full py-2.5 px-3 text-xs sm:text-sm outline-none font-bold text-navy-950 placeholder:text-slate-400"
+                        className="w-full py-2.5 px-2 bg-transparent text-xs sm:text-sm outline-none font-bold text-navy-950 placeholder:text-slate-500"
                       />
                       <button
                         type="submit"
-                        className="bg-navy-950 hover:bg-navy-900 text-gold-400 font-black px-5 py-3 rounded-xl text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 shadow-md active:scale-95"
+                        className="bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black px-6 py-3 rounded-full text-xs sm:text-sm transition-all flex items-center gap-2 shrink-0 shadow-[0_6px_22px_rgba(245,158,11,0.55)] active:scale-95"
                       >
                         <span>{tx('تتبع 3D', 'Track 3D', '3D追踪')}</span>
-                        <DirArrow className="w-3.5 h-3.5" />
+                        <Search className="w-4 h-4 stroke-[2.6]" />
                       </button>
                     </form>
 
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-2.5 text-[11px] text-slate-400">
-                      <span>{tx('تجربة فورية:', 'Live Demos:', '实时演示:')}</span>
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3 text-[11px] text-slate-300">
+                      <span className="font-bold text-sky-200">{tx('أمثلة سريعة:', 'Live Demos:', '实时演示:')}</span>
                       <button
                         type="button"
                         onClick={() => router.push('/track?number=VS-2026-1001')}
-                        className="px-2.5 py-0.5 rounded-lg bg-navy-800/80 border border-gold-500/30 text-gold-400 font-mono font-bold hover:bg-navy-800"
+                        className="px-3 py-1 rounded-full rim-lit-capsule text-gold-300 font-mono font-bold hover:border-gold-400 transition"
                       >
-                        <span className="ltr-num">VS-2026-1001</span> ({tx('البحر الأحمر', 'Red Sea Transit', '红海航行')})
+                        <span className="ltr-num">VS-2026-1001</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => router.push('/track?number=VS-2026-1002')}
-                        className="px-2.5 py-0.5 rounded-lg bg-navy-800/80 border border-emerald-500/30 text-emerald-300 font-mono font-bold hover:bg-navy-800"
+                        className="px-3 py-1 rounded-full rim-lit-capsule text-emerald-300 font-mono font-bold hover:border-emerald-400 transition"
                       >
-                        <span className="ltr-num">VS-2026-1002</span> ({tx('توصيل داخلي', 'Last-Mile Courier', '国内派送')})
+                        <span className="ltr-num">VS-2026-1002</span>
                       </button>
+                      <a
+                        href="#cinematic-3d-journey"
+                        className="px-3 py-1 rounded-full bg-sky-400/15 border border-sky-300/40 text-sky-200 font-bold hover:bg-sky-400/25 transition inline-flex items-center gap-1"
+                      >
+                        <Film className="w-3 h-3 text-gold-400" />
+                        <span>{tx('شاهد رحلة التحميل والإبحار 3D ↓', 'Watch 3D Crane & Ship Journey ↓')}</span>
+                      </a>
                     </div>
                   </div>
                 </>
               ) : (
                 <>
-                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">
-                    {tx('تسوّق واستورد منتجات', 'Source & Import Directly from', '直接采购与进口')}{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-gold-400">
+                  <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black leading-[1.22] drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]">
+                    <span className="block text-white">
+                      {tx('تسوّق واستورد منتجات', 'Source & Import Directly from', '直接采购与进口')}
+                    </span>
+                    <span className="gold-foil-text block mt-1">
                       {tx('موردينا المعتمدين بالصين', 'Our Contracted China Factories', '中国认证签约工厂')}
                     </span>
                   </h1>
 
-                  <p className="text-slate-300 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
                     {tx(
                       `وفّر عناء السفر والبحث! تعاقدنا مع أقوى مصانع الصين وفحصنا خطوط إنتاجها لنوفر لك منتجاتها بمخزون فوري في ${hub.name} أو بتوريد مصنعي شامل الشحن والتوصيل بعملة (${hub.currency}).`,
                       `Skip travel and middlemen! Order verified factory products from local ready-stock in ${hub.name} or factory-direct import priced transparently in ${hub.currency}—including sea freight & doorstep delivery.`
@@ -260,17 +343,11 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
                     <Link
                       href="/market"
-                      className="py-3.5 px-7 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-navy-950 font-black text-xs sm:text-sm shadow-xl transition flex items-center gap-2 active:scale-95"
+                      className="py-3.5 px-7 rounded-full bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-xs sm:text-sm shadow-[0_10px_28px_rgba(245,158,11,0.5)] transition flex items-center gap-2 active:scale-95"
                     >
                       <ShoppingBag className="w-4 h-4" />
                       <span className="inline-flex items-center gap-1.5">
-                        <span>
-                          {tx(
-                            'ادخل معرض المصانع المتكامل',
-                            'Explore Factory Marketplace',
-                            '进入工厂商城'
-                          )}
-                        </span>
+                        <span>{tx('ادخل معرض المصانع المتكامل', 'Explore Factory Marketplace')}</span>
                         <CountryFlag code={selectedCountry} />
                         <span>({hub.name})</span>
                       </span>
@@ -279,7 +356,7 @@ export default function HomePage() {
 
                     <Link
                       href="/quote"
-                      className="py-3.5 px-5 rounded-2xl bg-navy-900 hover:bg-navy-800 border border-navy-700 text-gold-400 font-bold text-xs sm:text-sm transition"
+                      className="py-3.5 px-6 rounded-full rim-lit-capsule text-gold-300 font-bold text-xs sm:text-sm hover:border-gold-400 transition"
                     >
                       {tx('أو اشحن بضاعتك الخاصة', 'Or Ship Your Own Cargo', '或托运自有货物')}
                     </Link>
@@ -287,50 +364,64 @@ export default function HomePage() {
                 </>
               )}
 
-              {/* 4 Quick Dual-Ecosystem Spotlight Bento Tiles */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-start">
-                <SpotlightCard spotlightColor="rgba(251, 191, 36, 0.28)">
-                  <Link href="/quote" className="block p-3.5 h-full group">
-                    <Calculator className="w-5 h-5 text-gold-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-black text-white">{tx('طلب عرض سعر', 'Request Quote', '申请报价')}</div>
-                    <div className="text-[10px] text-slate-400">{tx('حاسبة نولون وحاويات', 'FCL & LCL Rates', '整柜拼箱运价')}</div>
-                  </Link>
-                </SpotlightCard>
+              {/* 4 Rim-Lit Specular Glass Feature Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+                <Link href="/quote" className="rim-lit-card rounded-2xl p-4 text-center group block">
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-gold-400/15 border border-gold-400/35 flex items-center justify-center text-gold-400 mb-2 shadow-[0_0_18px_rgba(251,191,36,0.3)] group-hover:scale-110 transition-transform">
+                    <Zap className="w-5 h-5" />
+                  </div>
+                  <div className="text-xs sm:text-sm font-black text-white">
+                    {tx('سرعة في التسعير', 'Instant Quoting', '极速报价')}
+                  </div>
+                  <div className="text-[10px] text-slate-300 mt-0.5">
+                    {tx('حاسبة نولون وحاويات', 'FCL & LCL Rates', '整柜拼箱运价')}
+                  </div>
+                </Link>
 
-                <SpotlightCard spotlightColor="rgba(52, 211, 153, 0.28)">
-                  <Link href="/market" className="block p-3.5 h-full group">
-                    <ShoppingBag className="w-5 h-5 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-black text-white">{tx('متجر الموردين', 'Supplier Store', '供应商商城')}</div>
-                    <div className="text-[10px] text-slate-400">{tx('مصر • السعودية • الإمارات', 'EG • SA • AE Stock', '埃 • 沙 • 阿现货')}</div>
-                  </Link>
-                </SpotlightCard>
+                <Link href="/market" className="rim-lit-card rounded-2xl p-4 text-center group block">
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-emerald-400/15 border border-emerald-400/35 flex items-center justify-center text-emerald-400 mb-2 shadow-[0_0_18px_rgba(52,211,153,0.3)] group-hover:scale-110 transition-transform">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div className="text-xs sm:text-sm font-black text-white">
+                    {tx('شحن وتوريد آمن', 'Verified & Insured', '安全验货保障')}
+                  </div>
+                  <div className="text-[10px] text-slate-300 mt-0.5">
+                    {tx('فحص مصنعي ومخازن', 'EG • SA • AE Stock', '埃 • 沙 • 阿现货')}
+                  </div>
+                </Link>
 
-                <SpotlightCard spotlightColor="rgba(56, 189, 248, 0.28)">
-                  <Link href="/track" className="block p-3.5 h-full group">
-                    <Truck className="w-5 h-5 text-sky-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-black text-white">{tx('تتبع 3D باللمس', '3D Touch Radar', '3D触控追踪')}</div>
-                    <div className="text-[10px] text-slate-400">{tx('خريطة الموانئ والمراحل', 'Live GIS Globe', '港口航线雷达')}</div>
-                  </Link>
-                </SpotlightCard>
+                <Link href="/track" className="rim-lit-card rounded-2xl p-4 text-center group block">
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-sky-400/15 border border-sky-400/35 flex items-center justify-center text-sky-400 mb-2 shadow-[0_0_18px_rgba(56,189,248,0.35)] group-hover:scale-110 transition-transform">
+                    <Box className="w-5 h-5" />
+                  </div>
+                  <div className="text-xs sm:text-sm font-black text-white">
+                    {tx('شحن وتتبع 3D', '3D Live Tracking', '3D全景追踪')}
+                  </div>
+                  <div className="text-[10px] text-slate-300 mt-0.5">
+                    {tx('متابعة واقعية لـ 11 مرحلة', '11 GIS Milestones', '11节点实时雷达')}
+                  </div>
+                </Link>
 
-                <SpotlightCard spotlightColor="rgba(245, 158, 11, 0.28)">
-                  <a
-                    href="https://wa.me/201000000001"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block p-3.5 h-full group"
-                  >
-                    <Headphones className="w-5 h-5 text-amber-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                    <div className="text-xs font-black text-white">{tx('دعم فوري 24/7', '24/7 Support', '24/7 客服')}</div>
-                    <div className="text-[10px] text-slate-400">{tx('مكاتبنا بالصين والمنطقة', 'China & MENA Desks', '中国与中东团队')}</div>
-                  </a>
-                </SpotlightCard>
+                <a
+                  href="https://wa.me/201000000001"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rim-lit-card rounded-2xl p-4 text-center group block"
+                >
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-gold-400 mb-2 shadow-[0_0_18px_rgba(245,158,11,0.3)] group-hover:scale-110 transition-transform">
+                    <Headphones className="w-5 h-5" />
+                  </div>
+                  <div className="text-xs sm:text-sm font-black text-white font-mono ltr-num">24/7</div>
+                  <div className="text-[10px] text-slate-300 mt-0.5">
+                    {tx('دعم فني بالصين والمنطقة', 'China & MENA Desks', '全天候专线客服')}
+                  </div>
+                </a>
               </div>
             </div>
 
-            {/* Interactive Real-Continents 3D COBE Trade Globe */}
+            {/* Live Interactive 3D Textured Night-Lights Earth with Reactive Shipping Arcs */}
             <div className="lg:col-span-5">
-              <CobeRealGlobe
+              <InteractiveEarthGlobe3D
                 activeWorld={activeWorld}
                 selectedCountry={selectedCountry}
                 onSelectCountry={(c) => setSelectedCountry(c)}
@@ -338,7 +429,47 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* Authority Stats Capsule (+15 / +50 / +12,000 / +5,000) & Global Carrier Logos (Maersk, COSCO, MSC...) */}
+        <div className="mt-8">
+          <CarrierPartnersStrip />
+        </div>
       </section>
+
+      {/* ========================================================================= */}
+      {/* 🎬 ACTS 1–5: INTERACTIVE GSAP SCROLL + FREE 3D PORT, CRANES & SHIP STAGE  */}
+      {/* ========================================================================= */}
+      <div id="cinematic-3d-journey" className="space-y-4 scroll-mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-xs font-black text-amber-600 flex items-center gap-1.5">
+              <Film className="w-4 h-4 text-gold-500" />
+              {tx(
+                'تجربة الشحن السينمائية التفاعلية 3D • تحكّم بالـ Scroll أو بالماوس 360°',
+                'Interactive 5-Act 3D Maritime Journey • Scroll-Driven + Free 3D Orbit'
+              )}
+            </span>
+            <h2 className="text-xl sm:text-3xl font-black text-navy-950 mt-1">
+              {tx(
+                'عيش رحلة شحنتك: من رافعات ميناء الصين وحتى شاحنة باب مخزنك',
+                'Experience Your Cargo Journey: From China Gantry Cranes to Your Doorstep'
+              )}
+            </h2>
+          </div>
+          <Link
+            href="/track?number=VS-2026-1001"
+            className="py-2.5 px-5 rounded-2xl bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs shadow-md transition inline-flex items-center gap-2 self-start sm:self-auto"
+          >
+            <span>{tx('افتح رادار التتبع الفعلي للشحنات', 'Open Full GIS Tracking Radar')}</span>
+            <DirArrow className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <CinematicMaritimeJourney
+          selectedCountry={selectedCountry}
+          onSelectCountry={(c) => setSelectedCountry(c)}
+        />
+      </div>
 
       {/* ========================================================================= */}
       {/* 🛍️ REGIONAL SUPPLIER SHOWCASE STRIP */}
@@ -539,7 +670,7 @@ export default function HomePage() {
       {/* 🚚 DOMESTIC LAST-MILE COURIERS NETWORK (Port-to-Door Partners) */}
       {/* ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 border border-navy-800 shadow-xl space-y-5">
+        <div className="bg-gradient-to-r from-[#04122a] via-[#071f46] to-[#04122a] text-white rounded-3xl p-6 sm:p-8 border border-sky-400/25 shadow-xl space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="text-xs font-bold text-gold-400 flex items-center gap-1.5">
@@ -583,7 +714,7 @@ export default function HomePage() {
             {couriers.map((cr) => (
               <div
                 key={cr.id}
-                className="bg-navy-900/80 border border-navy-700/80 p-4 rounded-2xl flex flex-col justify-between gap-3"
+                className="rim-lit-card p-4 rounded-2xl flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -604,11 +735,11 @@ export default function HomePage() {
                         )}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1.5 line-clamp-2">
+                  <p className="text-[11px] text-slate-300 mt-1.5 line-clamp-2">
                     {localizeLogisticsText(cr.coverageZones, lang, 'zone')}
                   </p>
                 </div>
-                <div className="pt-2 border-t border-navy-800 flex items-center justify-between text-[11px] text-gold-400 font-bold">
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-gold-400 font-bold">
                   <span>{tx('تتبع موحد لباب المخزن', 'Unified Doorstep AWB', '一单到底追踪')}</span>
                   <span className="font-mono ltr-num">
                     {tx(`يبدأ من $${cr.baseFeeUSD}`, `From $${cr.baseFeeUSD}`, `$${cr.baseFeeUSD} 起`)}
@@ -641,9 +772,7 @@ export default function HomePage() {
           {SHIPPING_STAGES.map((s) => {
             const title = lang === 'en' ? s.titleEn : lang === 'zh' ? s.titleZh : s.titleAr;
             const desc =
-              lang === 'ar'
-                ? s.descriptionAr
-                : (s as any).descriptionEn || s.titleEn;
+              lang === 'ar' ? s.descriptionAr : (s as any).descriptionEn || s.titleEn;
             return (
               <motion.div
                 key={s.index}

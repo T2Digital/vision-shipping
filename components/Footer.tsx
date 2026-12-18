@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Ship, MapPin, ShieldCheck, Clock, Award, ShoppingBag } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import VisionShipLogo from '@/components/ui/VisionShipLogo';
 
 export default function Footer() {
   const { tx } = useTranslation();
@@ -17,9 +18,7 @@ export default function Footer() {
           {/* Col 1: Brand Identity */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-amber-600 flex items-center justify-center text-navy-950 font-black shadow-gold-glow">
-                <Ship className="w-6 h-6" />
-              </div>
+              <VisionShipLogo className="w-12 h-11" />
               <div>
                 <div dir="ltr" className="text-lg font-black text-white tracking-tight">
                   VISION <span className="gold-foil-text">SHIPPING</span>
