@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Ship, Lock, Mail, AlertCircle, Sparkles } from 'lucide-react';
 import { signInWithGoogleFirebase, isFirebaseConfigured } from '@/lib/firebase';
 import { useTranslation } from '@/lib/i18n';
+import VisionShipLogo from '@/components/ui/VisionShipLogo';
 
 const MaritimeNetworkBg3D = dynamic(() => import('@/components/three/MaritimeNetworkBg3D'), {
   ssr: false,
@@ -117,15 +118,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-[88vh] flex items-center justify-center px-4 py-12 overflow-hidden bg-gradient-to-br from-navy-950 via-[#071529] to-navy-950">
+    <div className="relative min-h-[88vh] flex items-center justify-center px-4 py-12 overflow-hidden">
       {/* Live 3D WebGL Maritime Wave & Trade Constellation Scene */}
       <MaritimeNetworkBg3D variant="gold" />
 
-      <div className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-2xl rounded-3xl p-7 sm:p-8 shadow-2xl border border-gold-500/30 space-y-6">
+      <div className="relative z-10 max-w-md w-full bg-white rounded-3xl p-7 sm:p-8 shadow-2xl border border-sky-300/40 space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 text-gold-400 border border-gold-500/40 flex items-center justify-center mx-auto mb-3 shadow-gold-glow">
-            <Ship className="w-7 h-7" />
+          <div className="w-16 h-16 rounded-2xl bg-navy-950 border border-gold-400/40 flex items-center justify-center mx-auto mb-3 shadow-gold-glow">
+            <VisionShipLogo className="w-12 h-11" />
           </div>
           <span className="inline-flex items-center gap-1 text-[10px] font-black text-gold-600 uppercase tracking-wider mb-1">
             <Sparkles className="w-3 h-3" />

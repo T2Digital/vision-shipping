@@ -1,232 +1,173 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
 import {
-  Anchor,
   ArrowUpRight,
-  Compass,
   Film,
   Hand,
-  MapPin,
-  Navigation,
-  Pause,
   Play,
   ShieldCheck,
   Ship,
-  Truck,
-  Warehouse,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
-import { localizeLogisticsText } from '@/lib/three-cleanup';
+import { disposeThreeScene, localizeLogisticsText } from '@/lib/three-cleanup';
 import CountryFlag, { FlagCode } from '@/components/ui/CountryFlag';
-import VesselOceanTwin3D from '@/components/three/VesselOceanTwin3D';
-import { applyLuminousRoyalBlueMapStyle } from '@/lib/luminous-map-style';
 
 interface CinematicMaritimeJourneyProps {
   selectedCountry: 'EG' | 'SA' | 'AE';
   onSelectCountry?: (c: 'EG' | 'SA' | 'AE') => void;
 }
 
-type ChinaOriginCode = 'NINGBO' | 'GUANGZHOU' | 'SHENZHEN';
-
-const CHINA_REAL_HUBS: Record<
-  ChinaOriginCode,
-  {
-    lng: number;
-    lat: number;
-    cityAr: string;
-    cityEn: string;
-    portAr: string;
-    portEn: string;
-    landmarkAr: string;
-    landmarkEn: string;
-  }
-> = {
-  NINGBO: {
-    lng: 121.844,
-    lat: 29.938,
-    cityAr: 'إيوو & نينغبو',
-    cityEn: 'Yiwu & Ningbo',
-    portAr: 'ميناء نينغبو - تشوشان (رصيف بيلون)',
-    portEn: 'Ningbo-Zhoushan Port (Beilun Berth)',
-    landmarkAr: 'تجميع بضائع سوق الفوتيان العالمي بمدينة إيوو وشحنها لميناء نينغبو العميق',
-    landmarkEn: 'Yiwu Futian International Trade City consolidation direct to Ningbo Beilun berths',
-  },
-  GUANGZHOU: {
-    lng: 113.665,
-    lat: 22.668,
-    cityAr: 'كوانزو (نانشا)',
-    cityEn: 'Guangzhou (Nansha)',
-    portAr: 'ميناء كوانزو نانشا الدولي',
-    portEn: 'Guangzhou Nansha Container Port',
-    landmarkAr: 'منطقة بايون ومصانع دلتا نهر اللؤلؤ لمعدات الكافيهات والأثاث والآلات',
-    landmarkEn: 'Baiyun Logistics Hub & Pearl River Delta machinery and commercial factories',
-  },
-  SHENZHEN: {
-    lng: 114.276,
-    lat: 22.573,
-    cityAr: 'شينزن (يانتيان)',
-    cityEn: 'Shenzhen (Yantian)',
-    portAr: 'ميناء شينزن يانتيان العالمي',
-    portEn: 'Shenzhen Yantian Mega Terminal',
-    landmarkAr: 'عاصمة مصانع الطاقة الشمسية، بطاريات الليثيوم، والإلكترونيات الذكية',
-    landmarkEn: 'Global manufacturing capital for hybrid solar inverters, LiFePO4 & smart electronics',
-  },
-};
-
-const DEST_VOYAGES: Record<
-  'EG' | 'SA' | 'AE',
-  {
-    nameAr: string;
-    nameEn: string;
-    arrivalPortAr: string;
-    arrivalPortEn: string;
-    finalHubAr: string;
-    finalHubEn: string;
-    totalMiles: number;
-    seaWaypoints: Array<[number, number]>; // [lng, lat] along real water lanes!
-  }
-> = {
+const DEST_TERMINAL_LABELS: Record<'EG' | 'SA' | 'AE', { ar: string; en: string }> = {
   EG: {
-    nameAr: 'مصر',
-    nameEn: 'Egypt',
-    arrivalPortAr: 'ميناء العين السخنة ⬅ قناة السويس ⬅ ميناء الإسكندرية',
-    arrivalPortEn: 'Ain Sokhna Port ➔ Suez Canal ➔ Alexandria Port',
-    finalHubAr: 'تسليم بشاحنات الأسطول وبوسطة لمخازن القاهرة والعاشر من رمضان و6 أكتوبر',
-    finalHubEn: 'Direct inland truck delivery to Cairo, 10th of Ramadan & 6th of October warehouses',
-    totalMiles: 6180,
-    seaWaypoints: [
-      [122.3, 28.4], // East China Sea exit
-      [119.8, 23.5], // Taiwan Strait
-      [114.2, 15.6], // South China Sea
-      [106.8, 4.2], // Natuna Sea
-      [103.85, 1.22], // Singapore / Malacca Strait
-      [98.2, 5.4], // Northern Malacca
-      [88.0, 6.2], // Bay of Bengal South
-      [80.2, 5.75], // South of Sri Lanka
-      [66.0, 9.6], // Arabian Sea
-      [51.4, 12.2], // Gulf of Aden Entrance
-      [44.8, 12.1], // Aden Approach
-      [43.33, 12.62], // Bab el-Mandeb Strait
-      [39.6, 18.8], // Southern Red Sea
-      [36.2, 24.5], // Northern Red Sea
-      [33.75, 27.9], // Gulf of Suez
-      [32.36, 29.66], // Ain Sokhna Port Berth!
-      [32.55, 29.97], // Suez Canal South Entrance
-      [32.31, 31.26], // Port Said Mediterranean Exit
-      [29.88, 31.19], // Alexandria International Container Port, Egypt!
-    ],
+    ar: 'ميناء السخنة / الإسكندرية - مصر',
+    en: 'Ain Sokhna / Alexandria Port, Egypt',
   },
   SA: {
-    nameAr: 'السعودية',
-    nameEn: 'Saudi Arabia',
-    arrivalPortAr: 'ميناء جدة الإسلامي (محطة بوابة البحر الأحمر)',
-    arrivalPortEn: 'Jeddah Islamic Port (Red Sea Gateway Terminal)',
-    finalHubAr: 'فسح سابر فوري وشحن بري عبر سمسا وناقل لمستودعات جدة والرياض والدمام',
-    finalHubEn: 'Fast SABER release & inland truck dispatch via SMSA/Naqel to Jeddah, Riyadh & Dammam',
-    totalMiles: 5540,
-    seaWaypoints: [
-      [122.3, 28.4],
-      [119.8, 23.5],
-      [114.2, 15.6],
-      [106.8, 4.2],
-      [103.85, 1.22], // Singapore / Malacca
-      [98.2, 5.4],
-      [88.0, 6.2],
-      [80.2, 5.75], // Sri Lanka
-      [66.0, 9.6], // Arabian Sea
-      [51.4, 12.2], // Gulf of Aden
-      [44.8, 12.1],
-      [43.33, 12.62], // Bab el-Mandeb
-      [40.8, 16.8], // Red Sea
-      [39.3, 20.1], // Jeddah Approach
-      [39.156, 21.467], // Jeddah Islamic Port Berth, Saudi Arabia!
-    ],
+    ar: 'ميناء جدة الإسلامي - السعودية',
+    en: 'Jeddah Islamic Port, KSA',
   },
   AE: {
-    nameAr: 'الإمارات',
-    nameEn: 'UAE',
-    arrivalPortAr: 'ميناء جبل علي العالمي - دبي (DP World Jebel Ali)',
-    arrivalPortEn: 'DP World Jebel Ali Mega Port — Dubai, UAE',
-    finalHubAr: 'توصيل سريع خلال 24 ساعة عبر أرامكس وأسطول الإمارات لمخازن دبي والشارقة وأبوظبي',
-    finalHubEn: '24-hour express inland delivery across Dubai, Sharjah & Abu Dhabi commercial hubs',
-    totalMiles: 4720,
-    seaWaypoints: [
-      [122.3, 28.4],
-      [119.8, 23.5],
-      [114.2, 15.6],
-      [106.8, 4.2],
-      [103.85, 1.22], // Singapore / Malacca
-      [98.2, 5.4],
-      [88.0, 6.2],
-      [80.2, 5.75], // Sri Lanka
-      [69.5, 12.8], // Arabian Sea
-      [61.2, 20.8], // Oman Sea Approach
-      [58.6, 24.4], // Gulf of Oman
-      [56.38, 26.48], // Strait of Hormuz
-      [55.3, 25.45], // Arabian Gulf Dubai Approach
-      [55.058, 24.996], // Jebel Ali Port Berth, Dubai, UAE!
-    ],
+    ar: 'ميناء جبل علي - دبي، الإمارات',
+    en: 'DP World Jebel Ali Port, Dubai',
   },
 };
 
-// Piecewise linear geographic interpolation + bearing computation along the real maritime polyline
-function samplePolyline(
-  coords: Array<[number, number]>,
-  tRaw: number
-): {
-  lng: number;
-  lat: number;
-  bearingDeg: number;
-  completedCoords: Array<[number, number]>;
-} {
-  const t = Math.max(0, Math.min(1, tRaw));
-  if (coords.length < 2) {
-    return { lng: coords[0]?.[0] || 0, lat: coords[0]?.[1] || 0, bearingDeg: 0, completedCoords: coords };
+function createCorrugatedContainerTexture(
+  bgHex: string,
+  accentHex: string,
+  brandText: string
+): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, 256, 128);
+
+  for (let x = 8; x < 248; x += 9) {
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(x, 5, 3, 118);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.fillRect(x + 3, 5, 3, 118);
   }
 
-  const segLengths: number[] = [];
-  let totalLen = 0;
-  for (let i = 0; i < coords.length - 1; i++) {
-    const dx = coords[i + 1][0] - coords[i][0];
-    const dy = coords[i + 1][1] - coords[i][1];
-    const len = Math.hypot(dx, dy);
-    segLengths.push(len);
-    totalLen += len;
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(3, 3, 250, 122);
+
+  ctx.fillStyle = accentHex;
+  ctx.font = '900 24px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(brandText, 128, 68);
+  ctx.font = '700 10px monospace';
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillText('45G1 • ISO HIGH CUBE', 128, 90);
+
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bc = document.createElement('canvas');
+  bc.width = 256;
+  bc.height = 128;
+  const bctx = bc.getContext('2d')!;
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, 256, 128);
+  for (let x = 8; x < 248; x += 9) {
+    bctx.fillStyle = '#ffffff';
+    bctx.fillRect(x, 5, 4, 118);
+    bctx.fillStyle = '#202020';
+    bctx.fillRect(x + 4, 5, 4, 118);
+  }
+  const bump = new THREE.CanvasTexture(bc);
+
+  return { map, bump };
+}
+
+function createTerminalAsphaltTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 1024;
+  const ctx = c.getContext('2d')!;
+
+  // Realistic port concrete/asphalt apron
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, 512, 1024);
+
+  // Subtle concrete slab joints
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 2;
+  for (let y = 0; y < 1024; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
+    ctx.stroke();
   }
 
-  const targetDist = t * totalLen;
-  let acc = 0;
-  const completed: Array<[number, number]> = [coords[0]];
+  // Yellow berth safety hazard edge line (right side toward water)
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillRect(472, 0, 14, 1024);
 
-  for (let i = 0; i < segLengths.length; i++) {
-    const segLen = segLengths[i] || 0.0001;
-    if (acc + segLen >= targetDist || i === segLengths.length - 1) {
-      const localU = Math.max(0, Math.min(1, (targetDist - acc) / segLen));
-      const lng = coords[i][0] + (coords[i + 1][0] - coords[i][0]) * localU;
-      const lat = coords[i][1] + (coords[i + 1][1] - coords[i][1]) * localU;
-      completed.push([lng, lat]);
+  // Crane rail tracks
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(300, 0, 6, 1024);
+  ctx.fillRect(435, 0, 6, 1024);
 
-      const dLng = ((coords[i + 1][0] - coords[i][0]) * Math.PI) / 180;
-      const lat1 = (coords[i][1] * Math.PI) / 180;
-      const lat2 = (coords[i + 1][1] * Math.PI) / 180;
-      const y = Math.sin(dLng) * Math.cos(lat2);
-      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
-      const brng = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  // Dual Truck Highway Lanes with white dashed divider & yellow curbs
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(150, 0, 115, 1024);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(150, -4, 115, 1032);
 
-      return { lng, lat, bearingDeg: brng, completedCoords: completed };
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([22, 18]);
+  ctx.beginPath();
+  ctx.moveTo(207, 0);
+  ctx.lineTo(207, 1024);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Container stacking slot markings
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+  ctx.lineWidth = 2;
+  for (let y = 60; y < 960; y += 110) {
+    ctx.strokeRect(30, y, 95, 76);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createBuildingWindowTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#0f1f3d';
+  ctx.fillRect(0, 0, 256, 128);
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 10; col++) {
+      const lit = (row + col * 3) % 4 !== 0;
+      ctx.fillStyle = lit
+        ? (row + col) % 2 === 0
+          ? '#fde68a'
+          : '#7dd3fc'
+        : '#1e3a5f';
+      ctx.fillRect(10 + col * 24, 14 + row * 27, 16, 16);
     }
-    acc += segLen;
-    completed.push(coords[i + 1]);
   }
-
-  const last = coords[coords.length - 1];
-  return { lng: last[0], lat: last[1], bearingDeg: 270, completedCoords: coords };
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 export default function CinematicMaritimeJourney({
@@ -235,44 +176,22 @@ export default function CinematicMaritimeJourney({
 }: CinematicMaritimeJourneyProps) {
   const { tx, lang } = useTranslation();
   const runwayRef = useRef<HTMLDivElement>(null);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null);
-  const shipMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const shipArrowElRef = useRef<HTMLDivElement | null>(null);
-  const originMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const destMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
 
-  const [chinaOrigin, setChinaOrigin] = useState<ChinaOriginCode>('NINGBO');
   const [mode, setMode] = useState<'SCROLL' | 'FREE_3D'>('SCROLL');
-  const [showcaseTab, setShowcaseTab] = useState<'CINEMA_PHOTO' | 'VESSEL_3D'>('CINEMA_PHOTO');
-  const [autoPlaying, setAutoPlaying] = useState(false);
-  const [progress, setProgress] = useState(0.0);
+  const [progress, setProgress] = useState(0.08);
   const [activeAct, setActiveAct] = useState(1);
   const [shipInspectorOpen, setShipInspectorOpen] = useState(false);
   const [liveShipments, setLiveShipments] = useState<any[]>([]);
+  const [webglReady, setWebglReady] = useState(true);
 
-  const progressRef = useRef(0.0);
+  const progressRef = useRef(0.08);
   const modeRef = useRef<'SCROLL' | 'FREE_3D'>('SCROLL');
 
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
 
-  // Build Full Sea Route Polyline starting at the EXACT chosen real Chinese port and ending at the EXACT destination port in Egypt/Saudi/UAE!
-  const fullSeaPolyline = useMemo<Array<[number, number]>>(() => {
-    const orig = CHINA_REAL_HUBS[chinaOrigin];
-    const dest = DEST_VOYAGES[selectedCountry];
-    const trimmedWaypoints =
-      chinaOrigin === 'NINGBO' ? dest.seaWaypoints : dest.seaWaypoints.slice(2);
-    return [[orig.lng, orig.lat], ...trimmedWaypoints];
-  }, [chinaOrigin, selectedCountry]);
-
-  const sampledShip = useMemo(
-    () => samplePolyline(fullSeaPolyline, progress),
-    [fullSeaPolyline, progress]
-  );
-
-  // Load real operational DB shipments for Click-on-Ship Telemetry Drawer
   useEffect(() => {
     Promise.all([
       fetch('/api/track/VS-2026-1001').then((r) => r.json()).catch(() => null),
@@ -285,377 +204,989 @@ export default function CinematicMaritimeJourney({
     });
   }, []);
 
-  // Auto-Play Real Voyage Engine (Sails the ship smoothly from China 0% -> Egypt/Saudi/UAE 100%!)
+  // Build Full Realistic 3D Harbor Environment + Lattice STS Cranes + Sculpted Mega-Vessel + GSAP ScrollTrigger!
   useEffect(() => {
-    if (!autoPlaying) return;
-    setMode('FREE_3D');
-    let raf = 0;
-    let last = performance.now();
+    const container = canvasWrapRef.current;
+    if (!container) return;
 
-    if (progressRef.current >= 0.99) {
-      progressRef.current = 0;
-      setProgress(0);
-    }
+    const isMobile = window.innerWidth < 768;
+    const w = container.clientWidth || 1140;
+    const h = container.clientHeight || 620;
 
-    const step = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-      last = now;
-      const next = Math.min(1, progressRef.current + dt * 0.072); // ~14s full voyage China -> MENA!
-      progressRef.current = next;
-      setProgress(next);
-      setActiveAct(next < 0.16 ? 1 : next < 0.42 ? 2 : next < 0.68 ? 3 : next < 0.88 ? 4 : 5);
-
-      if (next >= 1) {
-        setAutoPlaying(false);
-        return;
-      }
-      raf = requestAnimationFrame(step);
-    };
-
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [autoPlaying]);
-
-  // Initialize Real-World 3D MapLibre Globe & Luminous Maritime Corridor
-  useEffect(() => {
-    const el = mapContainerRef.current;
-    if (!el) return;
-
-    const orig = CHINA_REAL_HUBS[chinaOrigin];
-    let map: maplibregl.Map;
+    let renderer: THREE.WebGLRenderer;
     try {
-      map = new maplibregl.Map({
-        container: el,
-        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-        center: [orig.lng, orig.lat],
-        zoom: 5.2,
-        pitch: 54,
-        bearing: -22,
-        attributionControl: false,
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        alpha: true,
+        powerPreference: 'high-performance',
       });
     } catch {
+      setWebglReady(false);
       return;
     }
 
-    mapRef.current = map;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.3 : 1.75));
+    renderer.setSize(w, h);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.32;
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
 
-    map.on('style.load', () => {
-      applyLuminousRoyalBlueMapStyle(map);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x071d42, 0.0065);
 
-      // Full Planned Sea Route (Glowing Cyan Dashed Line)
-      map.addSource('voyage-full', {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'LineString', coordinates: fullSeaPolyline },
-        },
-      });
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.25, 320);
+    camera.position.set(20, 11.5, 23);
 
-      map.addLayer({
-        id: 'voyage-full-line',
-        type: 'line',
-        source: 'voyage-full',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': '#38bdf8',
-          'line-width': 3,
-          'line-dasharray': [2, 2],
-          'line-opacity': 0.75,
-        },
-      });
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.475;
+    controls.minDistance = 7.5;
+    controls.maxDistance = 62;
+    controls.target.set(-1, 2.5, 0);
+    controls.enabled = false;
 
-      // Completed Wake Trail behind the Moving Ship (Glowing Gold + Halo)
-      map.addSource('voyage-wake', {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          properties: {},
-          geometry: { type: 'LineString', coordinates: [fullSeaPolyline[0], fullSeaPolyline[0]] },
-        },
-      });
+    const disposableTextures: THREE.Texture[] = [];
 
-      map.addLayer({
-        id: 'voyage-wake-halo',
-        type: 'line',
-        source: 'voyage-wake',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': '#38bdf8',
-          'line-width': 11,
-          'line-opacity': 0.38,
-          'line-blur': 4,
-        },
-      });
+    // 1. 360° Realistic Maritime Sky Dome + Bright Blue-Hour Harbor Illumination (NO Dark Shadows!)
+    const skyDomeMat = new THREE.MeshBasicMaterial({
+      color: 0x1e4e8c,
+      side: THREE.BackSide,
+      fog: false,
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(150, 40, 28), skyDomeMat);
+    scene.add(skyDome);
 
-      map.addLayer({
-        id: 'voyage-wake-core',
-        type: 'line',
-        source: 'voyage-wake',
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': '#f59e0b',
-          'line-width': 4.5,
-          'line-opacity': 1,
-        },
-      });
+    new THREE.TextureLoader().load('/assets/cinematic/ocean-sky-hdri.jpg', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      skyDomeMat.color.setHex(0x93c5fd);
+      skyDomeMat.map = tex;
+      skyDomeMat.needsUpdate = true;
+      disposableTextures.push(tex);
     });
 
-    // Origin China Port Beacon
-    const origBadge = document.createElement('div');
-    origBadge.style.cssText = `
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #071F4A, #1649A0);
-      color: #7DD3FC;
-      border: 2px solid #38BDF8;
-      font-weight: 900;
-      font-size: 11px;
-      box-shadow: 0 6px 18px rgba(7,31,74,0.65);
-      white-space: nowrap;
-    `;
-    origBadge.textContent = '🇨🇳 CHINA PORT';
-    originMarkerRef.current = new maplibregl.Marker({ element: origBadge })
-      .setLngLat([orig.lng, orig.lat])
-      .addTo(map);
+    scene.add(new THREE.HemisphereLight(0xbae6fd, 0x0f2952, 1.85));
+    const keySunLight = new THREE.DirectionalLight(0xfff4d6, 2.35);
+    keySunLight.position.set(24, 28, 18);
+    scene.add(keySunLight);
 
-    // Destination MENA Port Beacon
-    const destEnd = fullSeaPolyline[fullSeaPolyline.length - 1];
-    const destBadge = document.createElement('div');
-    destBadge.style.cssText = `
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #071F4A, #1E5BC0);
-      color: #FDE047;
-      border: 2px solid #FBBF24;
-      font-weight: 900;
-      font-size: 11px;
-      box-shadow: 0 6px 18px rgba(7,31,74,0.65);
-      white-space: nowrap;
-    `;
-    destBadge.textContent = '⚓ ARRIVAL BERTH';
-    destMarkerRef.current = new maplibregl.Marker({ element: destBadge })
-      .setLngLat(destEnd)
-      .addTo(map);
+    const terminalFillLight = new THREE.DirectionalLight(0x7dd3fc, 1.5);
+    terminalFillLight.position.set(-22, 18, -12);
+    scene.add(terminalFillLight);
 
-    // Live Moving 3D-Styled Container Vessel Marker on the Sea!
-    const shipWrap = document.createElement('button');
-    shipWrap.type = 'button';
-    shipWrap.title = 'VISION MEGA VESSEL — Click for Real Shipments';
-    shipWrap.onclick = () => setShipInspectorOpen(true);
-    shipWrap.style.cssText = `
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(251,191,36,0.95) 0%, rgba(11,45,105,0.95) 72%);
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 0 28px rgba(251,191,36,0.9), 0 0 48px rgba(56,189,248,0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    `;
-    const innerShip = document.createElement('div');
-    innerShip.innerHTML = `<svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-      <path d="M16 2 L24 12 L22 28 L10 28 L8 12 Z" fill="#071F4A" stroke="#FDE047" stroke-width="2"/>
-      <rect x="11" y="13" width="10" height="4" rx="1" fill="#38BDF8"/>
-      <rect x="11" y="18" width="10" height="4" rx="1" fill="#F59E0B"/>
-      <rect x="12" y="23" width="8" height="3" rx="1" fill="#FFFFFF"/>
-    </svg>`;
-    shipWrap.appendChild(innerShip);
-    shipArrowElRef.current = innerShip;
+    const quayFloodLight1 = new THREE.PointLight(0xfde68a, 4.2, 55);
+    quayFloodLight1.position.set(-7, 15, -4);
+    scene.add(quayFloodLight1);
 
-    shipMarkerRef.current = new maplibregl.Marker({ element: shipWrap })
-      .setLngLat([orig.lng, orig.lat])
-      .addTo(map);
+    const quayFloodLight2 = new THREE.PointLight(0x38bdf8, 3.2, 60);
+    quayFloodLight2.position.set(10, 9, 10);
+    scene.add(quayFloodLight2);
 
-    // Connect GSAP ScrollTrigger Scrubbing!
+    // 2. Custom GLSL Luminous Ocean Water with Foamy Kelvin Wake & Harbor Light Reflections
+    const waterGeo = new THREE.PlaneGeometry(240, 240, isMobile ? 52 : 108, isMobile ? 52 : 108);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: {
+        uTime: { value: 0 },
+        uShipZ: { value: 0 },
+        uSailing: { value: 0 },
+      },
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vPos;
+        varying float vWave;
+        void main() {
+          vec3 p = position;
+          float w1 = sin(p.x * 0.36 + uTime * 1.6) * 0.13;
+          float w2 = cos(p.z * 0.31 + uTime * 1.25) * 0.11;
+          float w3 = sin((p.x + p.z) * 0.65 - uTime * 2.2) * 0.045;
+          p.y += w1 + w2 + w3;
+          vWave = w1 + w2 + w3;
+          vPos = p;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uShipZ;
+        uniform float uSailing;
+        varying vec3 vPos;
+        varying float vWave;
+        void main() {
+          vec3 deepSapphire = vec3(0.025, 0.13, 0.34);
+          vec3 crestCyan = vec3(0.06, 0.39, 0.70);
+          float crest = smoothstep(-0.2, 0.24, vWave);
+          vec3 col = mix(deepSapphire, crestCyan, crest);
+
+          // Warm Golden Quay Floodlight Reflections along Terminal Wall (x = -2.5)
+          float quayDist = abs(vPos.x + 2.2);
+          float quayGlow = exp(-quayDist * 0.16) * exp(-abs(vPos.z) * 0.03) * 0.38;
+          col += vec3(0.98, 0.76, 0.24) * quayGlow * (0.6 + crest * 0.7);
+
+          // Dynamic White Foaming Kelvin Bow V-Wake & Stern Wash behind Sailing Vessel (x = 2.1, bow at uShipZ + 11.5)
+          if (uSailing > 0.02) {
+            float dzBow = (uShipZ + 11.2) - vPos.z;
+            if (dzBow > 0.0 && dzBow < 28.0) {
+              float spread = 1.6 + dzBow * 0.22;
+              float arm = abs(abs(vPos.x - 2.1) - spread);
+              float bowFoam = exp(-arm * 2.4) * exp(-dzBow * 0.07);
+              float sternWash = (vPos.z < uShipZ - 9.0 && abs(vPos.x - 2.1) < 1.8)
+                ? exp(-abs(vPos.x - 2.1) * 1.2) * exp((vPos.z - (uShipZ - 9.0)) * 0.09)
+                : 0.0;
+              float shimmer = 0.72 + 0.28 * sin(vPos.z * 3.5 - uTime * 7.0 + vPos.x * 4.0);
+              col = mix(col, vec3(0.93, 0.98, 1.0), clamp((bowFoam + sternWash) * shimmer * uSailing, 0.0, 0.92));
+            }
+          }
+
+          gl_FragColor = vec4(col, 0.95);
+        }
+      `,
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.position.y = -0.35;
+    scene.add(waterMesh);
+
+    // 3. REALISTIC SURROUNDING PORT ENVIRONMENT (Asphalt Apron, Warehouses, High-Mast Floodlights, Yard Stacks, Coastal Skyline, Buoys & Tugboat!)
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const asphaltTex = createTerminalAsphaltTexture();
+    disposableTextures.push(asphaltTex);
+
+    const quayBase = new THREE.Mesh(
+      new THREE.BoxGeometry(18, 2.3, 72),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+    );
+    quayBase.position.set(-11.6, 0.55, 4);
+    envGroup.add(quayBase);
+
+    const quayTopSurface = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 72),
+      new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.65, metalness: 0.1 })
+    );
+    quayTopSurface.rotation.x = -Math.PI / 2;
+    quayTopSurface.position.set(-11.6, 1.71, 4);
+    envGroup.add(quayTopSurface);
+
+    // Fender Bumpers & Mooring Bollards along Quay Wall
+    const bollardMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.5 });
+    for (let bz = -24; bz <= 32; bz += 7) {
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.45, 10), bollardMat);
+      bollard.position.set(-2.95, 1.92, bz);
+      envGroup.add(bollard);
+    }
+
+    // Illuminated Logistics Warehouses & Port Control Tower along Landward Terminal Edge
+    const bldgTex = createBuildingWindowTexture();
+    disposableTextures.push(bldgTex);
+    const warehouseMat = new THREE.MeshStandardMaterial({
+      map: bldgTex,
+      emissiveMap: bldgTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.65,
+      roughness: 0.45,
+    });
+
+    [-16, 2, 20].forEach((wz, idx) => {
+      const wh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.6, idx === 1 ? 6.5 : 4.2, 13),
+        warehouseMat
+      );
+      wh.position.set(-18.2, 1.7 + (idx === 1 ? 3.25 : 2.1), wz);
+      envGroup.add(wh);
+
+      const roofTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(4.75, 0.18, 13.15),
+        new THREE.MeshBasicMaterial({ color: idx === 1 ? 0xfbbf24 : 0x38bdf8 })
+      );
+      roofTrim.position.set(-18.2, 1.7 + (idx === 1 ? 6.55 : 4.25), wz);
+      envGroup.add(roofTrim);
+    });
+
+    // 5 High-Mast Stadium Port Floodlight Towers with Glowing Volumetric Cones!
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 });
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xfef3c7,
+      transparent: true,
+      opacity: 0.085,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    [-20, -8, 4, 16, 28].forEach((lz) => {
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.2, 14, 8), poleMat);
+      mast.position.set(-13.8, 8.7, lz);
+      envGroup.add(mast);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 0.35, 1.6),
+        new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
+      );
+      head.position.set(-13.4, 15.7, lz);
+      envGroup.add(head);
+
+      const lightCone = new THREE.Mesh(new THREE.ConeGeometry(5.5, 14, 16, 1, true), coneMat);
+      lightCone.position.set(-11.5, 8.7, lz);
+      lightCone.rotation.z = -0.24;
+      envGroup.add(lightCone);
+    });
+
+    // Distant Coastal Mountain Silhouette & Illuminated Harbor City Skyline across the Bay!
+    const hillMat = new THREE.MeshStandardMaterial({ color: 0x081e42, roughness: 0.95 });
+    for (let i = 0; i < 7; i++) {
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(16 + (i % 3) * 6, 12 + (i % 2) * 5, 7), hillMat);
+      hill.position.set(58 + (i % 2) * 8, 4.5, -55 + i * 20);
+      hill.scale.set(1.2, 1, 2.2);
+      envGroup.add(hill);
+    }
+
+    for (let i = 0; i < 18; i++) {
+      const bh = 4 + ((i * 7) % 11);
+      const tower = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, bh, 2.6),
+        warehouseMat
+      );
+      tower.position.set(46 + (i % 3) * 4, bh * 0.5 - 0.3, -42 + i * 5.2);
+      envGroup.add(tower);
+    }
+
+    // Channel Navigation Buoys (Red Port & Green Starboard Blinking Sea Beacons)
+    const buoys: THREE.Mesh[] = [];
+    for (let i = 0; i < 5; i++) {
+      const bz = 18 + i * 10;
+      const redBuoy = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+      );
+      redBuoy.position.set(-0.9, 0.05, bz);
+      envGroup.add(redBuoy);
+      buoys.push(redBuoy);
+
+      const greenBuoy = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+      );
+      greenBuoy.position.set(6.8, 0.05, bz);
+      envGroup.add(greenBuoy);
+      buoys.push(greenBuoy);
+    }
+
+    // Corrugated PBR Container Materials
+    const texVision = createCorrugatedContainerTexture('#d97706', '#fef3c7', 'VISION');
+    const texMaersk = createCorrugatedContainerTexture('#0284c7', '#e0f2fe', 'MAERSK');
+    const texCosco = createCorrugatedContainerTexture('#1d4ed8', '#dbeafe', 'COSCO');
+    const texMsc = createCorrugatedContainerTexture('#ca8a04', '#0f172a', 'MSC');
+    const texOne = createCorrugatedContainerTexture('#059669', '#d1fae5', 'ONE');
+    [texVision, texMaersk, texCosco, texMsc, texOne].forEach((t) =>
+      disposableTextures.push(t.map, t.bump)
+    );
+
+    const makeMat = (t: { map: THREE.CanvasTexture; bump: THREE.CanvasTexture }) =>
+      new THREE.MeshStandardMaterial({
+        map: t.map,
+        bumpMap: t.bump,
+        bumpScale: 0.045,
+        metalness: 0.38,
+        roughness: 0.42,
+      });
+
+    const matVision = makeMat(texVision);
+    const matMaersk = makeMat(texMaersk);
+    const matCosco = makeMat(texCosco);
+    const matMsc = makeMat(texMsc);
+    const matOne = makeMat(texOne);
+    const contMats = [matVision, matMaersk, matCosco, matMsc, matOne];
+    const contGeo = new THREE.BoxGeometry(1.12, 1.02, 2.48);
+
+    // Rich Stepped Container Stacking Blocks in the Terminal Yard
+    for (let block = 0; block < 7; block++) {
+      for (let col = 0; col < 2; col++) {
+        const tiers = (block + col) % 3 === 0 ? 3 : 2;
+        for (let tier = 0; tier < tiers; tier++) {
+          const yc = new THREE.Mesh(contGeo, contMats[(block + col + tier) % contMats.length]);
+          yc.position.set(-14.6 - col * 1.28, 2.24 + tier * 1.04, -18 + block * 6.4);
+          envGroup.add(yc);
+        }
+      }
+    }
+
+    // 4. Three Detailed Lattice-Truss STS Ship-to-Shore Gantry Cranes!
+    const buildLatticeGantryCrane = (zPos: number) => {
+      const crane = new THREE.Group();
+      crane.position.set(-5.3, 1.7, zPos);
+
+      const cyanSteel = new THREE.MeshStandardMaterial({
+        color: 0x0284c7,
+        metalness: 0.52,
+        roughness: 0.32,
+      });
+      const amberSteel = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        metalness: 0.48,
+        roughness: 0.34,
+      });
+      const cableMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+
+      // 4 Slim Lattice Portal Legs + Cross X-Bracing Struts
+      const legCoords = [
+        [-1.85, -1.65],
+        [1.85, -1.65],
+        [-1.85, 1.65],
+        [1.85, 1.65],
+      ];
+      legCoords.forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 9.0, 0.24), cyanSteel);
+        leg.position.set(lx, 4.5, lz);
+        crane.add(leg);
+      });
+
+      // Horizontal Portal Tie Beams & Diagonal Braces (Open realistic lattice — NOT solid walls!)
+      [3.2, 6.2, 8.8].forEach((hy) => {
+        [-1.65, 1.65].forEach((lz) => {
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 0.18), cyanSteel);
+          tie.position.set(0, hy, lz);
+          crane.add(tie);
+        });
+        [-1.85, 1.85].forEach((lx) => {
+          const sideTie = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 3.4), cyanSteel);
+          sideTie.position.set(lx, hy, 0);
+          crane.add(sideTie);
+        });
+      });
+
+      // Diagonal Bracing Bars
+      [-1.65, 1.65].forEach((lz) => {
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 0.12), amberSteel);
+        diag.position.set(0, 4.7, lz);
+        diag.rotation.z = 0.62;
+        crane.add(diag);
+      });
+
+      // Upper Machinery Cabin (compact & glazed)
+      const machHouse = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.9, 2.2), cyanSteel);
+      machHouse.position.set(-0.5, 9.35, 0);
+      crane.add(machHouse);
+
+      // Tall Open A-Frame Apex Tower & Suspension Forestay Rods
+      [-1.1, 1.1].forEach((lz) => {
+        const aLeg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 5.6, 8), cyanSteel);
+        aLeg1.position.set(0.3, 11.7, lz * 0.65);
+        aLeg1.rotation.x = lz > 0 ? -0.08 : 0.08;
+        crane.add(aLeg1);
+      });
+
+      const redStrobe = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+      );
+      redStrobe.position.set(0.3, 14.6, 0);
+      crane.add(redStrobe);
+
+      // Cantilevered Ocean Boom (Twin parallel lattice girders + suspension cables!)
+      const boomPivot = new THREE.Group();
+      boomPivot.position.set(1.3, 8.9, 0);
+      crane.add(boomPivot);
+
+      [-0.78, 0.78].forEach((bz) => {
+        const girder = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.34, 0.24), amberSteel);
+        girder.position.set(3.8, 0, bz);
+        boomPivot.add(girder);
+      });
+      for (let gx = -2; gx <= 9.5; gx += 1.6) {
+        const cross = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 1.6), amberSteel);
+        cross.position.set(gx, 0, 0);
+        boomPivot.add(cross);
+      }
+
+      // Forestay Cable from Apex to Boom Tip
+      const stayCable = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 10.2, 6), cableMat);
+      stayCable.position.set(4.2, 2.7, 0);
+      stayCable.rotation.z = -1.04;
+      boomPivot.add(stayCable);
+
+      // Moving Trolley + Operator Glass Cab + Twin Hoist Cables + Spreader
+      const trolley = new THREE.Group();
+      trolley.position.set(-1.1, -0.28, 0);
+      boomPivot.add(trolley);
+
+      const trolleyFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.3, 1.65), cyanSteel);
+      trolley.add(trolleyFrame);
+
+      const opCab = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.55, 0.65),
+        new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+      );
+      opCab.position.set(-0.3, -0.4, 0.65);
+      trolley.add(opCab);
+
+      const cables = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1, 0.06), cableMat);
+      cables.position.set(0, -1.5, 0);
+      trolley.add(cables);
+
+      const spreader = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 2.52), amberSteel);
+      spreader.position.set(0, -3.0, 0);
+      trolley.add(spreader);
+
+      envGroup.add(crane);
+      return { crane, boomPivot, trolley, cables, spreader };
+    };
+
+    const mainCrane = buildLatticeGantryCrane(-1.2);
+    const destCrane = buildLatticeGantryCrane(7.6);
+    destCrane.trolley.position.x = 5.8;
+    const rearCrane = buildLatticeGantryCrane(-10.2);
+    rearCrane.trolley.position.x = 4.6;
+
+    // 5. Harbor Escort Tugboat bobbing near the bow!
+    const tugGroup = new THREE.Group();
+    tugGroup.position.set(6.5, -0.15, 9.5);
+    scene.add(tugGroup);
+    const tugHull = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.65, 3.1),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
+    );
+    tugGroup.add(tugHull);
+    const tugCab = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.85, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    );
+    tugCab.position.set(0, 0.72, 0.2);
+    tugGroup.add(tugCab);
+
+    // 6. Sculpted Realistic 3D Mega Container Ship ("VISION SHIPPING GEMINI")
+    const shipGroup = new THREE.Group();
+    shipGroup.position.set(2.1, 0.1, 0);
+    scene.add(shipGroup);
+
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-2.55, -10.8);
+    hullShape.lineTo(2.55, -10.8);
+    hullShape.lineTo(2.65, 7.2);
+    hullShape.quadraticCurveTo(2.35, 11.4, 0, 13.6);
+    hullShape.quadraticCurveTo(-2.35, 11.4, -2.65, 7.2);
+    hullShape.closePath();
+
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+      depth: 2.35,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.18,
+      bevelThickness: 0.2,
+    });
+    hullGeo.rotateX(Math.PI / 2);
+
+    const hullMesh = new THREE.Mesh(
+      hullGeo,
+      new THREE.MeshStandardMaterial({
+        color: 0x0b2a5b,
+        metalness: 0.45,
+        roughness: 0.36,
+      })
+    );
+    hullMesh.position.y = 2.05;
+    hullMesh.userData = { isShip: true };
+    shipGroup.add(hullMesh);
+
+    // Crimson Waterline & Bulbous Bow Prow
+    const redAntiFoulMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.5 });
+    const waterline = new THREE.Mesh(new THREE.BoxGeometry(5.32, 0.5, 22.0), redAntiFoulMat);
+    waterline.position.set(0, -0.08, 0.6);
+    shipGroup.add(waterline);
+
+    const bulbousNose = new THREE.Mesh(new THREE.SphereGeometry(0.75, 18, 14), redAntiFoulMat);
+    bulbousNose.scale.set(0.95, 0.72, 2.2);
+    bulbousNose.position.set(0, -0.18, 13.5);
+    shipGroup.add(bulbousNose);
+
+    const goldStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(5.42, 0.16, 20.4),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    goldStripe.position.set(0, 1.6, 0.4);
+    shipGroup.add(goldStripe);
+
+    // Forward White Forecastle Breakwater & Bow Mast
+    const whiteSuperMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.28,
+      metalness: 0.18,
+    });
+    const bowShield = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.85, 0.45), whiteSuperMat);
+    bowShield.position.set(0, 2.55, 10.6);
+    shipGroup.add(bowShield);
+
+    const bowRadarPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.13, 2.8, 8),
+      whiteSuperMat
+    );
+    bowRadarPole.position.set(0, 3.6, 12.1);
+    shipGroup.add(bowRadarPole);
+
+    // Detailed Multi-Story White Accommodation & Extended Bridge Wings (NO Blue Box!)
+    const bridgeGroup = new THREE.Group();
+    bridgeGroup.position.set(0, 2.2, -6.8);
+    shipGroup.add(bridgeGroup);
+
+    const accomBlock = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.2, 2.5), whiteSuperMat);
+    accomBlock.position.y = 1.6;
+    accomBlock.userData = { isShip: true };
+    bridgeGroup.add(accomBlock);
+
+    // Realistic Window Ribbons across 4 Decks
+    for (let fl = 0; fl < 4; fl++) {
+      const wRow = new THREE.Mesh(
+        new THREE.BoxGeometry(4.46, 0.16, 2.54),
+        new THREE.MeshBasicMaterial({ color: 0x0f2952 })
+      );
+      wRow.position.y = 0.65 + fl * 0.68;
+      bridgeGroup.add(wRow);
+    }
+
+    // Wide Port & Starboard Bridge Wings + Illuminated Navigation Glass
+    const bridgeWings = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.72, 1.45), whiteSuperMat);
+    bridgeWings.position.set(0, 3.48, 0.42);
+    bridgeGroup.add(bridgeWings);
+
+    const bridgeWindowsMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.55,
+    });
+    const bridgeGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(5.82, 0.32, 1.52),
+      bridgeWindowsMat
+    );
+    bridgeGlass.position.set(0, 3.56, 0.44);
+    bridgeGroup.add(bridgeGlass);
+
+    // Orange Lifeboats & Gold-Capped Funnel Stack + Rotating Marine Radar
+    const boatMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 });
+    [-2.35, 2.35].forEach((bx) => {
+      const lb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.95), boatMat);
+      lb.position.set(bx, 1.8, -0.3);
+      bridgeGroup.add(lb);
+    });
+
+    const funnelStack = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 1.9, 1.5),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+    );
+    funnelStack.position.set(0, 3.85, -0.95);
+    bridgeGroup.add(funnelStack);
+
+    const radarSpinner = new THREE.Mesh(
+      new THREE.BoxGeometry(1.45, 0.12, 0.18),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    radarSpinner.position.set(0, 4.45, 0.45);
+    bridgeGroup.add(radarSpinner);
+
+    const shipFloodLight = new THREE.PointLight(0xfef08a, 0.4, 34);
+    shipFloodLight.position.set(0, 8.2, -2.5);
+    shipGroup.add(shipFloodLight);
+
+    // Base Multi-Bay Stacked Containers on Ship Deck (4 Columns × 5 Bays × 2 Tiers)
+    const colOffsets = [-1.86, -0.62, 0.62, 1.86];
+    for (let bz = -1; bz <= 3; bz++) {
+      if (bz === 0) {
+        // Leave top slot on Bay 0 ready for the 4 Hero Crane-Loaded Containers!
+        colOffsets.forEach((cx, ci) => {
+          const base = new THREE.Mesh(contGeo, contMats[(ci + 2) % contMats.length]);
+          base.position.set(cx, 2.68, -1.2);
+          base.userData = { isShip: true };
+          shipGroup.add(base);
+        });
+        continue;
+      }
+      for (let tier = 0; tier < 2; tier++) {
+        colOffsets.forEach((cx, ci) => {
+          const deckCont = new THREE.Mesh(
+            contGeo,
+            contMats[Math.abs(bz + tier + ci) % contMats.length]
+          );
+          deckCont.position.set(cx, 2.68 + tier * 1.04, -1.2 + bz * 2.75);
+          deckCont.userData = { isShip: true };
+          shipGroup.add(deckCont);
+        });
+      }
+    }
+
+    // 4 Animated Hero Containers Hoisted by the Lattice STS Crane onto the Ship!
+    const heroContainers = [
+      {
+        mesh: new THREE.Mesh(contGeo, matVision),
+        dockPos: new THREE.Vector3(-7.4, 2.24, -1.2),
+        deckLocalPos: new THREE.Vector3(-1.86, 3.73, -1.2),
+      },
+      {
+        mesh: new THREE.Mesh(contGeo, matMaersk),
+        dockPos: new THREE.Vector3(-8.8, 2.24, -1.2),
+        deckLocalPos: new THREE.Vector3(-0.62, 3.73, -1.2),
+      },
+      {
+        mesh: new THREE.Mesh(contGeo, matCosco),
+        dockPos: new THREE.Vector3(-7.4, 3.28, -1.2),
+        deckLocalPos: new THREE.Vector3(0.62, 3.73, -1.2),
+      },
+      {
+        mesh: new THREE.Mesh(contGeo, matMsc),
+        dockPos: new THREE.Vector3(-8.8, 3.28, -1.2),
+        deckLocalPos: new THREE.Vector3(1.86, 3.73, -1.2),
+      },
+    ];
+    heroContainers.forEach((hc) => {
+      hc.mesh.position.copy(hc.dockPos);
+      hc.mesh.userData = { isShip: true };
+      scene.add(hc.mesh);
+    });
+
+    // Fleet of Articulated White Freight Trucks on the Terminal Highway + Act 5 Dispatch Truck!
+    const makeSemiTruck = (zPos: number, withCargo: boolean) => {
+      const tg = new THREE.Group();
+      tg.position.set(-7.6, 1.72, zPos);
+
+      const cabMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.28, 1.38, 1.55),
+        whiteSuperMat
+      );
+      cabMesh.position.set(0, 0.85, 2.25);
+      tg.add(cabMesh);
+
+      const windshield = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.45, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      windshield.position.set(0, 1.12, 3.04);
+      tg.add(windshield);
+
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(1.22, 0.24, 3.5),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      chassis.position.set(0, 0.36, -0.05);
+      tg.add(chassis);
+
+      const cargoBox = new THREE.Mesh(contGeo, matVision);
+      cargoBox.position.set(0, 1.0, -0.05);
+      cargoBox.visible = withCargo;
+      tg.add(cargoBox);
+
+      scene.add(tg);
+      return { tg, cargoBox };
+    };
+
+    makeSemiTruck(-12.5, true);
+    makeSemiTruck(-19.5, true);
+    const deliveryTruck = makeSemiTruck(7.6, false);
+    const truckHeadlight = new THREE.PointLight(0xfef08a, 0, 14);
+    truckHeadlight.position.set(0, 0.9, 3.4);
+    deliveryTruck.tg.add(truckHeadlight);
+
+    // Raycaster: Click on 3D Vessel opens Real DB Shipments Inspector
+    const raycaster = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    let downXY = { x: 0, y: 0 };
+
+    const onDomDown = (e: PointerEvent) => {
+      downXY = { x: e.clientX, y: e.clientY };
+    };
+    const onDomUp = (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ptr, camera);
+      if (raycaster.intersectObjects(shipGroup.children, true).length > 0) {
+        setShipInspectorOpen(true);
+      }
+    };
+    renderer.domElement.addEventListener('pointerdown', onDomDown);
+    renderer.domElement.addEventListener('pointerup', onDomUp);
+
+    // GSAP ScrollTrigger Scrubbing across the 5 Container-Loading & Departure Acts!
     gsap.registerPlugin(ScrollTrigger);
-    let st: ScrollTrigger | null = null;
+    let stInstance: ScrollTrigger | null = null;
     if (runwayRef.current) {
-      st = ScrollTrigger.create({
+      stInstance = ScrollTrigger.create({
         trigger: runwayRef.current,
-        start: 'top top+=72',
+        start: 'top top+=74',
         end: 'bottom bottom',
-        scrub: 0.5,
+        scrub: 0.6,
         onUpdate: (self) => {
           if (modeRef.current === 'SCROLL') {
             const p = self.progress;
             progressRef.current = p;
             setProgress(p);
-            setActiveAct(p < 0.16 ? 1 : p < 0.42 ? 2 : p < 0.68 ? 3 : p < 0.88 ? 4 : 5);
+            setActiveAct(p < 0.16 ? 1 : p < 0.5 ? 2 : p < 0.68 ? 3 : p < 0.86 ? 4 : 5);
           }
         },
       });
     }
 
+    const onResize = () => {
+      if (!container) return;
+      const nw = container.clientWidth || 1040;
+      const nh = container.clientHeight || 580;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+    window.addEventListener('resize', onResize);
+
+    let smoothP = progressRef.current;
+    let rafId = 0;
+    const t0 = performance.now();
+
+    const applySceneStage = (p: number, sec: number) => {
+      // Natural Vessel & Tugboat Buoyancy + Radar Spin
+      shipGroup.rotation.z = Math.sin(sec * 1.35) * 0.012;
+      shipGroup.rotation.x = Math.cos(sec * 1.05) * 0.008;
+      radarSpinner.rotation.y = sec * 3.5;
+
+      tugGroup.position.y = -0.15 + Math.sin(sec * 2.0) * 0.06;
+      tugGroup.rotation.z = Math.cos(sec * 1.7) * 0.03;
+
+      // Blinking Channel Buoys
+      const blink = Math.sin(sec * 4.2) > 0 ? 1 : 0.35;
+      buoys.forEach((b) => {
+        b.scale.setScalar(0.85 + blink * 0.25);
+      });
+
+      // STAGE 2 (0.14 .. 0.50): Lattice STS Gantry Crane Hoisting & Stacking all 4 Hero Containers!
+      const loadPhase = THREE.MathUtils.clamp((p - 0.12) / 0.38, 0, 1);
+      const perCont = loadPhase * heroContainers.length;
+
+      let trolleyX = -2.1;
+      let cableLen = 2.5;
+
+      heroContainers.forEach((hc, idx) => {
+        const localT = THREE.MathUtils.clamp(perCont - idx, 0, 1);
+        const shipWorldSlot = hc.deckLocalPos.clone().add(shipGroup.position);
+
+        if (localT <= 0) {
+          hc.mesh.position.copy(hc.dockPos);
+          hc.mesh.rotation.set(0, 0, 0);
+        } else if (localT >= 1) {
+          hc.mesh.position.copy(shipWorldSlot);
+          hc.mesh.rotation.copy(shipGroup.rotation);
+        } else {
+          const liftY = 7.45;
+          if (localT < 0.28) {
+            const u = localT / 0.28;
+            hc.mesh.position.set(
+              hc.dockPos.x,
+              THREE.MathUtils.lerp(hc.dockPos.y, liftY, u),
+              hc.dockPos.z
+            );
+          } else if (localT < 0.74) {
+            const u = (localT - 0.28) / 0.46;
+            hc.mesh.position.set(
+              THREE.MathUtils.lerp(hc.dockPos.x, shipWorldSlot.x, u),
+              liftY,
+              THREE.MathUtils.lerp(hc.dockPos.z, shipWorldSlot.z, u)
+            );
+          } else {
+            const u = (localT - 0.74) / 0.26;
+            hc.mesh.position.set(
+              shipWorldSlot.x,
+              THREE.MathUtils.lerp(liftY, shipWorldSlot.y, u),
+              shipWorldSlot.z
+            );
+          }
+          trolleyX = hc.mesh.position.x - (-5.3 + 1.3);
+          cableLen = Math.max(1.2, 10.2 - hc.mesh.position.y);
+        }
+      });
+
+      if (loadPhase > 0 && loadPhase < 1) {
+        mainCrane.trolley.position.x = trolleyX;
+        mainCrane.cables.scale.y = cableLen;
+        mainCrane.cables.position.y = -cableLen * 0.5;
+        mainCrane.spreader.position.y = -cableLen;
+      } else {
+        mainCrane.trolley.position.x = loadPhase >= 1 ? 4.2 : -2.1;
+        mainCrane.cables.scale.y = 2.2;
+        mainCrane.cables.position.y = -1.1;
+        mainCrane.spreader.position.y = -2.2;
+      }
+
+      // STAGE 3 (0.50 .. 0.68): Vessel Systems & Floodlights Ignite + Boom Raises!
+      const sysPower = THREE.MathUtils.clamp((p - 0.46) / 0.1, 0, 1);
+      shipFloodLight.intensity = 0.6 + sysPower * 5.2;
+      bridgeWindowsMat.opacity = 0.45 + sysPower * 0.55;
+
+      // STAGE 4 (0.56 .. 0.86): Departure & Open-Channel Sailing with Foamy Kelvin Wake!
+      const sailT =
+        p < 0.86
+          ? THREE.MathUtils.clamp((p - 0.56) / 0.3, 0, 1)
+          : THREE.MathUtils.clamp(1 - (p - 0.86) / 0.08, 0, 1);
+
+      mainCrane.boomPivot.rotation.z = Math.sin(sailT * Math.PI) * 0.48;
+      const shipZ = sailT * 30;
+      shipGroup.position.z = shipZ;
+      tugGroup.position.z = 9.5 + sailT * 20;
+
+      waterMat.uniforms.uShipZ.value = shipZ;
+      waterMat.uniforms.uSailing.value = p >= 0.55 && p < 0.88 ? 1.0 : 0.0;
+
+      // STAGE 5 (0.86 .. 1.00): Arrival at Destination Terminal & Delivery Semi-Truck Dispatch!
+      const arrT = THREE.MathUtils.clamp((p - 0.87) / 0.12, 0, 1);
+      deliveryTruck.cargoBox.visible = arrT > 0.16;
+      truckHeadlight.intensity = arrT > 0.22 ? 4.2 : 0;
+      deliveryTruck.tg.position.z = 7.6 + Math.max(0, arrT - 0.32) * 22;
+
+      // Smooth Cinematic Camera Choreography across all 5 Harbor Environments
+      controls.enabled = modeRef.current === 'FREE_3D';
+      if (modeRef.current === 'SCROLL') {
+        const camPos = new THREE.Vector3();
+        const camLook = new THREE.Vector3();
+
+        if (p < 0.16) {
+          // Stage 1: Wide Sweeping Harbor, Warehouses, Floodlight Towers & Yard
+          const u = p / 0.16;
+          camPos.set(
+            THREE.MathUtils.lerp(22, 14.5, u),
+            THREE.MathUtils.lerp(12.5, 9.0, u),
+            THREE.MathUtils.lerp(24, 15.5, u)
+          );
+          camLook.set(-3.5, 3.2, -1.0);
+        } else if (p < 0.5) {
+          // Stage 2: Crisp Close-Up on Lattice STS Gantry Crane Stuffing Containers onto Vessel!
+          const u = (p - 0.16) / 0.34;
+          camPos.set(
+            THREE.MathUtils.lerp(14.5, 9.6, u),
+            THREE.MathUtils.lerp(9.0, 6.8, u),
+            THREE.MathUtils.lerp(15.5, 11.2, u)
+          );
+          camLook.set(-1.6, 4.1, -1.2);
+        } else if (p < 0.68) {
+          // Stage 3: Vessel Bridge Ignition, Tugboat & Raised Crane Boom
+          const u = (p - 0.5) / 0.18;
+          camPos.set(
+            THREE.MathUtils.lerp(9.6, 12.2, u),
+            THREE.MathUtils.lerp(6.8, 7.4, u),
+            shipZ + THREE.MathUtils.lerp(11.2, 16.5, u)
+          );
+          camLook.set(1.8, 3.4, shipZ + 1.0);
+        } else if (p < 0.86) {
+          // Stage 4: Dynamic Bow-Quarter Tracking Shot as Vessel Cruises Past Channel Buoys & Coastal Skyline!
+          const u = (p - 0.68) / 0.18;
+          camPos.set(
+            THREE.MathUtils.lerp(12.2, 14.0, u),
+            THREE.MathUtils.lerp(7.4, 6.2, u),
+            shipZ + THREE.MathUtils.lerp(16.5, 18.5, u)
+          );
+          camLook.set(2.1, 2.5, shipZ + 2.5);
+        } else {
+          // Stage 5: Destination Quay Unloading & Lit Highway Semi-Truck Departure
+          const u = (p - 0.86) / 0.14;
+          camPos.set(
+            THREE.MathUtils.lerp(11.0, 6.5, u),
+            THREE.MathUtils.lerp(7.2, 5.4, u),
+            THREE.MathUtils.lerp(18.5, 22.0, u)
+          );
+          camLook.set(-4.5, 2.4, 9.0 + u * 8.0);
+        }
+
+        camera.position.lerp(camPos, 0.12);
+        controls.target.lerp(camLook, 0.14);
+        camera.lookAt(controls.target);
+      } else {
+        controls.update();
+      }
+    };
+
+    const animate = (now: number) => {
+      rafId = requestAnimationFrame(animate);
+      const sec = Math.max(0, (now - t0) * 0.001);
+      waterMat.uniforms.uTime.value = sec;
+
+      smoothP += (progressRef.current - smoothP) * 0.14;
+      applySceneStage(smoothP, sec);
+      renderer.render(scene, camera);
+    };
+    rafId = requestAnimationFrame(animate);
+
     return () => {
-      st?.kill();
-      shipMarkerRef.current?.remove();
-      originMarkerRef.current?.remove();
-      destMarkerRef.current?.remove();
-      try {
-        map.remove();
-      } catch {}
-      mapRef.current = null;
+      cancelAnimationFrame(rafId);
+      stInstance?.kill();
+      controls.dispose();
+      window.removeEventListener('resize', onResize);
+      renderer.domElement.removeEventListener('pointerdown', onDomDown);
+      renderer.domElement.removeEventListener('pointerup', onDomUp);
+      disposableTextures.forEach((t) => t.dispose());
+      disposeThreeScene(scene, renderer);
     };
   }, []);
 
-  // Update Polyline Sources & Origin/Destination Markers when China Hub or Destination Country changes!
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const orig = CHINA_REAL_HUBS[chinaOrigin];
-    const destEnd = fullSeaPolyline[fullSeaPolyline.length - 1];
-
-    originMarkerRef.current?.setLngLat([orig.lng, orig.lat]);
-    destMarkerRef.current?.setLngLat(destEnd);
-
-    const fullSrc = map.getSource('voyage-full') as maplibregl.GeoJSONSource | undefined;
-    fullSrc?.setData({
-      type: 'Feature',
-      properties: {},
-      geometry: { type: 'LineString', coordinates: fullSeaPolyline },
-    });
-  }, [chinaOrigin, selectedCountry, fullSeaPolyline]);
-
-  // Move the Ship Physically Across the Sea & Track Camera Smoothly into Egypt / Saudi / UAE!
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    shipMarkerRef.current?.setLngLat([sampledShip.lng, sampledShip.lat]);
-    if (shipArrowElRef.current) {
-      shipArrowElRef.current.style.transform = `rotate(${sampledShip.bearingDeg}deg)`;
-    }
-
-    const wakeSrc = map.getSource('voyage-wake') as maplibregl.GeoJSONSource | undefined;
-    if (wakeSrc && sampledShip.completedCoords.length >= 2) {
-      wakeSrc.setData({
-        type: 'Feature',
-        properties: {},
-        geometry: { type: 'LineString', coordinates: sampledShip.completedCoords },
-      });
-    }
-
-    // Dynamic Zoom Level: High zoom at China Berth (0..12%) -> Wide Ocean Tracking (15..85%) -> High Zoom into Egypt/Saudi/UAE Port Berth (88..100%)!
-    if (mode === 'SCROLL' || autoPlaying) {
-      const dynamicZoom =
-        progress < 0.12
-          ? 6.4 - progress * 18 // Zoomed into Ningbo/Guangzhou/Shenzhen Port!
-          : progress > 0.88
-          ? 4.2 + ((progress - 0.88) / 0.12) * 3.8 // Zooms right into Ain Sokhna/Alexandria, Jeddah, or Jebel Ali!
-          : 3.9;
-
-      try {
-        map.easeTo({
-          center: [sampledShip.lng, sampledShip.lat],
-          zoom: dynamicZoom,
-          pitch: progress > 0.88 || progress < 0.12 ? 58 : 46,
-          bearing: progress > 0.88 ? -12 : -18,
-          padding: { top: 70, bottom: 150, left: 40, right: 40 },
-          duration: 280,
-          easing: (t) => t,
-        });
-      } catch {}
-    }
-  }, [sampledShip, progress, mode, autoPlaying]);
-
-  const origHub = CHINA_REAL_HUBS[chinaOrigin];
-  const destVoyage = DEST_VOYAGES[selectedCountry];
-  const milesCovered = Math.round(destVoyage.totalMiles * progress);
-  const milesRemaining = Math.max(0, destVoyage.totalMiles - milesCovered);
-  const liveKnots = progress <= 0.03 || progress >= 0.98 ? '0.0' : '19.6';
-
-  // Select photorealistic Nano Banana Cinema plate matching the live voyage phase!
-  const activeCinemaImage =
-    progress < 0.25
-      ? '/assets/cinematic/china-ningbo-port.jpg'
-      : progress < 0.84
-      ? '/assets/cinematic/ocean-vessel-transit.jpg'
-      : '/assets/cinematic/suez-mena-arrival.jpg';
+  const destLabel = DEST_TERMINAL_LABELS[selectedCountry];
 
   const acts = [
     {
       id: 1,
-      pct: 0.04,
-      code: '01 • CHINA PORT LOADING',
-      title: tx(
-        `التحميل الفعلي من ${origHub.portAr}`,
-        `Live Container Loading at ${origHub.portEn}`
+      pct: 0.06,
+      badge: '01 • PORT CONSOLIDATION YARD',
+      title: tx('مستودع وساحة فرز الحاويات بميناء الصين', 'China Terminal Consolidation & Inspection Yard'),
+      desc: tx(
+        'وصول الشاحنات من مصانع إيوو وكوانزو وشينزن إلى ساحة الميناء المضاءة تحت أبراج الفحص.',
+        'Factory trucks arrive at our floodlit terminal yard for CBM verification and container sealing.'
       ),
-      desc: lang === 'ar' ? origHub.landmarkAr : origHub.landmarkEn,
     },
     {
       id: 2,
-      pct: 0.3,
-      code: '02 • SOUTH CHINA SEA & MALACCA',
-      title: tx(
-        'إبحار السفينة عبر بحر الصين الجنوبي ومضيق ملقا (سنغافورة)',
-        'Sailing South China Sea & Strait of Malacca (Singapore)'
-      ),
+      pct: 0.34,
+      badge: '02 • GANTRY CRANE LOADING',
+      title: tx('تعبئة ورصّ الحاويات بالرافعات العملاقة على السفينة', 'STS Gantry Cranes Loading Containers onto Vessel'),
       desc: tx(
-        'انطلاق السفينة المحملة بالحاويات في الممر الملاحي الدولي بسرعة 19.6 عقدة بحرية.',
-        'Mega container vessel cruising at 19.6 knots along the international East-West shipping lane.'
+        'رافعات الرصيف الشبكية ترفع الحاويات بالكابلات الفولاذية وترصّها بإحكام داخل عنابر السفينة.',
+        'Articulated lattice STS gantry cranes hoist and lock corrugated containers into cellular deck bays.'
       ),
     },
     {
       id: 3,
       pct: 0.56,
-      code: '03 • INDIAN OCEAN TRANSIT',
-      title: tx(
-        'عبور المحيط الهندي جنوب سريلانكا باتجاه بحر العرب',
-        'Crossing the Indian Ocean South of Sri Lanka to Arabian Sea'
-      ),
+      badge: '03 • VESSEL IGNITION & TUGBOAT',
+      title: tx('إضاءة برج القيادة ومرافقة القاطرات البحرية', 'Bridge Systems Ignition & Harbor Tugboat Escort'),
       desc: tx(
-        'رصد فضائي لحظي لإحداثيات السفينة وحالة الطقس البحري وسلامة الحاويات على السطح.',
-        'Continuous satellite AIS vessel tracking, wave telemetry, and container seal monitoring.'
+        'تشغيل رادار وكشافات السفينة ورفع ذراع الرافعة مع مرافقة القاطرة البحرية لفك الرسو بأمان.',
+        'Navigation radar and floodlights ignite as the crane boom raises and the harbor tugboat escorts.'
       ),
     },
     {
       id: 4,
-      pct: 0.78,
-      code:
-        selectedCountry === 'AE'
-          ? '04 • GULF OF OMAN & HORMUZ'
-          : '04 • BAB EL-MANDEB & RED SEA',
-      title:
-        selectedCountry === 'AE'
-          ? tx('دخول بحر عُمان وعبور مضيق هرمز نحو الخليج العربي', 'Entering Gulf of Oman & Strait of Hormuz')
-          : tx('دخول خليج عدن وعبور مضيق باب المندب والبحر الأحمر', 'Transiting Gulf of Aden, Bab el-Mandeb & Red Sea'),
+      pct: 0.76,
+      badge: '04 • CHANNEL & OPEN-SEA SAILING',
+      title: tx('الإبحار عبر الممر الملاحي والمحيط المفتوح', 'Deep-Water Channel Departure & Ocean Transit'),
       desc: tx(
-        'مراجعة رقم التسجيل الجمركي المسبق (ACID / SABER) آلياً قبل رسو السفينة لتجنب أي أرضيات.',
-        'Automated pre-arrival customs verification (ACID / SABER) ahead of terminal berthing.'
+        'انطلاق السفينة بكامل حمولتها بين عوامات الملاحة المضيئة وشق الأمواج نحو الشرق الأوسط.',
+        'Cruising past illuminated channel buoys with foaming Kelvin bow wake toward Middle East ports.'
       ),
     },
     {
       id: 5,
-      pct: 1.0,
-      code: '05 • ARRIVAL & WAREHOUSE TRUCK',
+      pct: 0.96,
+      badge: '05 • PORT UNLOADING & DOORSTEP TRUCK',
       title: tx(
-        `وصول السفينة فعلياً إلى ${destVoyage.arrivalPortAr}`,
-        `Confirmed Berthing at ${destVoyage.arrivalPortEn}`
+        `التفريغ في ${destLabel.ar} وانطلاق شاحنة مخزنك`,
+        `Unloading at ${destLabel.en} & Warehouse Truck Dispatch`
       ),
-      desc: lang === 'ar' ? destVoyage.finalHubAr : destVoyage.finalHubEn,
+      desc: tx(
+        'استلام الحاوية بعد الإفراج الجمركي وتحميلها مباشرة على شاحنة الأسطول المتجهة لباب مخزنك.',
+        'Direct customs release onto our articulated delivery truck departing down the terminal highway.'
+      ),
     },
   ];
 
-  const currentAct = acts.find((a) => a.id === activeAct) || acts[0];
+  const currentActObj = acts.find((a) => a.id === activeAct) || acts[0];
 
-  const jumpToStage = (actId: number, targetPct: number) => {
-    setAutoPlaying(false);
-    setActiveAct(actId);
+  const jumpToAct = (actNum: number, targetPct: number) => {
+    setActiveAct(actNum);
     progressRef.current = targetPct;
     setProgress(targetPct);
-
-    const pt = samplePolyline(fullSeaPolyline, targetPct);
-    mapRef.current?.flyTo({
-      center: [pt.lng, pt.lat],
-      zoom: targetPct < 0.12 || targetPct > 0.88 ? 6.6 : 4.0,
-      pitch: 55,
-      duration: 1100,
-    });
-
     if (mode === 'SCROLL' && runwayRef.current) {
       const rect = runwayRef.current.getBoundingClientRect();
       const scrollTop = window.scrollY + rect.top;
@@ -667,252 +1198,136 @@ export default function CinematicMaritimeJourney({
   return (
     <section ref={runwayRef} className="relative h-[265vh] sm:h-[305vh]">
       <div className="sticky top-[74px] sm:top-[86px] h-[calc(100vh-6rem)] min-h-[520px] max-h-[780px] max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col">
-        <div className="relative flex-1 rounded-[32px] overflow-hidden border-2 border-sky-400/50 shadow-[0_26px_75px_rgba(7,35,92,0.55),0_0_35px_rgba(56,189,248,0.22)] bg-[#082964]">
-          {/* 1. Full-Bleed Real-World 3D Ocean & Ports MapLibre Globe Engine */}
-          <div ref={mapContainerRef} className="w-full h-full" />
-
-          {/* Top Luminous Command Bar: Auto-Sail Play + Scroll/Free-3D + Real China Hubs + Destination Country */}
-          <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-              {/* 1-Click Live Voyage Auto-Sail Button! */}
+        <div className="relative flex-1 rounded-[32px] overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]">
+          {/* Top Bar: Scroll Sync vs Free 3D Orbit + Destination Port + Live DB Shipments */}
+          <div className="absolute top-3.5 inset-x-3.5 sm:top-4 sm:inset-x-5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1 shadow-2xl">
               <button
                 type="button"
-                onClick={() => setAutoPlaying((p) => !p)}
-                className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-1.5 shadow-lg ${
-                  autoPlaying
-                    ? 'bg-rose-500 text-white animate-pulse'
-                    : 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-[0_0_22px_rgba(245,158,11,0.65)] hover:scale-105'
+                onClick={() => setMode('SCROLL')}
+                className={`px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-black transition-all flex items-center gap-1.5 ${
+                  mode === 'SCROLL'
+                    ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 shadow-md'
+                    : 'text-slate-200 hover:text-white'
                 }`}
               >
-                {autoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                <span>
-                  {autoPlaying
-                    ? tx('إيقاف الإبحار التلقائي', 'Pause Live Voyage')
-                    : tx(
-                        `أبحر بالسفينة الآن إلى ${destVoyage.nameAr}`,
-                        `Sail Vessel Now to ${destVoyage.nameEn}`
-                      )}
-                </span>
+                <Film className="w-3.5 h-3.5" />
+                <span>{tx('تعبئة الحاويات بالـ Scroll', 'Scroll Container Stuffing')}</span>
               </button>
 
-              {/* Dual Mode Switcher */}
-              <div className="rim-lit-capsule p-1 rounded-2xl hidden sm:flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAutoPlaying(false);
-                    setMode('SCROLL');
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${
-                    mode === 'SCROLL' ? 'bg-sky-400 text-navy-950' : 'text-sky-100 hover:text-white'
-                  }`}
-                >
-                  <Film className="w-3.5 h-3.5" />
-                  <span>{tx('تزامن الـ Scroll', 'Scroll Sync')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('FREE_3D')}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${
-                    mode === 'FREE_3D' ? 'bg-sky-400 text-navy-950' : 'text-sky-100 hover:text-white'
-                  }`}
-                >
-                  <Hand className="w-3.5 h-3.5" />
-                  <span>{tx('تحكم حر 3D', 'Free 3D Map')}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setMode('FREE_3D')}
+                className={`px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-black transition-all flex items-center gap-1.5 ${
+                  mode === 'FREE_3D'
+                    ? 'bg-gradient-to-r from-sky-400 to-cyan-300 text-navy-950 shadow-md'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                <Hand className="w-3.5 h-3.5" />
+                <span>{tx('تحكم حر 360° بالميناء', 'Free 360° Harbor Orbit')}</span>
+              </button>
             </div>
 
-            {/* Real China Origin Port + Destination Country Selectors */}
-            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-              <div className="rim-lit-capsule p-1 rounded-2xl flex items-center gap-1 text-[11px]">
-                <CountryFlag code="CN" className="ms-1.5" />
-                {(['NINGBO', 'GUANGZHOU', 'SHENZHEN'] as const).map((cid) => (
+            <div className="pointer-events-auto flex items-center gap-2 flex-wrap">
+              <div className="hidden md:flex items-center gap-1 rim-lit-capsule p-1 rounded-full">
+                {(['EG', 'SA', 'AE'] as const).map((code) => (
                   <button
-                    key={cid}
+                    key={code}
                     type="button"
-                    onClick={() => setChinaOrigin(cid)}
-                    className={`px-2.5 py-1 rounded-xl font-bold transition ${
-                      chinaOrigin === cid
-                        ? 'bg-sky-400 text-navy-950 font-black'
-                        : 'text-sky-100 hover:text-white'
-                    }`}
-                  >
-                    {lang === 'ar' ? CHINA_REAL_HUBS[cid].cityAr : CHINA_REAL_HUBS[cid].cityEn}
-                  </button>
-                ))}
-              </div>
-
-              <div className="rim-lit-capsule p-1 rounded-2xl flex items-center gap-1 text-[11px]">
-                {(['EG', 'SA', 'AE'] as const).map((dc) => (
-                  <button
-                    key={dc}
-                    type="button"
-                    onClick={() => onSelectCountry?.(dc)}
-                    className={`px-2.5 py-1 rounded-xl font-bold transition flex items-center gap-1 ${
-                      selectedCountry === dc
+                    onClick={() => onSelectCountry?.(code)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1.5 ${
+                      selectedCountry === code
                         ? 'bg-gold-400 text-navy-950 font-black'
-                        : 'text-sky-100 hover:text-white'
+                        : 'text-slate-200 hover:text-white'
                     }`}
                   >
-                    <CountryFlag code={dc as FlagCode} />
-                    <span>{lang === 'ar' ? DEST_VOYAGES[dc].nameAr : DEST_VOYAGES[dc].nameEn}</span>
+                    <CountryFlag code={code as FlagCode} />
+                    <span>
+                      {code === 'EG'
+                        ? tx('مصر', 'Egypt')
+                        : code === 'SA'
+                        ? tx('السعودية', 'Saudi')
+                        : tx('الإمارات', 'UAE')}
+                    </span>
                   </button>
                 ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Photorealistic Cinema & 3D Vessel Digital Twin Gallery Card! */}
-          <div className="hidden md:flex flex-col absolute top-16 end-4 z-10 w-[340px] lg:w-[375px] rim-lit-capsule rounded-3xl overflow-hidden shadow-2xl">
-            <div className="px-3.5 py-2 bg-[#082862]/90 border-b border-sky-400/30 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setShowcaseTab('CINEMA_PHOTO')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition ${
-                    showcaseTab === 'CINEMA_PHOTO'
-                      ? 'bg-gold-400 text-navy-950'
-                      : 'text-sky-100 hover:bg-white/10'
-                  }`}
-                >
-                  {tx('معرض السينما الواقعي', 'Real Cinema View')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowcaseTab('VESSEL_3D')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition ${
-                    showcaseTab === 'VESSEL_3D'
-                      ? 'bg-sky-400 text-navy-950'
-                      : 'text-sky-100 hover:bg-white/10'
-                  }`}
-                >
-                  {tx('التوأم الرقمي للسفينة 3D', '3D Ship Digital Twin')}
-                </button>
               </div>
 
               <button
                 type="button"
                 onClick={() => setShipInspectorOpen(true)}
-                className="text-[10px] font-black text-emerald-300 hover:underline flex items-center gap-1"
+                className="px-4 py-1.5 rounded-full rim-lit-capsule border-emerald-400/50 text-emerald-300 hover:bg-emerald-400 hover:text-navy-950 text-[11px] sm:text-xs font-black transition flex items-center gap-1.5 shadow-lg"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                {tx('شحنات حية', 'Live DB')}
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <Ship className="w-3.5 h-3.5" />
+                <span>{tx('شحنات حقيقية على السفينة', 'Live Vessel Cargo')}</span>
               </button>
-            </div>
-
-            {showcaseTab === 'CINEMA_PHOTO' ? (
-              <div className="relative h-48 overflow-hidden bg-[#071F4A]">
-                <img
-                  src={activeCinemaImage}
-                  alt={currentAct.title}
-                  className="w-full h-full object-cover transition-all duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#061A3E] via-transparent to-transparent" />
-                <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-[11px] font-bold text-white">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#071F4A]/85 border border-sky-300/40 text-gold-300">
-                    {progress < 0.25
-                      ? lang === 'ar'
-                        ? origHub.portAr
-                        : origHub.portEn
-                      : progress < 0.84
-                      ? tx('الممر البحري الدولي المفتوح', 'High-Seas International Lane')
-                      : lang === 'ar'
-                      ? destVoyage.arrivalPortAr
-                      : destVoyage.arrivalPortEn}
-                  </span>
-                  <span className="font-mono text-sky-200 bg-[#071F4A]/85 px-2 py-0.5 rounded-full ltr-num">
-                    {liveKnots} KTS
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="p-2 bg-[#071F4A]">
-                <VesselOceanTwin3D
-                  currentStageIndex={Math.max(1, Math.min(11, Math.round(1 + progress * 10)))}
-                  vesselName="COSCO / VISION GEMINI"
-                  trackingNumber="VS-2026-1001"
-                  shippingMode="FCL / LCL"
-                />
-              </div>
-            )}
-
-            {/* Live Distance & GPS Telemetry Bar */}
-            <div className="px-4 py-2.5 bg-[#061C44]/95 grid grid-cols-3 gap-2 text-center text-[10px]">
-              <div>
-                <span className="text-sky-300 block">{tx('المسافة المقطوعة', 'Sailed')}</span>
-                <strong className="font-mono text-white text-xs ltr-num">{milesCovered} NM</strong>
-              </div>
-              <div className="border-x border-sky-400/20">
-                <span className="text-sky-300 block">{tx('المتبقي للوصول', 'Remaining')}</span>
-                <strong className="font-mono text-gold-300 text-xs ltr-num">{milesRemaining} NM</strong>
-              </div>
-              <div>
-                <span className="text-sky-300 block">{tx('إحداثيات السفينة', 'Ship GPS')}</span>
-                <strong className="font-mono text-emerald-300 text-[10px] ltr-num">
-                  {sampledShip.lat.toFixed(1)}°N {sampledShip.lng.toFixed(1)}°E
-                </strong>
-              </div>
             </div>
           </div>
 
-          {/* Bottom Interactive 5-Station Real Voyage Scrubber & Story Card */}
-          <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 z-20 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 pointer-events-none">
-            {/* Active Real Location Narrative Card */}
+          {/* 3D WebGL Realistic Harbor, Lattice Cranes, Warehouses, Floodlights & Mega-Ship Viewport */}
+          {webglReady ? (
+            <div
+              ref={canvasWrapRef}
+              className={`w-full h-full relative z-10 ${
+                mode === 'FREE_3D' ? 'cursor-grab active:cursor-grabbing' : ''
+              }`}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-gold-300 text-sm font-bold">
+              3D Harbor Simulation Ready
+            </div>
+          )}
+
+          {/* Bottom 5-Stage Container Loading Story & Scrubber */}
+          <div className="absolute bottom-3.5 inset-x-3.5 sm:bottom-4 sm:inset-x-5 z-20 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 pointer-events-none">
             <div className="pointer-events-auto rim-lit-capsule rounded-3xl p-4 sm:p-5 max-w-xl space-y-1.5 text-white">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/50 text-gold-300 ltr-num">
-                  {currentAct.code}
+                <span className="text-[10px] font-mono font-black px-3 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 ltr-num">
+                  {currentActObj.badge}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setShipInspectorOpen(true)}
-                  className="text-[11px] font-black text-emerald-300 hover:text-emerald-200 flex items-center gap-1"
-                >
-                  <Ship className="w-3.5 h-3.5" />
-                  <span>{tx('افحص شحنات حقيقية على السفينة', 'Inspect Real Shipments')}</span>
-                </button>
+                <span className="text-[10px] text-sky-300 font-bold">
+                  {mode === 'FREE_3D'
+                    ? tx('اسحب بالماوس للدوران والتقريب 360° حول الرصيف والسفينة', 'Drag & Zoom 360° Around Cranes & Ship')
+                    : tx('انزل بالـ Scroll لمشاهدة الرافعات ترصّ الحاويات وتبحر بالسفينة', 'Scroll to hoist containers & launch vessel')}
+                </span>
               </div>
               <h3 className="text-sm sm:text-lg font-black text-white leading-snug">
-                {currentAct.title}
+                {currentActObj.title}
               </h3>
-              <p className="text-xs text-sky-100/90 leading-relaxed">{currentAct.desc}</p>
+              <p className="text-xs text-slate-200/90 leading-relaxed">{currentActObj.desc}</p>
             </div>
 
-            {/* 5 Real Geographic Stations + Continuous Voyage Slider */}
-            <div className="pointer-events-auto rim-lit-capsule rounded-3xl p-3 space-y-2.5 lg:w-[450px] text-white">
+            <div className="pointer-events-auto rim-lit-capsule rounded-3xl p-3 space-y-2.5 lg:w-[440px] text-white">
               <div className="grid grid-cols-5 gap-1.5">
                 {acts.map((act) => {
                   const isCurr = activeAct === act.id;
-                  const isDone = progress >= act.pct - 0.03;
+                  const isPassed = progress >= act.pct - 0.03;
                   return (
                     <button
                       key={act.id}
                       type="button"
-                      onClick={() => jumpToStage(act.id, act.pct)}
-                      className={`py-2 px-1 rounded-xl text-center transition-all ${
+                      onClick={() => jumpToAct(act.id, act.pct)}
+                      className={`py-2 px-1 rounded-2xl text-center transition-all ${
                         isCurr
-                          ? 'bg-gradient-to-r from-gold-400 to-amber-400 text-navy-950 font-black shadow-md scale-105'
-                          : isDone
-                          ? 'bg-sky-400/25 border border-sky-300/40 text-white font-bold'
-                          : 'bg-white/10 text-sky-200 hover:bg-white/20'
+                          ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black shadow-md scale-105'
+                          : isPassed
+                          ? 'bg-sky-400/20 border border-sky-400/35 text-sky-100 font-bold'
+                          : 'bg-white/5 text-slate-300 hover:text-white'
                       }`}
                     >
                       <span className="block font-mono text-[10px] ltr-num">0{act.id}</span>
                       <span className="block text-[9px] truncate mt-0.5">
                         {act.id === 1
-                          ? tx('ميناء الصين', 'China')
+                          ? tx('ساحة الميناء', 'Yard')
                           : act.id === 2
-                          ? tx('مضيق ملقا', 'Malacca')
+                          ? tx('تعبئة الرافعة', 'Loading')
                           : act.id === 3
-                          ? tx('المحيط الهندي', 'Indian Oc.')
+                          ? tx('تشغيل السفينة', 'Systems')
                           : act.id === 4
-                          ? selectedCountry === 'AE'
-                            ? tx('هرمز', 'Hormuz')
-                            : tx('باب المندب', 'Red Sea')
-                          : lang === 'ar'
-                          ? destVoyage.nameAr
-                          : destVoyage.nameEn}
+                          ? tx('الإبحار', 'Sailing')
+                          : tx('شاحنة المخزن', 'Truck')}
                       </span>
                     </button>
                   );
@@ -920,28 +1335,21 @@ export default function CinematicMaritimeJourney({
               </div>
 
               <div className="flex items-center gap-2.5 px-1" dir="ltr">
-                <Ship className="w-4 h-4 text-gold-300 shrink-0" />
+                <Play className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                 <input
                   type="range"
                   min={0}
                   max={100}
                   value={Math.round(progress * 100)}
                   onChange={(e) => {
-                    setAutoPlaying(false);
                     const val = Number(e.target.value) / 100;
                     if (mode !== 'FREE_3D') setMode('FREE_3D');
                     progressRef.current = val;
                     setProgress(val);
-                    setActiveAct(val < 0.16 ? 1 : val < 0.42 ? 2 : val < 0.68 ? 3 : val < 0.88 ? 4 : 5);
-                    const pt = samplePolyline(fullSeaPolyline, val);
-                    mapRef.current?.easeTo({
-                      center: [pt.lng, pt.lat],
-                      zoom: val < 0.12 || val > 0.88 ? 6.5 : 4.0,
-                      duration: 180,
-                    });
+                    setActiveAct(val < 0.16 ? 1 : val < 0.5 ? 2 : val < 0.68 ? 3 : val < 0.86 ? 4 : 5);
                   }}
-                  aria-label="Sea Voyage Progress Slider"
-                  className="w-full accent-amber-400 h-2 bg-sky-950 rounded-lg cursor-pointer"
+                  aria-label="Container Loading Timeline Scrubber"
+                  className="w-full accent-amber-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer"
                 />
                 <span className="font-mono text-[11px] text-gold-300 font-black w-10 text-right ltr-num">
                   {Math.round(progress * 100)}%
@@ -950,27 +1358,24 @@ export default function CinematicMaritimeJourney({
             </div>
           </div>
 
-          {/* REAL OPERATIONAL DB SHIPMENTS DRAWER */}
+          {/* Real Operational DB Shipments Inspector */}
           {shipInspectorOpen && (
             <div
               onClick={() => setShipInspectorOpen(false)}
-              className="absolute inset-0 z-30 bg-[#05183C]/80 backdrop-blur-md flex items-center justify-center p-4"
+              className="absolute inset-0 z-30 bg-[#020816]/80 backdrop-blur-md flex items-center justify-center p-4"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="rim-lit-capsule rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 border-2 border-sky-300/50 shadow-2xl text-white"
+                className="rim-lit-capsule rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-sky-300/45 shadow-2xl text-white"
               >
-                <div className="flex items-start justify-between gap-3 border-b border-sky-300/20 pb-3">
+                <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      {tx(
-                        'بيانات تشغيلية حقيقية من قاعدة البيانات (Live DB)',
-                        'Verified Operational DB Shipments'
-                      )}
+                      {tx('بيانات تشغيلية حقيقية من قاعدة البيانات', 'Verified Live DB Shipments')}
                     </span>
                     <h4 className="text-lg font-black mt-1.5">
-                      {tx('الشحنات الفعلية المسجلة حالياً على الخط الملاحي', 'Active Live Shipments on This Corridor')}
+                      {tx('الشحنات الفعلية المسجلة حالياً على السفينة', 'Active Live Shipments Aboard')}
                     </h4>
                   </div>
                   <button
@@ -986,22 +1391,22 @@ export default function CinematicMaritimeJourney({
                   {liveShipments.map((sh) => (
                     <div
                       key={sh.id}
-                      className="p-3.5 rounded-2xl bg-[#071F4A]/90 border border-sky-300/30 flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl bg-[#041028]/90 border border-sky-400/25 flex items-center justify-between gap-3"
                     >
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-black text-sm text-gold-300 ltr-num">
                             {sh.trackingNumber}
                           </span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 font-mono ltr-num">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-mono ltr-num">
                             Stage {sh.currentStageIndex}/11
                           </span>
                         </div>
                         <div className="text-xs text-white font-bold truncate">
                           {sh.vesselName || 'COSCO SHIPPING GEMINI'} •{' '}
-                          <span className="font-mono text-sky-200 ltr-num">{sh.containerNumber}</span>
+                          <span className="font-mono text-slate-300 ltr-num">{sh.containerNumber}</span>
                         </div>
-                        <div className="text-[11px] text-sky-200/80 truncate">
+                        <div className="text-[11px] text-slate-300 truncate">
                           {localizeLogisticsText(sh.supplierCity, lang, 'general')} ➔{' '}
                           {localizeLogisticsText(sh.destinationPort, lang, 'general')}
                         </div>
@@ -1009,7 +1414,7 @@ export default function CinematicMaritimeJourney({
 
                       <Link
                         href={`/track?number=${sh.trackingNumber}`}
-                        className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black text-xs shrink-0 flex items-center gap-1 shadow-md"
+                        className="px-4 py-2 rounded-full bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black text-xs shrink-0 flex items-center gap-1 shadow-md"
                       >
                         <span>{tx('تتبع حي', 'Track Live')}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />

@@ -22,6 +22,14 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import VisionShipLogo from '@/components/ui/VisionShipLogo';
+import {
+  ModernHomeIcon,
+  ModernMarketIcon,
+  ModernQuoteIcon,
+  ModernRadarTrackIcon,
+  ModernPortalCubeIcon,
+  ModernErpShieldIcon,
+} from '@/components/ui/ModernIcons';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -100,24 +108,24 @@ export default function Navbar() {
     currentUser && ['ADMIN', 'PRICING', 'OPERATIONS', 'FINANCE'].includes(currentUser.role);
 
   const navLinks = [
-    { href: '/', label: tx('الرئيسية', 'Home', '首页'), icon: Home },
+    { href: '/', label: tx('الرئيسية', 'Home', '首页'), icon: ModernHomeIcon },
     {
       href: '/market',
       label: tx('متجر المصانع', 'Factory Market', '认证工厂商城'),
-      icon: ShoppingBag,
+      icon: ModernMarketIcon,
       badge: '3D',
     },
-    { href: '/quote', label: tx('طلب تسعير', 'Get Quote', '申请报价'), icon: Calculator },
-    { href: '/track', label: tx('تتبع شحنتك', 'Track Cargo', '货物追踪'), icon: Search },
+    { href: '/quote', label: tx('طلب تسعير', 'Get Quote', '申请报价'), icon: ModernQuoteIcon },
+    { href: '/track', label: tx('تتبع شحنتك', 'Track Cargo', '货物追踪'), icon: ModernRadarTrackIcon },
     ...(currentUser
-      ? [{ href: '/portal', label: tx('بوابتي', 'My Portal', '客户中心'), icon: Package }]
+      ? [{ href: '/portal', label: tx('بوابتي', 'My Portal', '客户中心'), icon: ModernPortalCubeIcon }]
       : []),
     ...(isStaff
       ? [
           {
             href: '/admin',
             label: tx('الإدارة', 'ERP Admin', '管理后台'),
-            icon: ShieldCheck,
+            icon: ModernErpShieldIcon,
             badge: 'ERP',
           },
         ]
@@ -426,17 +434,17 @@ export default function Navbar() {
               pathname === '/' ? 'text-gold-400 font-black' : 'text-slate-400'
             }`}
           >
-            <Home className="w-5 h-5" />
+            <ModernHomeIcon className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">{tx('الرئيسية', 'Home', '首页')}</span>
           </Link>
 
           <Link
             href="/market"
             className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
-              pathname === '/market' ? 'text-gold-400 font-black' : 'text-slate-400'
+              pathname === '/market' ? 'text-gold-400 font-black' : 'text-slate-300'
             }`}
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ModernMarketIcon className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">{tx('المتجر', 'Market', '商城')}</span>
           </Link>
 
@@ -447,7 +455,7 @@ export default function Navbar() {
             >
               <Calculator className="w-6 h-6 stroke-[2.5]" />
             </Link>
-            <span className="text-[10px] font-black text-gold-400 mt-1">
+            <span className="text-[10px] font-black text-gold-300 mt-1">
               {tx('طلب شحنة', 'Quote', '报价')}
             </span>
           </div>
@@ -455,10 +463,10 @@ export default function Navbar() {
           <Link
             href="/track"
             className={`flex flex-col items-center justify-center w-16 py-1 transition-all active:scale-90 ${
-              pathname === '/track' ? 'text-gold-400 font-black' : 'text-slate-400'
+              pathname === '/track' ? 'text-gold-400 font-black' : 'text-slate-300'
             }`}
           >
-            <Search className="w-5 h-5" />
+            <ModernRadarTrackIcon className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">{tx('تتبع', 'Track', '追踪')}</span>
           </Link>
 

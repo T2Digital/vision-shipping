@@ -3,10 +3,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Compass, Globe2, Maximize2, Navigation, Ship, Truck, ZoomIn } from 'lucide-react';
+import { Compass, Globe2, Maximize2, Navigation, Satellite, Ship, Truck, ZoomIn } from 'lucide-react';
 import { getMaritimeRouteWaypoints, GeoWaypoint } from '@/lib/governance';
 import { useTranslation } from '@/lib/i18n';
-import { applyLuminousRoyalBlueMapStyle } from '@/lib/luminous-map-style';
+import {
+  LIVE_SATELLITE_MAP_STYLE,
+  applySatelliteGlobeAtmosphere,
+  createRealisticShipMarkerDOM,
+} from '@/lib/luminous-map-style';
 
 interface MapLibreMaritimeGlobeProps {
   shipment: any;
@@ -43,11 +47,11 @@ export default function MapLibreMaritimeGlobe({
     try {
       map = new maplibregl.Map({
         container: el,
-        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        style: LIVE_SATELLITE_MAP_STYLE,
         center: [activeWp.lng, activeWp.lat],
-        zoom: 3.6,
-        pitch: 46,
-        bearing: -15,
+        zoom: 3.8,
+        pitch: 48,
+        bearing: -14,
         attributionControl: false,
       });
     } catch {
@@ -62,8 +66,8 @@ export default function MapLibreMaritimeGlobe({
     });
 
     map.on('style.load', () => {
-      // Enable MapLibre v5 native 3D Spherical Globe Projection & Luminous Royal-Blue Ocean Water!
-      applyLuminousRoyalBlueMapStyle(map);
+      // Enable MapLibre v5 native 3D Spherical Live Satellite Globe & Space Atmosphere!
+      applySatelliteGlobeAtmosphere(map);
 
       const completedCoords = waypoints
         .filter((w) => w.stageIndex <= Math.max(2, currentStage))
@@ -136,41 +140,59 @@ export default function MapLibreMaritimeGlobe({
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
 
-      waypoints.forEach((wp) => {
+      waypoints.forEach((wp, idx) => {
         const isDone = wp.stageIndex < currentStage;
         const isLive = wp.stageIndex === currentStage;
 
+        if (isLive && wp.stageIndex < 10) {
+          // Mount Realistic Top-Down 3D Container Ship Marker rotated toward next waypoint!
+          const nextWp = waypoints[Math.min(waypoints.length - 1, idx + 1)] || wp;
+          const dLng = ((nextWp.lng - wp.lng) * Math.PI) / 180;
+          const lat1 = (wp.lat * Math.PI) / 180;
+          const lat2 = (nextWp.lat * Math.PI) / 180;
+          const y = Math.sin(dLng) * Math.cos(lat2);
+          const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+          const brng = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+
+          const { root, rotator } = createRealisticShipMarkerDOM(() => onSelectStage(wp.stageIndex));
+          rotator.style.transform = `rotate(${brng}deg)`;
+          const shipMarker = new maplibregl.Marker({ element: root })
+            .setLngLat([wp.lng, wp.lat])
+            .addTo(map);
+          markersRef.current.push(shipMarker);
+          return;
+        }
+
+        // Sleek Glossy Liquid-Glass Stage Milestone Chip
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.setAttribute('aria-label', `Stage ${wp.stageIndex}`);
         btn.style.cssText = `
-          width: ${isLive ? '38px' : '26px'};
-          height: ${isLive ? '38px' : '26px'};
+          height: ${isLive ? '34px' : '26px'};
+          min-width: ${isLive ? '38px' : '28px'};
+          padding: 0 8px;
           border-radius: 9999px;
-          display: flex;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 4px;
           font-weight: 900;
-          font-size: ${isLive ? '13px' : '10px'};
-          font-family: 'JetBrains Mono', monospace;
+          font-size: ${isLive ? '12px' : '10px'};
+          font-family: 'Cairo', 'JetBrains Mono', sans-serif;
           cursor: pointer;
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
-          border: 2px solid ${isLive ? '#FFFFFF' : isDone ? '#34D399' : '#475569'};
+          backdrop-filter: blur(10px);
+          border: 1.5px solid ${isLive ? '#FBBF24' : isDone ? '#34D399' : 'rgba(125,211,252,0.5)'};
           background: ${
             isLive
               ? 'linear-gradient(135deg, #FBBF24, #D97706)'
               : isDone
-              ? '#065F46'
-              : 'rgba(15, 23, 42, 0.88)'
+              ? 'linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(4, 47, 46, 0.95))'
+              : 'linear-gradient(145deg, rgba(4, 15, 38, 0.92), rgba(8, 28, 68, 0.88))'
           };
-          color: ${isLive ? '#040B16' : isDone ? '#A7F3D0' : '#94A3B8'};
-          box-shadow: ${
-            isLive
-              ? '0 0 22px rgba(251, 191, 36, 0.85)'
-              : '0 4px 12px rgba(0,0,0,0.5)'
-          };
+          color: ${isLive ? '#030B1E' : isDone ? '#A7F3D0' : '#E0F2FE'};
+          box-shadow: 0 8px 20px rgba(2, 8, 23, 0.78), inset 0 1px 0 rgba(255,255,255,0.3);
         `;
-        btn.textContent = isLive ? (wp.stageIndex >= 10 ? '🚚' : '🚢') : String(wp.stageIndex);
+        btn.textContent = isDone ? `✓ ${wp.stageIndex}` : String(wp.stageIndex);
         btn.onclick = (e) => {
           e.stopPropagation();
           onSelectStage(wp.stageIndex);
@@ -223,7 +245,7 @@ export default function MapLibreMaritimeGlobe({
     } catch {}
   }, [focusedStageIndex, viewMode, activeWp.lng, activeWp.lat]);
 
-  const zoomToPort = (stageIdx: number, zoomLevel = 11.2) => {
+  const zoomToPort = (stageIdx: number, zoomLevel = 14.2) => {
     onSelectStage(stageIdx);
     const wp = waypoints.find((w) => w.stageIndex === stageIdx);
     if (wp && mapRef.current) {
@@ -251,8 +273,8 @@ export default function MapLibreMaritimeGlobe({
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               <span>
                 {tx(
-                  `رادار الملاحة الجغرافي المضيء 3D • المرحلة ${focusedStageIndex}/11`,
-                  `Luminous 3D GIS Naval Radar • Milestone ${focusedStageIndex}/11`
+                  `قمر صناعي حي 3D • المرحلة ${focusedStageIndex}/11`,
+                  `Live 3D Satellite Radar • Milestone ${focusedStageIndex}/11`
                 )}
               </span>
             </div>
@@ -311,6 +333,7 @@ export default function MapLibreMaritimeGlobe({
       {!mapFailed ? (
         <div
           ref={containerRef}
+          dir="ltr"
           className="w-full h-[340px] sm:h-[430px] cursor-grab active:cursor-grabbing"
         />
       ) : (

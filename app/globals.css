@@ -5,9 +5,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary-navy: #071F4A;
-  --secondary-navy: #0B2D69;
-  --luminous-blue: #12489C;
+  --primary-navy: #030B1E;
+  --secondary-navy: #061636;
+  --luminous-blue: #0F2E6B;
   --accent-gold: #D4AF37;
   --champagne-gold: #E5C158;
 }
@@ -21,10 +21,12 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 0;
 }
 
 html[dir="rtl"] body {
   font-family: 'Cairo', system-ui, sans-serif;
+  line-height: 1.65;
 }
 
 html[dir="ltr"] body {
@@ -32,8 +34,8 @@ html[dir="ltr"] body {
 }
 
 body {
-  background: linear-gradient(180deg, #ECF3FD 0%, #F4F8FF 45%, #EAF2FC 100%);
-  color: #071F4A;
+  background-color: #020816;
+  color: #061636;
   top: 0 !important;
 }
 
@@ -119,46 +121,75 @@ body {
 
 .aurora-hero-bg {
   background:
-    radial-gradient(ellipse 75% 60% at 78% 18%, rgba(56, 189, 248, 0.34), transparent),
-    radial-gradient(ellipse 65% 55% at 20% 76%, rgba(37, 99, 235, 0.36), transparent),
-    radial-gradient(ellipse 50% 40% at 50% 95%, rgba(245, 158, 11, 0.18), transparent),
-    linear-gradient(160deg, #072252 0%, #0C357A 48%, #061C44 100%);
+    radial-gradient(ellipse 72% 55% at 78% 14%, rgba(14, 116, 214, 0.24), transparent),
+    radial-gradient(ellipse 65% 50% at 18% 82%, rgba(8, 47, 115, 0.34), transparent),
+    linear-gradient(165deg, rgba(2, 9, 24, 0.86) 0%, rgba(5, 20, 48, 0.78) 50%, rgba(2, 8, 21, 0.92) 100%);
 }
 
 .luminous-blue-bar {
   background:
-    radial-gradient(ellipse 60% 100% at 50% 0%, rgba(56, 189, 248, 0.22), transparent),
-    linear-gradient(90deg, #061D46 0%, #0B2F6B 50%, #061D46 100%);
-  border-color: rgba(125, 211, 252, 0.34);
-  box-shadow: 0 12px 36px -6px rgba(7, 34, 82, 0.55), inset 0 1px 0 rgba(186, 230, 253, 0.28);
+    linear-gradient(180deg, rgba(8, 28, 66, 0.86) 0%, rgba(3, 11, 29, 0.92) 100%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border-color: rgba(125, 211, 252, 0.28);
+  box-shadow:
+    0 16px 42px -8px rgba(1, 6, 18, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.16);
 }
 
-/* Rim-Lit Specular Sapphire Glassmorphism (Luminous Royal Blue Standard) */
+/* Deep Glossy Dark-Sapphire Liquid Glass (Obsidian Sapphire Lacquer + Specular Edge) */
 .rim-lit-capsule {
-  background: linear-gradient(155deg, rgba(14, 52, 112, 0.82) 0%, rgba(7, 29, 70, 0.9) 100%);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(125, 211, 252, 0.42);
+  background: linear-gradient(155deg, rgba(7, 25, 58, 0.84) 0%, rgba(3, 10, 26, 0.92) 100%);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgba(125, 211, 252, 0.32);
   box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 1px rgba(229, 193, 88, 0.22),
-    0 18px 44px -10px rgba(6, 26, 64, 0.65),
-    0 0 24px rgba(56, 189, 248, 0.16);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(229, 193, 88, 0.18),
+    0 20px 48px -10px rgba(1, 6, 18, 0.85);
 }
 
 .rim-lit-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, rgba(16, 60, 128, 0.8) 0%, rgba(8, 33, 78, 0.9) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(125, 211, 252, 0.38);
+  background: linear-gradient(160deg, rgba(8, 28, 66, 0.82) 0%, rgba(3, 11, 28, 0.92) 100%);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgba(125, 211, 252, 0.3);
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4),
-    inset 0 -1px 1px rgba(212, 175, 55, 0.2),
-    0 18px 40px -10px rgba(6, 26, 64, 0.65),
-    0 0 22px rgba(56, 189, 248, 0.14);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(212, 175, 55, 0.16),
+    0 22px 48px -10px rgba(1, 6, 18, 0.85);
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+/* Global Liquid-Glass Upgrade for Cards, Windows & Buttons across All Pages */
+.vision-liquid-universe .bg-white {
+  background: linear-gradient(165deg, rgba(248, 251, 255, 0.93) 0%, rgba(238, 245, 255, 0.89) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-color: rgba(125, 211, 252, 0.42);
+  box-shadow:
+    0 24px 55px -14px rgba(1, 6, 18, 0.78),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+
+button, a.rounded-xl, a.rounded-2xl, a.rounded-full {
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes harborDrift {
+  0%, 100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.animate-harborDrift {
+  animation: harborDrift 32s ease-in-out infinite;
 }
 
 .rim-lit-card::before {

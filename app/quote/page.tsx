@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useTranslation } from '@/lib/i18n';
+import CountryFlag from '@/components/ui/CountryFlag';
+import { ModernQuoteIcon } from '@/components/ui/ModernIcons';
 import {
   Calculator,
   Ship,
@@ -205,48 +207,46 @@ function QuoteFormContent() {
 
   return (
     <div className="max-w-3xl mx-auto px-3 sm:px-4 py-6 sm:py-8 pb-28 sm:pb-12">
-      {/* Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 mb-3 shadow-lg">
-          <Calculator className="w-6 h-6" />
+      {/* Glossy Liquid-Glass Header */}
+      <div className="rim-lit-capsule rounded-3xl p-6 sm:p-8 text-center mb-8 text-white">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold-400/15 border border-gold-400/40 mb-3 shadow-gold-glow">
+          <ModernQuoteIcon className="w-8 h-8" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-navy-950">
+        <h1 className="text-2xl sm:text-3xl font-black text-white">
           {tx('طلب عرض سعر شحن بحري رسمي', 'Request Official Maritime Freight Quote', '申请正式海运报价')}
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          {tx(
-            'من موانئ ومخازن الصين 🇨🇳 إلى موانئ مصر • السعودية • الإمارات',
-            'Direct from China Terminals 🇨🇳 to Egypt • Saudi Arabia • UAE Ports',
-            '中国仓库直发 🇨🇳 至埃及 • 沙特 • 阿联酋港口'
-          )}
+        <p className="text-xs sm:text-sm text-sky-100/90 mt-1.5 inline-flex items-center justify-center gap-1.5 flex-wrap">
+          <span>{tx('من موانئ ومخازن الصين', 'Direct from China Terminals', '中国仓库直发')}</span>
+          <CountryFlag code="CN" />
+          <span>{tx('إلى موانئ مصر • السعودية • الإمارات', 'to Egypt • Saudi Arabia • UAE Ports', '至埃及 • 沙特 • 阿联酋港口')}</span>
         </p>
       </div>
 
       {/* Stepper indicator */}
       {step < 3 && (
-        <div className="flex items-center justify-between mb-8 max-w-sm mx-auto px-4">
-          <div className="flex flex-col items-center gap-1">
+        <div className="rim-lit-capsule rounded-full py-3 px-6 flex items-center justify-between mb-8 max-w-md mx-auto">
+          <div className="flex items-center gap-2">
             <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ltr-num ${
-                step >= 1 ? 'bg-gold-500 text-navy-950' : 'bg-slate-200 text-slate-500'
+              className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ltr-num ${
+                step >= 1 ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 shadow' : 'bg-white/10 text-slate-300'
               }`}
             >
               1
             </div>
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-bold text-white">
               {tx('بيانات العميل', 'Client Info', '客户信息')}
             </span>
           </div>
-          <div className={`flex-1 h-1 mx-2 ${step >= 2 ? 'bg-gold-500' : 'bg-slate-200'}`}></div>
-          <div className="flex flex-col items-center gap-1">
+          <div className={`flex-1 h-0.5 mx-3 ${step >= 2 ? 'bg-gold-400' : 'bg-white/20'}`}></div>
+          <div className="flex items-center gap-2">
             <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm ltr-num ${
-                step >= 2 ? 'bg-gold-500 text-navy-950' : 'bg-slate-200 text-slate-500'
+              className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs ltr-num ${
+                step >= 2 ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 shadow' : 'bg-white/10 text-slate-300'
               }`}
             >
               2
             </div>
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-bold text-white">
               {tx('المورد والبضاعة', 'Cargo & 3D Load', '货物与3D装柜')}
             </span>
           </div>

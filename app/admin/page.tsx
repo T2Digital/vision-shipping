@@ -713,14 +713,14 @@ export default function EnterpriseAdminERP() {
     orders.filter((o) => !o.linkedShipmentId).reduce((a, o) => a + (o.paidAmountUSD || 0), 0);
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-900">
+    <div className="min-h-screen flex bg-slate-100/92 backdrop-blur-md text-slate-900">
       {/* ========================================================================= */}
-      {/* 🧭 DEDICATED ADMIN ERP SIDEBAR */}
+      {/* 🧭 DEDICATED ADMIN ERP SIDEBAR (Glossy Dark-Sapphire Glass) */}
       {/* ========================================================================= */}
       <aside
         className={`fixed inset-y-0 ${
           isRTL ? 'right-0 border-l' : 'left-0 border-r'
-        } z-50 w-72 bg-navy-950 text-white border-navy-800 flex flex-col justify-between transition-transform duration-300 lg:static lg:translate-x-0 ${
+        } z-50 w-72 luminous-blue-bar text-white border-sky-400/25 flex flex-col justify-between transition-transform duration-300 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : isRTL ? 'translate-x-full' : '-translate-x-full'
         }`}
       >

@@ -24,6 +24,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import TouchStageCarousel from '@/components/futuristic/TouchStageCarousel';
 import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabelModal';
 import { localizeLogisticsText } from '@/lib/three-cleanup';
+import { ModernRadarTrackIcon } from '@/components/ui/ModernIcons';
 
 const MapLibreMaritimeGlobe = dynamic(
   () => import('@/components/futuristic/MapLibreMaritimeGlobe'),
@@ -171,36 +172,39 @@ function TrackContent() {
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-28 sm:pb-12">
-      {/* Search Header */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+      {/* Glossy Liquid-Glass Satellite Search Header */}
+      <div className="rim-lit-capsule rounded-3xl p-6 sm:p-8 text-white">
         <div className="text-center max-w-xl mx-auto mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 mb-3 shadow-md">
-            <Search className="w-6 h-6" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-400/15 border border-sky-400/40 mb-3 shadow-lg">
+            <ModernRadarTrackIcon className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-navy-950">{t('trackPageTitle')}</h1>
-          <p className="text-sm text-slate-500 mt-1">{t('trackPageSub')}</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-white">{t('trackPageTitle')}</h1>
+          <p className="text-xs sm:text-sm text-sky-100/85 mt-1">{t('trackPageSub')}</p>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="flex gap-2 max-w-lg mx-auto">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex items-center rounded-full bg-white/95 p-1.5 max-w-lg mx-auto shadow-[0_14px_38px_rgba(1,6,18,0.65)]"
+        >
           <input
             type="text"
             dir="ltr"
             placeholder={t('trackInputPlaceholder')}
             value={trackingInput}
             onChange={(e) => setTrackingInput(e.target.value)}
-            className="flex-1 p-3.5 border-2 border-slate-200 focus:border-gold-500 rounded-2xl outline-none font-bold text-navy-950 bg-slate-50 text-sm uppercase placeholder:normal-case"
+            className="flex-1 py-2.5 px-4 bg-transparent outline-none font-black text-navy-950 text-sm uppercase placeholder:normal-case"
           />
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-3.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold rounded-2xl transition shadow-lg shrink-0 text-sm flex items-center gap-2"
+            className="px-6 py-3 bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black rounded-full transition shadow-lg shrink-0 text-xs sm:text-sm flex items-center gap-2"
           >
-            {loading ? <span className="animate-spin">⌛</span> : <Search className="w-4 h-4" />}
+            {loading ? <span className="animate-spin">⌛</span> : <Search className="w-4 h-4 stroke-[2.6]" />}
             <span>{t('searchBtnText')}</span>
           </button>
         </form>
 
-        <div className="flex items-center justify-center gap-2 mt-3 text-xs text-slate-400">
+        <div className="flex items-center justify-center gap-2 mt-3.5 text-xs text-sky-200">
           <span>{tx('أرقام جاهزة للتجربة:', 'Live Demo Shipments:', '示例运单:')}</span>
           <button
             type="button"
@@ -208,18 +212,17 @@ function TrackContent() {
               setTrackingInput('VS-2026-1001');
               fetchTracking('VS-2026-1001');
             }}
-            className="text-gold-600 hover:underline font-mono font-bold ltr-num"
+            className="px-3 py-0.5 rounded-full bg-white/10 hover:bg-gold-400 hover:text-navy-950 text-gold-300 font-mono font-bold transition ltr-num"
           >
             VS-2026-1001
           </button>
-          <span>•</span>
           <button
             type="button"
             onClick={() => {
               setTrackingInput('VS-2026-1002');
               fetchTracking('VS-2026-1002');
             }}
-            className="text-gold-600 hover:underline font-mono font-bold ltr-num"
+            className="px-3 py-0.5 rounded-full bg-white/10 hover:bg-emerald-400 hover:text-navy-950 text-emerald-300 font-mono font-bold transition ltr-num"
           >
             VS-2026-1002
           </button>

@@ -27,6 +27,13 @@ import ProductCard3D from '@/components/three/ProductCard3D';
 import { localizeLogisticsText } from '@/lib/three-cleanup';
 import CountryFlag from '@/components/ui/CountryFlag';
 import CarrierPartnersStrip from '@/components/cinematic/CarrierPartnersStrip';
+import {
+  ModernSpeedBoltIcon,
+  ModernCustomsShieldIcon,
+  ModernIsoCube3DIcon,
+  ModernConcierge24Icon,
+  ModernGantryCraneIcon,
+} from '@/components/ui/ModernIcons';
 import { motion } from 'framer-motion';
 
 // Progressive lazy loading of WebGL 3D engines so First Contentful Paint stays instant
@@ -143,7 +150,7 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 🌐 ACT 0: ROYAL MARITIME CINEMATIC HERO + LIVE 3D TEXTURED EARTH + TRUST  */}
       {/* ========================================================================= */}
-      <section className="relative overflow-hidden aurora-hero-bg text-white pt-6 pb-12 sm:pt-9 sm:pb-16 border-b border-sky-400/20">
+      <section className="relative overflow-hidden text-white pt-6 pb-12 sm:pt-9 sm:pb-16 border-b border-sky-400/20">
         {/* Photorealistic Nano Banana Panoramic Underlay (Smooth Cross-Fade between Freight Harbor & Smart Factory!) */}
         <div
           className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
@@ -364,11 +371,11 @@ export default function HomePage() {
                 </>
               )}
 
-              {/* 4 Rim-Lit Specular Glass Feature Cards */}
+              {/* 4 Rim-Lit Specular Glass Feature Cards with Bespoke Modern 3D Duotone Icons */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-                <Link href="/quote" className="rim-lit-card rounded-2xl p-4 text-center group block">
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-gold-400/15 border border-gold-400/35 flex items-center justify-center text-gold-400 mb-2 shadow-[0_0_18px_rgba(251,191,36,0.3)] group-hover:scale-110 transition-transform">
-                    <Zap className="w-5 h-5" />
+                <Link href="/quote" className="rim-lit-card rounded-3xl p-4 text-center group block">
+                  <div className="w-11 h-11 mx-auto rounded-2xl bg-gold-400/10 border border-gold-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(251,191,36,0.28)] group-hover:scale-110 transition-transform">
+                    <ModernSpeedBoltIcon className="w-6 h-6" />
                   </div>
                   <div className="text-xs sm:text-sm font-black text-white">
                     {tx('سرعة في التسعير', 'Instant Quoting', '极速报价')}
@@ -378,9 +385,9 @@ export default function HomePage() {
                   </div>
                 </Link>
 
-                <Link href="/market" className="rim-lit-card rounded-2xl p-4 text-center group block">
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-emerald-400/15 border border-emerald-400/35 flex items-center justify-center text-emerald-400 mb-2 shadow-[0_0_18px_rgba(52,211,153,0.3)] group-hover:scale-110 transition-transform">
-                    <ShieldCheck className="w-5 h-5" />
+                <Link href="/market" className="rim-lit-card rounded-3xl p-4 text-center group block">
+                  <div className="w-11 h-11 mx-auto rounded-2xl bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(52,211,153,0.28)] group-hover:scale-110 transition-transform">
+                    <ModernCustomsShieldIcon className="w-6 h-6" />
                   </div>
                   <div className="text-xs sm:text-sm font-black text-white">
                     {tx('شحن وتوريد آمن', 'Verified & Insured', '安全验货保障')}
@@ -390,15 +397,15 @@ export default function HomePage() {
                   </div>
                 </Link>
 
-                <Link href="/track" className="rim-lit-card rounded-2xl p-4 text-center group block">
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-sky-400/15 border border-sky-400/35 flex items-center justify-center text-sky-400 mb-2 shadow-[0_0_18px_rgba(56,189,248,0.35)] group-hover:scale-110 transition-transform">
-                    <Box className="w-5 h-5" />
+                <Link href="/track" className="rim-lit-card rounded-3xl p-4 text-center group block">
+                  <div className="w-11 h-11 mx-auto rounded-2xl bg-sky-400/10 border border-sky-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(56,189,248,0.32)] group-hover:scale-110 transition-transform">
+                    <ModernIsoCube3DIcon className="w-6 h-6" />
                   </div>
                   <div className="text-xs sm:text-sm font-black text-white">
                     {tx('شحن وتتبع 3D', '3D Live Tracking', '3D全景追踪')}
                   </div>
                   <div className="text-[10px] text-slate-300 mt-0.5">
-                    {tx('متابعة واقعية لـ 11 مرحلة', '11 GIS Milestones', '11节点实时雷达')}
+                    {tx('قمر صناعي لـ 11 مرحلة', '11 Satellite Stages', '11节点卫星雷达')}
                   </div>
                 </Link>
 
@@ -406,10 +413,10 @@ export default function HomePage() {
                   href="https://wa.me/201000000001"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rim-lit-card rounded-2xl p-4 text-center group block"
+                  className="rim-lit-card rounded-3xl p-4 text-center group block"
                 >
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-gold-400 mb-2 shadow-[0_0_18px_rgba(245,158,11,0.3)] group-hover:scale-110 transition-transform">
-                    <Headphones className="w-5 h-5" />
+                  <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-400/10 border border-amber-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(245,158,11,0.28)] group-hover:scale-110 transition-transform">
+                    <ModernConcierge24Icon className="w-6 h-6" />
                   </div>
                   <div className="text-xs sm:text-sm font-black text-white font-mono ltr-num">24/7</div>
                   <div className="text-[10px] text-slate-300 mt-0.5">
@@ -442,25 +449,25 @@ export default function HomePage() {
       <div id="cinematic-3d-journey" className="space-y-4 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <span className="text-xs font-black text-amber-600 flex items-center gap-1.5">
-              <Film className="w-4 h-4 text-gold-500" />
+            <span className="text-xs font-black text-gold-300 flex items-center gap-1.5">
+              <ModernGantryCraneIcon className="w-4 h-4" />
               {tx(
-                'تجربة الشحن السينمائية التفاعلية 3D • تحكّم بالـ Scroll أو بالماوس 360°',
-                'Interactive 5-Act 3D Maritime Journey • Scroll-Driven + Free 3D Orbit'
+                'محاكاة الميناء وتعبئة الحاويات 3D • متزامنة مع الـ Scroll أو بالتحكم الحر 360°',
+                'Interactive 3D Harbor & Container Stuffing • Scroll-Driven + Free 360° Orbit'
               )}
             </span>
-            <h2 className="text-xl sm:text-3xl font-black text-navy-950 mt-1">
+            <h2 className="text-xl sm:text-3xl font-black text-white drop-shadow mt-1">
               {tx(
-                'عيش رحلة شحنتك: من رافعات ميناء الصين وحتى شاحنة باب مخزنك',
-                'Experience Your Cargo Journey: From China Gantry Cranes to Your Doorstep'
+                'شاهد رافعات الميناء ترصّ حاوياتك على السفينة وحتى شاحنة مخزنك',
+                'Watch Port Gantry Cranes Load Your Containers & Dispatch Your Truck'
               )}
             </h2>
           </div>
           <Link
             href="/track?number=VS-2026-1001"
-            className="py-2.5 px-5 rounded-2xl bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs shadow-md transition inline-flex items-center gap-2 self-start sm:self-auto"
+            className="py-2.5 px-5 rounded-full rim-lit-capsule text-gold-300 hover:border-gold-400 font-black text-xs shadow-lg transition inline-flex items-center gap-2 self-start sm:self-auto"
           >
-            <span>{tx('افتح رادار التتبع الفعلي للشحنات', 'Open Full GIS Tracking Radar')}</span>
+            <span>{tx('افتح رادار القمر الصناعي للشحنات', 'Open Live Satellite Radar')}</span>
             <DirArrow className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -477,8 +484,8 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-black text-emerald-600 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-gold-500" />
+            <span className="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-gold-400" />
               <span>
                 {tx(
                   'منتجات الموردين المتعاقدين • متوفرة للتوريد إلى',
@@ -487,9 +494,9 @@ export default function HomePage() {
                 )}
               </span>
               <CountryFlag code={selectedCountry} />
-              <span>{hub.name}</span>
+              <span className="text-gold-300">{hub.name}</span>
             </span>
-            <h2 className="text-xl sm:text-3xl font-black text-navy-950 mt-1">
+            <h2 className="text-xl sm:text-3xl font-black text-white drop-shadow mt-1">
               {tx(
                 `أقوى فرص الاستيراد والتجارة الجاهزة بعملة (${hub.currency})`,
                 `Top Wholesale & Import Opportunities in ${hub.currency}`,
@@ -500,7 +507,7 @@ export default function HomePage() {
 
           <Link
             href="/market"
-            className="py-2.5 px-5 rounded-2xl bg-navy-950 hover:bg-navy-900 text-gold-400 font-black text-xs shadow-md transition inline-flex items-center gap-2 self-start sm:self-auto"
+            className="py-2.5 px-5 rounded-full bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black text-xs shadow-lg transition inline-flex items-center gap-2 self-start sm:self-auto"
           >
             <span>{tx('تصفح الكتالوج الكامل وسلة التوريد', 'Browse Full Factory Catalog', '浏览完整工厂目录')}</span>
             <DirArrow className="w-3.5 h-3.5" />
@@ -756,10 +763,10 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-7">
-          <span className="text-gold-600 font-bold text-xs uppercase tracking-wider block mb-1">
+          <span className="text-gold-300 font-bold text-xs uppercase tracking-wider block mb-1">
             {tx('شفافية مطلقة من المصدر للباب', 'END-TO-END TRANSPARENCY', '全程透明可视化')}
           </span>
-          <h2 className="text-xl sm:text-2xl font-black text-navy-950">
+          <h2 className="text-xl sm:text-2xl font-black text-white drop-shadow">
             {tx(
               '11 مرحلة موثقة بالصور والإشعارات التلقائية',
               '11 Documented Milestones with Automated Alerts',
@@ -768,7 +775,7 @@ export default function HomePage() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {SHIPPING_STAGES.map((s) => {
             const title = lang === 'en' ? s.titleEn : lang === 'zh' ? s.titleZh : s.titleAr;
             const desc =
@@ -779,14 +786,14 @@ export default function HomePage() {
                 whileHover={{ y: -4, scale: 1.01 }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => router.push('/track?number=VS-2026-1001')}
-                className="cursor-pointer bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3 hover:border-gold-500/70 hover:shadow-lg transition"
+                className="cursor-pointer rim-lit-card p-4 rounded-2xl flex items-start gap-3.5 transition"
               >
-                <div className="w-8 h-8 rounded-xl bg-navy-950 text-gold-400 font-black flex items-center justify-center shrink-0 text-xs ltr-num">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400/25 to-amber-500/10 border border-gold-400/45 text-gold-300 font-black flex items-center justify-center shrink-0 text-xs ltr-num shadow-[0_0_16px_rgba(251,191,36,0.2)]">
                   {s.index}
                 </div>
                 <div className="text-start">
-                  <h4 className="text-xs sm:text-sm font-bold text-navy-950">{title}</h4>
-                  <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{desc}</p>
+                  <h4 className="text-xs sm:text-sm font-black text-white">{title}</h4>
+                  <p className="text-[11px] text-slate-300 mt-0.5 line-clamp-2">{desc}</p>
                 </div>
               </motion.div>
             );

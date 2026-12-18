@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PWAInstallBanner from '@/components/PWAInstallBanner';
 import { ToastProvider } from '@/components/ui/ToastProvider';
+import LiveMaritimeBackdrop from '@/components/ui/LiveMaritimeBackdrop';
 
 export default function ClientAppWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -24,15 +25,16 @@ export default function ClientAppWrapper({ children }: { children: React.ReactNo
   return (
     <I18nProvider>
       <ToastProvider>
+        <LiveMaritimeBackdrop />
         {isAdminRoute ? (
-          <main className="min-h-screen bg-slate-100">{children}</main>
+          <main className="min-h-screen relative z-10">{children}</main>
         ) : (
-          <>
+          <div className="vision-liquid-universe min-h-screen flex flex-col relative z-10">
             <PWAInstallBanner />
             <Navbar />
             <main className="flex-1 pb-24 md:pb-0">{children}</main>
             <Footer />
-          </>
+          </div>
         )}
       </ToastProvider>
     </I18nProvider>

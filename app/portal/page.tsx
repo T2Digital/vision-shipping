@@ -323,7 +323,7 @@ export default function ClientPortalPage() {
       {/* ========================================================================= */}
       {/* 🚢 Merchant Executive Header with Unique China Shipping Mark */}
       {/* ========================================================================= */}
-      <div className="aurora-hero-bg text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-navy-800 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div className="rim-lit-capsule text-white rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-gold-400 text-xs font-bold">
             <ShieldCheck className="w-4 h-4" />
