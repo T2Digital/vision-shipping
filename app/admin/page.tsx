@@ -48,6 +48,8 @@ import { evaluateStageGovernance } from '@/lib/governance';
 import CommandPalette from '@/components/futuristic/CommandPalette';
 import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabelModal';
 import CountryFlag from '@/components/ui/CountryFlag';
+import AdminSidebar from '@/components/admin/AdminSidebar';
+import AdminOverviewModule from '@/components/admin/AdminOverviewModule';
 
 const WarehouseScannerHUD = dynamic(
   () => import('@/components/futuristic/WarehouseScannerHUD'),
@@ -715,110 +717,18 @@ export default function EnterpriseAdminERP() {
 
   return (
     <div className="min-h-screen flex bg-slate-100/92 backdrop-blur-md text-slate-900">
-      {/* ========================================================================= */}
-      {/* 🧭 DEDICATED ADMIN ERP SIDEBAR (Glossy Dark-Sapphire Glass) */}
-      {/* ========================================================================= */}
-      <aside
-        className={`fixed inset-y-0 ${
-          isRTL ? 'right-0 border-l' : 'left-0 border-r'
-        } z-50 w-72 luminous-blue-bar text-white border-sky-400/25 flex flex-col justify-between transition-transform duration-300 lg:static lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : isRTL ? 'translate-x-full' : '-translate-x-full'
-        }`}
-      >
-        <div className="p-5 space-y-6 overflow-y-auto">
-          {/* Brand Logo */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3" dir="ltr">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-amber-600 text-navy-950 flex items-center justify-center shadow-lg">
-                <Ship className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="font-black text-base tracking-tight">
-                  VISION <span className="text-gold-400">ERP</span>
-                </div>
-                <span className="text-[10px] text-slate-400 block">
-                  {tx('نظام القيادة والتشغيل الموحد', 'Enterprise Command Suite')}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-slate-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Authenticated Staff Card */}
-          <div className="p-3.5 rounded-2xl bg-navy-900 border border-navy-800 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-white truncate">{currentUser?.name || 'جاري التحقق...'}</span>
-              <span className="px-2 py-0.5 rounded-md bg-gold-500 text-navy-950 text-[9px] font-black">
-                {role}
-              </span>
-            </div>
-            <div className="text-[10px] font-mono text-slate-400 truncate">{currentUser?.email}</div>
-          </div>
-
-          {/* Navigation Modules */}
-          <nav className="space-y-1.5">
-            {navModules.map((mod) => {
-              const Icon = mod.icon;
-              const active = activeModule === mod.id;
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveModule(mod.id);
-                    setSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-start transition-all ${
-                    active
-                      ? 'bg-gradient-to-r from-gold-500 to-amber-400 text-navy-950 font-black shadow-lg'
-                      : 'text-slate-300 hover:bg-navy-900 hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 text-start">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-navy-950' : 'text-gold-400'}`} />
-                    <span className="leading-snug">{mod.label}</span>
-                  </div>
-                  {mod.badge !== undefined && mod.badge > 0 && (
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-black ${
-                        active ? 'bg-navy-950 text-gold-400' : 'bg-navy-800 text-gold-400'
-                      }`}
-                    >
-                      {mod.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-navy-800 space-y-2">
-          <Link
-            href="/"
-            target="_blank"
-            className="w-full py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-300 text-xs font-bold flex items-center justify-between transition"
-          >
-            <span>{tx('معاينة واجهة المنصة', 'Open Public Storefront')}</span>
-            <ExternalLink className="w-3.5 h-3.5 text-gold-400" />
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full py-2.5 px-3 rounded-xl bg-red-950/50 hover:bg-red-900/60 text-red-300 text-xs font-bold flex items-center justify-center gap-2 transition"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>{tx('تسجيل الخروج الآمن', 'Sign Out')}</span>
-          </button>
-        </div>
-      </aside>
+      {/* Modular RBAC-Aware ERP Sidebar */}
+      <AdminSidebar
+        isRTL={isRTL}
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        currentUser={currentUser}
+        role={role}
+        navModules={navModules}
+        activeModule={activeModule}
+        onSelectModule={setActiveModule}
+        onLogout={handleLogout}
+      />
 
       {/* ========================================================================= */}
       {/* 🖥️ MAIN ERP WORKSPACE */}
@@ -936,128 +846,19 @@ export default function EnterpriseAdminERP() {
           {/* MODULE 1: OVERVIEW & ANALYTICS */}
           {/* ===================================================================== */}
           {activeModule === 'overview' && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-white drop-shadow">
-                    {tx('مركز المؤشرات والتقارير التنفيذية', 'Executive Analytics & Operations Overview')}
-                  </h1>
-                  <p className="text-xs text-sky-200/85 mt-0.5">
-                    {tx(
-                      'متابعة حية للشحن البحري، متجر المصانع الإقليمي، والتدفقات المالية',
-                      'Real-time telemetry across sea freight, regional factory marketplace, and revenue'
-                    )}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleExportCSV}
-                  className="py-2.5 px-5 rounded-xl rim-lit-capsule hover:border-gold-400 text-gold-300 font-black text-xs shadow flex items-center gap-2 self-start"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{tx('تصدير التقرير الشامل Excel / CSV', 'Export Master CSV Report')}</span>
-                </button>
-              </div>
-
-              {/* KPI Grid with Shimmer Skeleton to eliminate initial $0 flash */}
-              {loading && shipments.length === 0 ? (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-28 rounded-3xl skeleton-shimmer border border-slate-200" />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
-                    <span className="text-xs text-sky-200/80 font-bold block">
-                      {tx('إجمالي حجم الأعمال', 'Total Gross Volume')}
-                    </span>
-                    <div className="text-2xl font-black text-gold-300 font-mono ltr-num block">
-                      ${totalRevenueUSD.toLocaleString()}
-                    </div>
-                    <span className="text-[11px] text-emerald-300 font-bold block">
-                      {tx('محصّل:', 'Collected:')} <span className="ltr-num">${totalCollectedUSD.toLocaleString()}</span>
-                    </span>
-                  </div>
-
-                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
-                    <span className="text-xs text-sky-200/80 font-bold block">
-                      {tx('الشحنات البحرية النشطة', 'Active Sea Shipments')}
-                    </span>
-                    <div className="text-2xl font-black text-white ltr-num block">{shipments.length}</div>
-                    <span className="text-[11px] text-sky-300 font-bold block">
-                      {containers.length} {tx('حاويات أم مجمعة', 'LCL Master Containers')}
-                    </span>
-                  </div>
-
-                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
-                    <span className="text-xs text-sky-200/80 font-bold block">
-                      {tx('طلبات متجر الموردين', 'Marketplace Orders')}
-                    </span>
-                    <div className="text-2xl font-black text-white ltr-num block">{orders.length}</div>
-                    <span className="text-[11px] text-gold-300 font-bold block">
-                      {products.length} {tx('منتج في 3 دول', 'Products across 3 countries')}
-                    </span>
-                  </div>
-
-                  <div className="rim-lit-card p-5 rounded-3xl space-y-1">
-                    <span className="text-xs text-sky-200/80 font-bold block">
-                      {tx('طلبات تسعير قيد الانتظار', 'Pending Quote Requests')}
-                    </span>
-                    <div className="text-2xl font-black text-amber-400 ltr-num block">
-                      {quotes.filter((q) => q.status === 'PENDING').length}
-                    </div>
-                    <span className="text-[11px] text-slate-300 font-bold block">
-                      {tx('إجمالي العروض:', 'Total Quotes:')} {quotes.length}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Regional Market Breakdown (Egypt, Saudi Arabia, UAE) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {(
-                  [
-                    { code: 'EG', flag: '🇪🇬', name: tx('سوق مصر (EGP)', 'Egypt Market (EGP)'), rate: settings.rate_usd_to_egp || '50.25' },
-                    { code: 'SA', flag: '🇸🇦', name: tx('سوق السعودية (SAR)', 'Saudi Market (SAR)'), rate: settings.rate_usd_to_sar || '3.75' },
-                    { code: 'AE', flag: '🇦🇪', name: tx('سوق الإمارات (AED)', 'UAE Market (AED)'), rate: settings.rate_usd_to_aed || '3.67' },
-                  ] as const
-                ).map((reg) => {
-                  const regShipments = shipments.filter((s) => (s.destinationCountry || 'EG') === reg.code).length;
-                  const regOrders = orders.filter((o) => o.countryCode === reg.code).length;
-                  const regCouriers = couriers.filter((c) => c.countryCode === reg.code).length;
-                  return (
-                    <div key={reg.code} className="rim-lit-card text-white p-5 rounded-3xl space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-black text-sm flex items-center gap-2">
-                          <CountryFlag code={reg.code} className="w-5 h-3.5" /> {reg.name}
-                        </span>
-                        <span className="text-[11px] font-mono text-gold-400 ltr-num whitespace-nowrap">
-                          $1 = {reg.rate}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
-                        <div className="bg-navy-900 p-2 rounded-xl">
-                          <strong className="block text-gold-400 text-base ltr-num">{regShipments}</strong>
-                          <span className="text-[10px] text-slate-400">{tx('شحنات', 'Shipments')}</span>
-                        </div>
-                        <div className="bg-navy-900 p-2 rounded-xl">
-                          <strong className="block text-emerald-400 text-base ltr-num">{regOrders}</strong>
-                          <span className="text-[10px] text-slate-400">{tx('طلبات متجر', 'Orders')}</span>
-                        </div>
-                        <div className="bg-navy-900 p-2 rounded-xl">
-                          <strong className="block text-sky-400 text-base ltr-num">{regCouriers}</strong>
-                          <span className="text-[10px] text-slate-400">{tx('شركات توصيل', 'Couriers')}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Interactive Recharts Executive BI Analytics */}
-              <AdminAnalyticsCharts shipments={shipments} orders={orders} />
-            </div>
+            <AdminOverviewModule
+              loading={loading}
+              shipments={shipments}
+              orders={orders}
+              quotes={quotes}
+              containers={containers}
+              products={products}
+              couriers={couriers}
+              settings={settings}
+              totalRevenueUSD={totalRevenueUSD}
+              totalCollectedUSD={totalCollectedUSD}
+              onExportCSV={handleExportCSV}
+            />
           )}
 
           {/* ===================================================================== */}
