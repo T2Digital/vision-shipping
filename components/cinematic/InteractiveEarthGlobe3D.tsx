@@ -552,26 +552,57 @@ export default function InteractiveEarthGlobe3D({
   };
 
   // Sync live satellite camera automatically when driven by the Unified Hero 5-Stage Voyage!
+  // Uses stable overview zoom during Stage 3 so Esri satellite tiles stay 100% crisp with ZERO aborted blank frames!
   useEffect(() => {
     if (!externalStage || !mapRef.current) return;
     if (externalStage === 1 || externalStage === 2) {
-      flySatelliteToChinaPort();
+      setSailing(false);
+      const orig = CHINA_ORIGINS[selectedOrigin];
+      setViewCamera('CHINA_SAT');
+      progressRef.current = externalStage === 1 ? 0.01 : 0.04;
+      setVoyageProgress(progressRef.current);
+      mapRef.current.flyTo({
+        center: [orig.lng, orig.lat],
+        zoom: 12.2,
+        pitch: 42,
+        bearing: 12,
+        duration: 1100,
+      });
     } else if (externalStage === 3) {
+      setSailing(false);
       setViewCamera('GLOBE');
-      progressRef.current = 0.04;
-      setVoyageProgress(0.04);
-      setSailing(true);
+      progressRef.current = 0.52;
+      setVoyageProgress(0.52);
+      mapRef.current.flyTo({
+        center: [75.0, 21.5],
+        zoom: 1.72,
+        pitch: 18,
+        bearing: 0,
+        duration: 1100,
+      });
     } else if (externalStage === 4 || externalStage === 5) {
-      flySatelliteToDestPort();
+      setSailing(false);
+      const dest = DEST_VOYAGES[selectedCountry];
+      setViewCamera('DEST_SAT');
+      progressRef.current = externalStage === 4 ? 0.96 : 1.0;
+      setVoyageProgress(progressRef.current);
+      mapRef.current.flyTo({
+        center: [dest.lng, dest.lat],
+        zoom: 12.2,
+        pitch: 42,
+        bearing: -12,
+        duration: 1100,
+      });
     }
-  }, [externalStage, selectedCountry]);
+  }, [externalStage, selectedCountry, selectedOrigin]);
 
   const origMeta = CHINA_ORIGINS[selectedOrigin];
   const destMeta = DEST_VOYAGES[selectedCountry];
 
   return (
     <div className="relative w-full flex flex-col items-center space-y-2.5 select-none">
-      {/* Top Bar: "Sail Vessel to Egypt/Saudi/UAE" CTA + Live Satellite Port Zoom Pills */}
+      {/* Top Bar: hidden when embedded inside UnifiedHeroStage to eliminate duplicate controls! */}
+      {!embedded && (
       <div className="relative z-20 w-full flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
@@ -635,12 +666,13 @@ export default function InteractiveEarthGlobe3D({
           </button>
         </div>
       </div>
+      )}
 
       {/* Main Hero 3D Spherical Live Satellite Globe Viewport */}
       <div
         className={`relative w-full transition-all duration-300 rounded-[26px] sm:rounded-[30px] overflow-hidden border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#020817] ${
           embedded
-            ? 'h-[360px] sm:h-[440px] lg:h-[490px]'
+            ? 'h-[430px] sm:h-[470px]'
             : expandedInHero
             ? 'h-[470px] sm:h-[540px]'
             : 'h-[340px] sm:h-[400px]'
@@ -754,7 +786,8 @@ export default function InteractiveEarthGlobe3D({
         </div>
       </div>
 
-      {/* Destination Country Switcher Chips below Hero Globe */}
+      {/* Destination Country Switcher Chips below Hero Globe (hidden when embedded in UnifiedHeroStage) */}
+      {!embedded && (
       <div className="relative z-20 flex flex-wrap items-center justify-center gap-2">
         <div className="rim-lit-capsule p-1 rounded-full flex items-center gap-1.5 shadow-2xl">
           {(
@@ -794,6 +827,7 @@ export default function InteractiveEarthGlobe3D({
           </span>
         </span>
       </div>
+      )}
     </div>
   );
 }

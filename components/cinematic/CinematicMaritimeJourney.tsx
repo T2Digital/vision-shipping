@@ -1582,21 +1582,21 @@ export default function CinematicMaritimeJourney({
   };
 
   const innerFrame = (
-    <div className={`relative ${embedded ? 'h-[360px] sm:h-[440px] lg:h-[490px] rounded-[26px] sm:rounded-[30px]' : 'flex-1 rounded-[32px]'} overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]`}>
-          {/* Top Bar: Scroll Sync vs Free 3D Orbit + Destination Port + Live DB Shipments */}
+    <div className={`relative ${embedded ? 'h-[430px] sm:h-[470px] rounded-[26px] sm:rounded-[30px]' : 'flex-1 rounded-[32px]'} overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]`}>
+          {/* Top Bar: compact clean pill when embedded, full bar when standalone */}
           <div className="absolute top-3.5 inset-x-3.5 sm:top-4 sm:inset-x-5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
             <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1 shadow-2xl">
               <button
                 type="button"
                 onClick={() => setMode('SCROLL')}
-                className={`px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-black transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all flex items-center gap-1.5 ${
                   mode === 'SCROLL'
                     ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 shadow-md'
                     : 'text-slate-200 hover:text-white'
                 }`}
               >
                 <Film className="w-3.5 h-3.5" />
-                <span>{tx('تعبئة الحاويات بالـ Scroll', 'Scroll Container Stuffing')}</span>
+                <span>{embedded ? tx('عرض تلقائي 3D', 'Auto Camera') : tx('تعبئة الحاويات بالـ Scroll', 'Scroll Container Stuffing')}</span>
               </button>
 
               <button
@@ -1614,6 +1614,7 @@ export default function CinematicMaritimeJourney({
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2 flex-wrap">
+              {!embedded && (
               <div className="hidden md:flex items-center gap-1 rim-lit-capsule p-1 rounded-full">
                 {(['EG', 'SA', 'AE'] as const).map((code) => (
                   <button
@@ -1637,6 +1638,7 @@ export default function CinematicMaritimeJourney({
                   </button>
                 ))}
               </div>
+              )}
 
               <button
                 type="button"
@@ -1664,25 +1666,28 @@ export default function CinematicMaritimeJourney({
             </div>
           )}
 
-          {/* Bottom 5-Stage Container Loading Story & Scrubber */}
-          <div className="absolute bottom-3.5 inset-x-3.5 sm:bottom-4 sm:inset-x-5 z-20 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 pointer-events-none">
-            <div className="pointer-events-auto rim-lit-capsule rounded-3xl p-4 sm:p-5 max-w-xl space-y-1.5 text-white">
+          {/* Bottom Stage Caption (Compact & clean when embedded — hides duplicate 01..05 scrubber!) */}
+          <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 z-20 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 pointer-events-none">
+            <div className={`pointer-events-auto rim-lit-capsule rounded-2xl sm:rounded-3xl ${embedded ? 'px-4 py-2.5 max-w-md' : 'p-4 sm:p-5 max-w-xl'} space-y-1 text-white`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-black px-3 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 ltr-num">
+                <span className="text-[10px] font-mono font-black px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 ltr-num">
                   {currentActObj.badge}
                 </span>
+                {!embedded && (
                 <span className="text-[10px] text-sky-300 font-bold">
                   {mode === 'FREE_3D'
                     ? tx('اسحب بالماوس للدوران والتقريب 360° حول الرصيف والسفينة', 'Drag & Zoom 360° Around Cranes & Ship')
                     : tx('انزل بالـ Scroll لمشاهدة الرافعات ترصّ الحاويات وتبحر بالسفينة', 'Scroll to hoist containers & launch vessel')}
                 </span>
+                )}
               </div>
-              <h3 className="text-sm sm:text-lg font-black text-white leading-snug">
+              <h3 className={`${embedded ? 'text-xs sm:text-sm' : 'text-sm sm:text-lg'} font-black text-white leading-snug`}>
                 {currentActObj.title}
               </h3>
-              <p className="text-xs text-slate-200/90 leading-relaxed">{currentActObj.desc}</p>
+              {!embedded && <p className="text-xs text-slate-200/90 leading-relaxed">{currentActObj.desc}</p>}
             </div>
 
+            {!embedded && (
             <div className="pointer-events-auto rim-lit-capsule rounded-3xl p-3 space-y-2.5 lg:w-[440px] text-white">
               <div className="grid grid-cols-5 gap-1.5">
                 {acts.map((act) => {
@@ -1740,6 +1745,7 @@ export default function CinematicMaritimeJourney({
                 </span>
               </div>
             </div>
+            )}
           </div>
 
           {/* Real Operational DB Shipments Inspector */}
