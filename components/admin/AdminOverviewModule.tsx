@@ -5,6 +5,7 @@ import { Download, Satellite, Truck, CheckCircle2, Clock } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import CountryFlag from '@/components/ui/CountryFlag';
 import AdminAnalyticsCharts from '@/components/futuristic/AdminAnalyticsCharts';
+import AdminTariffBackupPanel from '@/components/admin/AdminTariffBackupPanel';
 
 interface AdminOverviewModuleProps {
   loading: boolean;
@@ -234,6 +235,9 @@ export default function AdminOverviewModule({
           </p>
         </div>
       </div>
+
+      {/* Live CBM Tariff Engine & Automated Cloud R2 Backup */}
+      <AdminTariffBackupPanel />
 
       {/* Interactive Recharts Executive BI Analytics */}
       <AdminAnalyticsCharts shipments={shipments} orders={orders} />

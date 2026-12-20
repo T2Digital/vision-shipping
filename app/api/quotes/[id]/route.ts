@@ -7,6 +7,39 @@ import { sendAutomatedWhatsApp } from '@/lib/whatsapp-baileys';
 
 export const dynamic = 'force-dynamic';
 
+export async function GET(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const { session, errorResponse } = requireAuth(request);
+    if (errorResponse || !session) return errorResponse!;
+
+    const key = decodeURIComponent(params.id || '').trim();
+    const quote = await prisma.quoteRequest.findFirst({
+      where: {
+        OR: [{ id: key }, { requestNumber: key }],
+      },
+      include: {
+        user: { select: { name: true, email: true, shippingMark: true } },
+        shipment: { select: { trackingNumber: true } },
+      },
+    });
+
+    if (!quote) {
+      return NextResponse.json({ success: false, error: 'عرض السعر غير موجود' }, { status: 404 });
+    }
+
+    if (session.role === 'CLIENT' && quote.userId && quote.userId !== session.id) {
+      return NextResponse.json({ success: false, error: 'غير مصرح لك بعرض هذا السعر' }, { status: 403 });
+    }
+
+    return NextResponse.json({ success: true, quote });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }

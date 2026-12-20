@@ -113,6 +113,15 @@ export default function AdminQuotesModule({
               <MessageSquare className="w-3.5 h-3.5" />
               <span>مراسلة واتساب مباشر</span>
             </a>
+
+            <a
+              href={`/quotes/${encodeURIComponent(q.id)}/print`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-2 px-4 rounded-xl rim-lit-capsule text-sky-100 hover:border-gold-400 font-bold text-xs"
+            >
+              طباعة عرض السعر PDF
+            </a>
           </div>
         </div>
       ))}

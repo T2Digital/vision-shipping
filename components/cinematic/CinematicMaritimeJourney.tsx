@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { disposeThreeScene, localizeLogisticsText } from '@/lib/three-cleanup';
+import { detectDeviceQualityTier, getTierRenderSettings } from '@/lib/device-tier';
 import CountryFlag, { FlagCode } from '@/components/ui/CountryFlag';
 
 interface CinematicMaritimeJourneyProps {
@@ -209,14 +210,15 @@ export default function CinematicMaritimeJourney({
     const container = canvasWrapRef.current;
     if (!container) return;
 
-    const isMobile = window.innerWidth < 768;
+    const qualityTier = detectDeviceQualityTier();
+    const tierCfg = getTierRenderSettings(qualityTier);
     const w = container.clientWidth || 1140;
     const h = container.clientHeight || 620;
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
+        antialias: tierCfg.antialias,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -225,7 +227,7 @@ export default function CinematicMaritimeJourney({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.3 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierCfg.maxPixelRatio));
     renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -285,7 +287,7 @@ export default function CinematicMaritimeJourney({
     scene.add(quayFloodLight2);
 
     // 2. Extended GLSL Luminous Ocean Water covering the Full 165-Unit China ➔ Strait ➔ MENA Voyage!
-    const waterGeo = new THREE.PlaneGeometry(280, 420, isMobile ? 56 : 120, isMobile ? 64 : 140);
+    const waterGeo = new THREE.PlaneGeometry(280, 420, tierCfg.waterSegX, tierCfg.waterSegZ);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.ShaderMaterial({
       transparent: true,
