@@ -263,10 +263,10 @@ export default function Navbar() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-              {/* Compact Language Switcher on Mobile/Tablet */}
+              {/* Language Switcher moved into Mobile Drawer to keep mobile top bar ultra-clean & calm */}
               <div
                 dir="ltr"
-                className="lg:hidden flex items-center bg-navy-900/90 border border-gold-500/25 rounded-xl p-0.5 text-[10px] font-bold"
+                className="hidden sm:flex lg:hidden items-center bg-navy-900/90 border border-gold-500/25 rounded-xl p-0.5 text-[10px] font-bold"
               >
                 <button
                   type="button"
@@ -344,7 +344,7 @@ export default function Navbar() {
 
               {/* Authenticated User Pill or Login CTA */}
               {currentUser ? (
-                <div className="flex items-center gap-1.5">
+                <div className="hidden sm:flex items-center gap-1.5">
                   <Link
                     href={isStaff ? '/admin' : '/portal'}
                     className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 bg-navy-900 hover:bg-navy-800 border border-gold-500/30 rounded-xl transition text-xs font-bold text-gold-300"
@@ -418,6 +418,39 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            {/* Mobile / Tablet Language & Quick Links inside Drawer */}
+            <div className="pt-3 mt-2 border-t border-sky-400/20 flex items-center justify-between gap-2">
+              <div dir="ltr" className="flex items-center gap-1 bg-navy-900 p-1 rounded-xl border border-gold-500/25 text-xs">
+                {(['ar', 'en', 'zh'] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => {
+                      setLang(code);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`px-3 py-1 rounded-lg font-bold transition ${
+                      lang === code ? 'bg-gold-400 text-navy-950 font-black' : 'text-slate-300'
+                    }`}
+                  >
+                    {code === 'ar' ? 'عربي' : code === 'en' ? 'EN' : '中文'}
+                  </button>
+                ))}
+              </div>
+              {currentUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-red-950/60 border border-red-400/30 text-red-200 text-xs font-bold flex items-center gap-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{tx('خروج', 'Logout')}</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
       </header>

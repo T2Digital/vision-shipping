@@ -241,7 +241,7 @@ export default function HomePage() {
                   </button>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-300/30 text-[11px] font-bold text-sky-100 backdrop-blur-md">
+                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-300/30 text-[11px] font-bold text-sky-100 backdrop-blur-md">
                   <span>{tx('خط مباشر:', 'Direct Line:')}</span>
                   <CountryFlag code="CN" />
                   <span>{isRTL ? '⬅' : '➔'}</span>
@@ -303,7 +303,7 @@ export default function HomePage() {
                       </button>
                     </form>
 
-                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3 text-[11px] text-slate-300">
+                    <div className="hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3 text-[11px] text-slate-300">
                       <span className="font-bold text-sky-200">{tx('أمثلة سريعة:', 'Live Demos:', '实时演示:')}</span>
                       <button
                         type="button"
@@ -371,9 +371,9 @@ export default function HomePage() {
                 </>
               )}
 
-              {/* 4 Rim-Lit Specular Glass Feature Cards with Bespoke Modern 3D Duotone Icons */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
-                <Link href="/quote" className="rim-lit-card rounded-3xl p-4 text-center group block">
+              {/* Calm Horizontal Snap Strip on Mobile (< sm); Full 4-Card Rim-Lit Grid on Desktop */}
+              <div className="flex sm:grid sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2 sm:pt-3 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-1 px-1">
+                <Link href="/quote" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
                   <div className="w-11 h-11 mx-auto rounded-2xl bg-gold-400/10 border border-gold-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(251,191,36,0.28)] group-hover:scale-110 transition-transform">
                     <ModernSpeedBoltIcon className="w-6 h-6" />
                   </div>
@@ -385,7 +385,7 @@ export default function HomePage() {
                   </div>
                 </Link>
 
-                <Link href="/market" className="rim-lit-card rounded-3xl p-4 text-center group block">
+                <Link href="/market" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
                   <div className="w-11 h-11 mx-auto rounded-2xl bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(52,211,153,0.28)] group-hover:scale-110 transition-transform">
                     <ModernCustomsShieldIcon className="w-6 h-6" />
                   </div>
@@ -397,7 +397,7 @@ export default function HomePage() {
                   </div>
                 </Link>
 
-                <Link href="/track" className="rim-lit-card rounded-3xl p-4 text-center group block">
+                <Link href="/track" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
                   <div className="w-11 h-11 mx-auto rounded-2xl bg-sky-400/10 border border-sky-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(56,189,248,0.32)] group-hover:scale-110 transition-transform">
                     <ModernIsoCube3DIcon className="w-6 h-6" />
                   </div>
@@ -413,7 +413,7 @@ export default function HomePage() {
                   href="https://wa.me/201000000001"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rim-lit-card rounded-3xl p-4 text-center group block"
+                  className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block"
                 >
                   <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-400/10 border border-amber-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(245,158,11,0.28)] group-hover:scale-110 transition-transform">
                     <ModernConcierge24Icon className="w-6 h-6" />

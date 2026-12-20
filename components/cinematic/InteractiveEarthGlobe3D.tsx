@@ -559,8 +559,8 @@ export default function InteractiveEarthGlobe3D({
           </span>
         </button>
 
-        {/* Direct Live Satellite Zoom Buttons (No Popup Modal — Smooth Zoom right inside the Hero 3D Globe!) */}
-        <div className="rim-lit-capsule p-1 rounded-full flex items-center gap-1 text-[10px] sm:text-[11px]">
+        {/* Direct Live Satellite Zoom Buttons (Compact & Desktop-first — mobile stays clean & calm!) */}
+        <div className="hidden sm:flex rim-lit-capsule p-1 rounded-full items-center gap-1 text-[10px] sm:text-[11px]">
           <button
             type="button"
             onClick={resetTo3DGlobeCorridor}
@@ -622,7 +622,7 @@ export default function InteractiveEarthGlobe3D({
             </span>
           </div>
 
-          <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1">
+          <div className="hidden sm:flex pointer-events-auto rim-lit-capsule p-1 rounded-full items-center gap-1">
             <button
               type="button"
               onClick={() => mapRef.current?.zoomIn({ duration: 350 })}
@@ -650,9 +650,9 @@ export default function InteractiveEarthGlobe3D({
           </div>
         </div>
 
-        {/* Bottom-Overlay Origin China Ports Strip inside the Globe Frame */}
-        <div className="absolute bottom-2.5 inset-x-2.5 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
-          <div className="pointer-events-auto rim-lit-capsule px-2 py-1 rounded-full flex items-center gap-1 text-[10px]">
+        {/* Bottom-Overlay Origin China Ports Strip inside the Globe Frame (Hidden on narrow mobile for clean touch globe!) */}
+        <div className="absolute bottom-2.5 inset-x-2.5 z-10 flex flex-wrap items-center justify-end sm:justify-between gap-1.5 pointer-events-none">
+          <div className="hidden sm:flex pointer-events-auto rim-lit-capsule px-2 py-1 rounded-full items-center gap-1 text-[10px]">
             <CountryFlag code="CN" className="ms-1" />
             {(['NINGBO', 'GUANGZHOU', 'SHENZHEN'] as const).map((cid) => {
               const active = selectedOrigin === cid;
@@ -712,7 +712,7 @@ export default function InteractiveEarthGlobe3D({
           })}
         </div>
 
-        <span className="px-3 py-1.5 rounded-full rim-lit-capsule text-[11px] font-bold text-sky-100 flex items-center gap-1.5">
+        <span className="hidden sm:flex px-3 py-1.5 rounded-full rim-lit-capsule text-[11px] font-bold text-sky-100 items-center gap-1.5">
           <Navigation className="w-3 h-3 text-gold-400" />
           <span>
             {lang === 'ar' ? origMeta.ar : origMeta.en} ➔{' '}

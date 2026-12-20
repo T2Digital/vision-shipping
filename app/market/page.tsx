@@ -433,11 +433,12 @@ export default function RegionalMarketplacePage() {
 
             <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
               {suppliers.map((sup) => (
-                <div
+                <Link
                   key={sup.id}
-                  className="p-2.5 rounded-2xl bg-navy-950/80 border border-navy-800 flex items-center justify-between gap-2 text-xs"
+                  href={`/market/supplier/${encodeURIComponent(sup.code)}`}
+                  className="p-2.5 rounded-2xl bg-navy-950/80 border border-navy-800 hover:border-gold-400/60 flex items-center justify-between gap-2 text-xs transition block"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-bold text-white line-clamp-1">
                       {lang === 'ar' ? sup.nameAr : sup.nameEn || sup.nameAr}
                     </div>
@@ -453,7 +454,7 @@ export default function RegionalMarketplacePage() {
                   <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-[10px] flex items-center gap-0.5 shrink-0 ltr-num">
                     <Star className="w-3 h-3 fill-gold-400 text-gold-400" /> {sup.rating}
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

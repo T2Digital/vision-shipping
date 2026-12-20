@@ -106,6 +106,17 @@ export default function Footer() {
                   </span>
                 </Link>
               </li>
+              <li className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-sky-200/85">
+                <Link href="/about" className="hover:text-gold-400 transition">{tx('من نحن', 'About')}</Link>
+                <span>•</span>
+                <Link href="/contact" className="hover:text-gold-400 transition">{tx('تواصل معنا', 'Contact')}</Link>
+                <span>•</span>
+                <Link href="/faq" className="hover:text-gold-400 transition">{tx('الأسئلة الشائعة', 'FAQ')}</Link>
+                <span>•</span>
+                <Link href="/terms" className="hover:text-gold-400 transition">{tx('الشروط', 'Terms')}</Link>
+                <span>•</span>
+                <Link href="/privacy" className="hover:text-gold-400 transition">{tx('الخصوصية', 'Privacy')}</Link>
+              </li>
             </ul>
           </div>
 

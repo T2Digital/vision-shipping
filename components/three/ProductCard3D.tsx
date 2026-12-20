@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ShieldCheck, ShoppingBag, Boxes, Zap, Ship, MapPin } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { localizeLogisticsText } from '@/lib/three-cleanup';
@@ -107,7 +108,7 @@ export default function ProductCard3D({
 
         <div>
           {/* Product Image & Floating 3D Badges */}
-          <div className="relative h-52 bg-navy-950 overflow-hidden">
+          <Link href={`/market/${encodeURIComponent(product.sku)}`} className="block relative h-52 bg-navy-950 overflow-hidden">
             <img
               src={imageUrl}
               alt={displayTitle}
@@ -154,15 +155,27 @@ export default function ProductCard3D({
                 </span>
               )}
             </div>
-          </div>
+          </Link>
 
           {/* Product Details */}
           <div className="p-5 space-y-3">
             <div>
-              <span className="text-[10px] font-mono font-bold text-gold-300/90 ltr-num">{product.sku}</span>
-              <h3 className="text-sm sm:text-base font-black text-white leading-snug line-clamp-2 mt-0.5">
-                {displayTitle}
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono font-bold text-gold-300/90 ltr-num">{product.sku}</span>
+                {product.supplier?.code && (
+                  <Link
+                    href={`/market/supplier/${encodeURIComponent(product.supplier.code)}`}
+                    className="text-[10px] font-bold text-sky-300 hover:text-gold-300 transition truncate max-w-[160px]"
+                  >
+                    {lang === 'ar' ? product.supplier.nameAr : product.supplier.nameEn}
+                  </Link>
+                )}
+              </div>
+              <Link href={`/market/${encodeURIComponent(product.sku)}`}>
+                <h3 className="text-sm sm:text-base font-black text-white hover:text-gold-300 transition leading-snug line-clamp-2 mt-0.5">
+                  {displayTitle}
+                </h3>
+              </Link>
               <p className="text-[11px] text-slate-300 line-clamp-2 mt-1">{displayDesc}</p>
             </div>
 

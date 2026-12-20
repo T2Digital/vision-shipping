@@ -10,6 +10,7 @@ import {
 } from '@/lib/auth';
 import { generateShippingMark } from '@/lib/api-guard';
 import { recordAuditLog } from '@/lib/audit';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,15 @@ export async function POST(request: Request) {
     if (action === 'logout') {
       clearAuthCookie();
       return NextResponse.json({ success: true, message: 'Logged out successfully' });
+    }
+
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`auth:${action}:${ip}`, action === 'register' ? 8 : 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'تم تجاوز عدد المحاولات المسموح. يرجى المحاولة بعد دقيقة.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+      );
     }
 
     const body = await request.json();

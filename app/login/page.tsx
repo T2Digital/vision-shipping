@@ -58,31 +58,22 @@ export default function LoginPage() {
     setErrorMsg('');
 
     try {
-      let oauthEmail = '';
-      let oauthName = '';
-      let oauthAvatar: string | null = null;
-      let oauthProviderId = '';
-
-      if (isFirebaseConfigured()) {
-        const fbResult = await signInWithGoogleFirebase();
-        if (!fbResult.success) {
-          if (fbResult.error !== 'FIREBASE_NOT_CONFIGURED') {
-            setErrorMsg(fbResult.error || tx('تم إلغاء تسجيل الدخول عبر Google', 'Google sign-in cancelled'));
-            setOauthLoading(null);
-            return;
-          }
-        } else {
-          oauthEmail = fbResult.email;
-          oauthName = fbResult.name;
-          oauthAvatar = fbResult.avatar;
-          oauthProviderId = fbResult.providerId;
-        }
+      if (!isFirebaseConfigured()) {
+        setErrorMsg(
+          tx(
+            'تسجيل الدخول عبر Google يتطلب تفعيل مفاتيح Firebase في إعدادات السيرفر.',
+            'Google Sign-In requires Firebase credentials configured on the server.'
+          )
+        );
+        setOauthLoading(null);
+        return;
       }
 
-      if (!oauthEmail) {
-        oauthEmail = email || 'merchant.google@gmail.com';
-        oauthName = tx('تاجر فيجن (Google)', 'Vision Merchant (Google)');
-        oauthProviderId = `google_oauth_${Date.now()}`;
+      const fbResult = await signInWithGoogleFirebase();
+      if (!fbResult.success || !fbResult.idToken) {
+        setErrorMsg(fbResult.error || tx('تم إلغاء تسجيل الدخول عبر Google', 'Google sign-in cancelled'));
+        setOauthLoading(null);
+        return;
       }
 
       const res = await fetch('/api/auth/oauth', {
@@ -90,10 +81,7 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           provider: 'GOOGLE',
-          email: oauthEmail,
-          name: oauthName,
-          avatar: oauthAvatar,
-          providerId: oauthProviderId,
+          idToken: fbResult.idToken,
         }),
       });
 
