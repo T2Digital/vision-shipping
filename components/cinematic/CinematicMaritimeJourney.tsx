@@ -22,6 +22,9 @@ import CountryFlag, { FlagCode } from '@/components/ui/CountryFlag';
 interface CinematicMaritimeJourneyProps {
   selectedCountry: 'EG' | 'SA' | 'AE';
   onSelectCountry?: (c: 'EG' | 'SA' | 'AE') => void;
+  externalStage?: number;
+  onStageChange?: (stage: number) => void;
+  embedded?: boolean;
 }
 
 const DEST_TERMINAL_LABELS: Record<'EG' | 'SA' | 'AE', { ar: string; en: string }> = {
@@ -174,6 +177,9 @@ function createBuildingWindowTexture(): THREE.CanvasTexture {
 export default function CinematicMaritimeJourney({
   selectedCountry,
   onSelectCountry,
+  externalStage,
+  onStageChange,
+  embedded = false,
 }: CinematicMaritimeJourneyProps) {
   const { tx, lang } = useTranslation();
   const runwayRef = useRef<HTMLDivElement>(null);
@@ -1552,11 +1558,22 @@ export default function CinematicMaritimeJourney({
 
   const currentActObj = acts.find((a) => a.id === activeAct) || acts[0];
 
+  // Sync 3D Harbor & Bridge Voyage when driven externally by the Unified Hero Stage!
+  useEffect(() => {
+    if (!externalStage) return;
+    const match = acts.find((a) => a.id === externalStage);
+    if (!match) return;
+    setActiveAct(match.id);
+    progressRef.current = match.pct;
+    setProgress(match.pct);
+  }, [externalStage]);
+
   const jumpToAct = (actNum: number, targetPct: number) => {
     setActiveAct(actNum);
+    onStageChange?.(actNum);
     progressRef.current = targetPct;
     setProgress(targetPct);
-    if (mode === 'SCROLL' && runwayRef.current) {
+    if (!embedded && mode === 'SCROLL' && runwayRef.current) {
       const rect = runwayRef.current.getBoundingClientRect();
       const scrollTop = window.scrollY + rect.top;
       const scrollable = runwayRef.current.offsetHeight - window.innerHeight;
@@ -1564,10 +1581,8 @@ export default function CinematicMaritimeJourney({
     }
   };
 
-  return (
-    <section ref={runwayRef} className="relative h-[265vh] sm:h-[305vh]">
-      <div className="sticky top-[74px] sm:top-[86px] h-[calc(100vh-6rem)] min-h-[520px] max-h-[780px] max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col">
-        <div className="relative flex-1 rounded-[32px] overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]">
+  const innerFrame = (
+    <div className={`relative ${embedded ? 'h-[360px] sm:h-[440px] lg:h-[490px] rounded-[26px] sm:rounded-[30px]' : 'flex-1 rounded-[32px]'} overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]`}>
           {/* Top Bar: Scroll Sync vs Free 3D Orbit + Destination Port + Live DB Shipments */}
           <div className="absolute top-3.5 inset-x-3.5 sm:top-4 sm:inset-x-5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
             <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1 shadow-2xl">
@@ -1795,6 +1810,16 @@ export default function CinematicMaritimeJourney({
             </div>
           )}
         </div>
+  );
+
+  if (embedded) {
+    return innerFrame;
+  }
+
+  return (
+    <section ref={runwayRef} className="relative h-[265vh] sm:h-[305vh]">
+      <div className="sticky top-[74px] sm:top-[86px] h-[calc(100vh-6rem)] min-h-[520px] max-h-[780px] max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-col">
+        {innerFrame}
       </div>
     </section>
   );

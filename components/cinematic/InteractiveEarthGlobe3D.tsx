@@ -31,6 +31,8 @@ interface InteractiveEarthGlobe3DProps {
   activeWorld: 'FREIGHT' | 'MARKET';
   selectedCountry: DestCountryId;
   onSelectCountry?: (code: DestCountryId) => void;
+  externalStage?: number;
+  embedded?: boolean;
 }
 
 const CHINA_ORIGINS: Record<
@@ -218,6 +220,8 @@ export default function InteractiveEarthGlobe3D({
   activeWorld,
   selectedCountry,
   onSelectCountry,
+  externalStage,
+  embedded = false,
 }: InteractiveEarthGlobe3DProps) {
   const { tx, lang } = useTranslation();
   const mapElRef = useRef<HTMLDivElement>(null);
@@ -547,6 +551,21 @@ export default function InteractiveEarthGlobe3D({
     });
   };
 
+  // Sync live satellite camera automatically when driven by the Unified Hero 5-Stage Voyage!
+  useEffect(() => {
+    if (!externalStage || !mapRef.current) return;
+    if (externalStage === 1 || externalStage === 2) {
+      flySatelliteToChinaPort();
+    } else if (externalStage === 3) {
+      setViewCamera('GLOBE');
+      progressRef.current = 0.04;
+      setVoyageProgress(0.04);
+      setSailing(true);
+    } else if (externalStage === 4 || externalStage === 5) {
+      flySatelliteToDestPort();
+    }
+  }, [externalStage, selectedCountry]);
+
   const origMeta = CHINA_ORIGINS[selectedOrigin];
   const destMeta = DEST_VOYAGES[selectedCountry];
 
@@ -619,8 +638,12 @@ export default function InteractiveEarthGlobe3D({
 
       {/* Main Hero 3D Spherical Live Satellite Globe Viewport */}
       <div
-        className={`relative w-full transition-all duration-300 rounded-[30px] overflow-hidden border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#020817] ${
-          expandedInHero ? 'h-[470px] sm:h-[540px]' : 'h-[340px] sm:h-[400px]'
+        className={`relative w-full transition-all duration-300 rounded-[26px] sm:rounded-[30px] overflow-hidden border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#020817] ${
+          embedded
+            ? 'h-[360px] sm:h-[440px] lg:h-[490px]'
+            : expandedInHero
+            ? 'h-[470px] sm:h-[540px]'
+            : 'h-[340px] sm:h-[400px]'
         }`}
       >
         {webglUnavailable ? (

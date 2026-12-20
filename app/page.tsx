@@ -27,6 +27,7 @@ import ProductCard3D from '@/components/three/ProductCard3D';
 import { localizeLogisticsText } from '@/lib/three-cleanup';
 import CountryFlag from '@/components/ui/CountryFlag';
 import CarrierPartnersStrip from '@/components/cinematic/CarrierPartnersStrip';
+import UnifiedHeroStage from '@/components/cinematic/UnifiedHeroStage';
 import {
   ModernSpeedBoltIcon,
   ModernCustomsShieldIcon,
@@ -207,12 +208,11 @@ export default function HomePage() {
           />
         </svg>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-          {/* Main Split Grid: Royal Typography & Rim-Lit Controls + Live 3D Night-Lights Earth */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5 text-center lg:text-start">
-              {/* Aligned Dual-World Switcher Pill Right Above Headline */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
+          {/* Top Hero Typography & Primary Controls */}
+          <div className="space-y-4 text-center max-w-4xl mx-auto">
+              {/* Centered Hero Controls */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <div className="inline-flex p-1 rounded-full rim-lit-capsule">
                   <button
                     type="button"
@@ -265,7 +265,7 @@ export default function HomePage() {
                     </span>
                   </h1>
 
-                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto">
                     {tx(
                       'شحن حاويات كاملة وجزئي (FCL/LCL) لموانئ مصر والسعودية والإمارات، تتبع حي عبر 11 مرحلة، تخليص جمركي معتمد، وربط مباشر مع شركات الشحن الداخلي لتسليم بضاعتك ليديك.',
                       'Full-container & consolidated LCL shipping to Egypt, Saudi Arabia & UAE ports—featuring 11-stage live telemetry, customs clearance, and integrated domestic last-mile couriers.',
@@ -274,7 +274,7 @@ export default function HomePage() {
                   </p>
 
                   {/* Rounded-Full Smoked Dark-Sapphire Liquid-Glass Tracking Bar with Golden Button */}
-                  <div className="max-w-xl mx-auto lg:mx-0 pt-1">
+                  <div className="max-w-xl mx-auto pt-1">
                     <form
                       onSubmit={handleTrackSubmit}
                       className="flex items-center rounded-full rim-lit-capsule p-1.5 shadow-[0_18px_45px_rgba(1,8,24,0.85)] focus-within:border-gold-400 transition"
@@ -303,7 +303,7 @@ export default function HomePage() {
                       </button>
                     </form>
 
-                    <div className="hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3 text-[11px] text-slate-300">
+                    <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 mt-3 text-[11px] text-slate-300">
                       <span className="font-bold text-sky-200">{tx('أمثلة سريعة:', 'Live Demos:', '实时演示:')}</span>
                       <button
                         type="button"
@@ -340,14 +340,14 @@ export default function HomePage() {
                     </span>
                   </h1>
 
-                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                  <p className="text-slate-200/90 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto">
                     {tx(
                       `وفّر عناء السفر والبحث! تعاقدنا مع أقوى مصانع الصين وفحصنا خطوط إنتاجها لنوفر لك منتجاتها بمخزون فوري في ${hub.name} أو بتوريد مصنعي شامل الشحن والتوصيل بعملة (${hub.currency}).`,
                       `Skip travel and middlemen! Order verified factory products from local ready-stock in ${hub.name} or factory-direct import priced transparently in ${hub.currency}—including sea freight & doorstep delivery.`
                     )}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                     <Link
                       href="/market"
                       className="py-3.5 px-7 rounded-full bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-xs sm:text-sm shadow-[0_10px_28px_rgba(245,158,11,0.5)] transition flex items-center gap-2 active:scale-95"
@@ -424,16 +424,15 @@ export default function HomePage() {
                   </div>
                 </a>
               </div>
-            </div>
+          </div>
 
-            {/* Live Interactive 3D Textured Night-Lights Earth with Reactive Shipping Arcs */}
-            <div className="lg:col-span-5">
-              <InteractiveEarthGlobe3D
-                activeWorld={activeWorld}
-                selectedCountry={selectedCountry}
-                onSelectCountry={(c) => setSelectedCountry(c)}
-              />
-            </div>
+          {/* UNIFIED FULL-WIDTH HERO EXPERIENCE: Live 3D Satellite Map + 5-Stage 3D Harbor & Bridge Voyage in Lockstep! */}
+          <div id="cinematic-3d-journey" className="scroll-mt-20">
+            <UnifiedHeroStage
+              activeWorld={activeWorld}
+              selectedCountry={selectedCountry}
+              onSelectCountry={(c) => setSelectedCountry(c)}
+            />
           </div>
         </div>
 
@@ -442,41 +441,6 @@ export default function HomePage() {
           <CarrierPartnersStrip />
         </div>
       </section>
-
-      {/* ========================================================================= */}
-      {/* 🎬 ACTS 1–5: INTERACTIVE GSAP SCROLL + FREE 3D PORT, CRANES & SHIP STAGE  */}
-      {/* ========================================================================= */}
-      <div id="cinematic-3d-journey" className="space-y-4 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <span className="text-xs font-black text-gold-300 flex items-center gap-1.5">
-              <ModernGantryCraneIcon className="w-4 h-4" />
-              {tx(
-                'محاكاة الميناء وتعبئة الحاويات 3D • متزامنة مع الـ Scroll أو بالتحكم الحر 360°',
-                'Interactive 3D Harbor & Container Stuffing • Scroll-Driven + Free 360° Orbit'
-              )}
-            </span>
-            <h2 className="text-xl sm:text-3xl font-black text-white drop-shadow mt-1">
-              {tx(
-                'شاهد رافعات الميناء ترصّ حاوياتك على السفينة وحتى شاحنة مخزنك',
-                'Watch Port Gantry Cranes Load Your Containers & Dispatch Your Truck'
-              )}
-            </h2>
-          </div>
-          <Link
-            href="/track?number=VS-2026-1001"
-            className="py-2.5 px-5 rounded-full rim-lit-capsule text-gold-300 hover:border-gold-400 font-black text-xs shadow-lg transition inline-flex items-center gap-2 self-start sm:self-auto"
-          >
-            <span>{tx('افتح رادار القمر الصناعي للشحنات', 'Open Live Satellite Radar')}</span>
-            <DirArrow className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <CinematicMaritimeJourney
-          selectedCountry={selectedCountry}
-          onSelectCountry={(c) => setSelectedCountry(c)}
-        />
-      </div>
 
       {/* ========================================================================= */}
       {/* 🛍️ REGIONAL SUPPLIER SHOWCASE STRIP */}
