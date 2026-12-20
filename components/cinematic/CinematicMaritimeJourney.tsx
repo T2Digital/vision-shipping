@@ -234,9 +234,9 @@ export default function CinematicMaritimeJourney({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x071d42, 0.0065);
+    scene.fog = new THREE.FogExp2(0x071d42, 0.0042);
 
-    const camera = new THREE.PerspectiveCamera(42, w / h, 0.25, 320);
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.25, 480);
     camera.position.set(20, 11.5, 23);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -244,7 +244,7 @@ export default function CinematicMaritimeJourney({
     controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI * 0.475;
     controls.minDistance = 7.5;
-    controls.maxDistance = 62;
+    controls.maxDistance = 95;
     controls.target.set(-1, 2.5, 0);
     controls.enabled = false;
 
@@ -284,8 +284,8 @@ export default function CinematicMaritimeJourney({
     quayFloodLight2.position.set(10, 9, 10);
     scene.add(quayFloodLight2);
 
-    // 2. Custom GLSL Luminous Ocean Water with Foamy Kelvin Wake & Harbor Light Reflections
-    const waterGeo = new THREE.PlaneGeometry(240, 240, isMobile ? 52 : 108, isMobile ? 52 : 108);
+    // 2. Extended GLSL Luminous Ocean Water covering the Full 165-Unit China ➔ Strait ➔ MENA Voyage!
+    const waterGeo = new THREE.PlaneGeometry(280, 420, isMobile ? 56 : 120, isMobile ? 64 : 140);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.ShaderMaterial({
       transparent: true,
@@ -346,7 +346,7 @@ export default function CinematicMaritimeJourney({
       `,
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.position.y = -0.35;
+    waterMesh.position.set(0, -0.35, 78);
     scene.add(waterMesh);
 
     // 3. REALISTIC SURROUNDING PORT ENVIRONMENT (Asphalt Apron, Warehouses, High-Mast Floodlights, Yard Stacks, Coastal Skyline, Buoys & Tugboat!)
@@ -698,6 +698,198 @@ export default function CinematicMaritimeJourney({
     rearCrane.cables.position.y = -0.7;
     rearCrane.spreader.position.y = -1.4;
 
+    // 4B. CHINA PORT RED-GOLD GATE ARCHWAY (Distinct Origin Landmark at Z = -18!)
+    const chinaGateMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.35, roughness: 0.4 });
+    const chinaGoldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.55, roughness: 0.3 });
+    [-11.8, -5.2].forEach((gx) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 6.2, 0.65), chinaGateMat);
+      pillar.position.set(gx, 4.8, -14.5);
+      envGroup.add(pillar);
+    });
+    const chinaBeam = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.85, 0.9), chinaGateMat);
+    chinaBeam.position.set(-8.5, 7.9, -14.5);
+    envGroup.add(chinaBeam);
+    const chinaTrim = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.28, 1.15), chinaGoldMat);
+    chinaTrim.position.set(-8.5, 8.45, -14.5);
+    envGroup.add(chinaTrim);
+
+    // 4C. OPEN-OCEAN DEPARTURE BREAKWATER & TWIN LIGHTHOUSES (Z = +34)
+    const lhWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const lhBeaconMeshes: THREE.Mesh[] = [];
+    [
+      { x: -11.0, z: 34, color: 0xef4444 },
+      { x: 15.5, z: 34, color: 0x10b981 },
+    ].forEach((lh) => {
+      const baseRock = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.2, 4.4, 2.2, 10),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+      );
+      baseRock.position.set(lh.x, 0.4, lh.z);
+      envGroup.add(baseRock);
+
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.1, 10.5, 12), lhWhiteMat);
+      tower.position.set(lh.x, 6.2, lh.z);
+      envGroup.add(tower);
+
+      const stripe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.82, 0.92, 1.8, 12),
+        new THREE.MeshStandardMaterial({ color: lh.color })
+      );
+      stripe.position.set(lh.x, 7.5, lh.z);
+      envGroup.add(stripe);
+
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.55, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      beacon.position.set(lh.x, 11.9, lh.z);
+      envGroup.add(beacon);
+      lhBeaconMeshes.push(beacon);
+    });
+
+    // 4D. ICONIC CABLE-STAYED STRAIT / SUEZ CANAL BRIDGE (Z = +74 — Mega-Ship Sails Right Underneath!)
+    const bridgeZ = 74;
+    const bridgeConcreteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.2 });
+    const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55 });
+    const bridgeCableMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+
+    // Twin Towering Pylons
+    [-22, 26].forEach((px) => {
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(2.6, 40, 2.8), bridgeConcreteMat);
+      pylon.position.set(px, 19.5, bridgeZ);
+      envGroup.add(pylon);
+
+      const crossBar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.4, 3.0), chinaGoldMat);
+      crossBar.position.set(px, 32, bridgeZ);
+      envGroup.add(crossBar);
+
+      // Fanned Stay Cables descending to Bridge Deck
+      [-10, -6, 6, 10].forEach((offset) => {
+        const dx = offset;
+        const stay = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 19, 6), bridgeCableMat);
+        stay.position.set(px + dx * 0.65, 25.5, bridgeZ);
+        stay.rotation.z = dx > 0 ? 0.56 : -0.56;
+        envGroup.add(stay);
+      });
+    });
+
+    // High Clearance Bridge Roadway Deck (Y = 17.5 so 14-unit tall ship clears dramatically underneath!)
+    const bridgeRoad = new THREE.Mesh(new THREE.BoxGeometry(118, 1.4, 5.2), bridgeDeckMat);
+    bridgeRoad.position.set(2, 17.5, bridgeZ);
+    envGroup.add(bridgeRoad);
+    const bridgeGoldRail = new THREE.Mesh(
+      new THREE.BoxGeometry(118, 0.22, 5.5),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    bridgeGoldRail.position.set(2, 18.3, bridgeZ);
+    envGroup.add(bridgeGoldRail);
+
+    // Extra Mid-Ocean Navigation Channel Buoys leading from China to Destination Port
+    for (let cz = 42; cz <= 112; cz += 14) {
+      const rB = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      rB.position.set(-1.5, 0.08, cz);
+      envGroup.add(rB);
+      buoys.push(rB);
+
+      const gB = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      gB.position.set(6.8, 0.08, cz);
+      envGroup.add(gB);
+      buoys.push(gB);
+    }
+
+    // 4E. DISTINCT DESTINATION MENA PORT TERMINAL (Z = +116 to +164 — Egypt / Saudi / UAE!)
+    const menaZ = 135;
+    const menaQuay = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 2.3, 54),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 })
+    );
+    menaQuay.position.set(-12.2, 0.55, menaZ + 2);
+    envGroup.add(menaQuay);
+
+    const menaSurface = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, 54),
+      new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0xfef3c7, roughness: 0.65 })
+    );
+    menaSurface.rotation.x = -Math.PI / 2;
+    menaSurface.position.set(-12.2, 1.71, menaZ + 2);
+    envGroup.add(menaSurface);
+
+    // Warm Sandstone Desert-Gold Dunes behind Destination Port (Visual contrast vs China's Blue Industrial Skyline!)
+    const duneMat = new THREE.MeshStandardMaterial({ color: 0xc2955d, roughness: 0.96 });
+    [
+      { x: -34, z: menaZ - 12, r: 16, h: 11 },
+      { x: -38, z: menaZ + 10, r: 20, h: 13 },
+      { x: -30, z: menaZ + 28, r: 14, h: 9 },
+    ].forEach((d) => {
+      const dune = new THREE.Mesh(new THREE.ConeGeometry(d.r, d.h, 9), duneMat);
+      dune.position.set(d.x, d.h * 0.42, d.z);
+      dune.scale.set(1.1, 1, 1.6);
+      envGroup.add(dune);
+    });
+
+    // Emerald & Gold Destination Port Customs Archway
+    const menaEmeraldMat = new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.42, roughness: 0.32 });
+    [-12.2, -5.2].forEach((gx) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.65, 6.4, 0.65), menaEmeraldMat);
+      p.position.set(gx, 4.9, menaZ - 14);
+      envGroup.add(p);
+    });
+    const mBeam = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.9, 0.95), menaEmeraldMat);
+    mBeam.position.set(-8.7, 8.1, menaZ - 14);
+    envGroup.add(mBeam);
+    const mTrim = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.28, 1.15), chinaGoldMat);
+    mTrim.position.set(-8.7, 8.68, menaZ - 14);
+    envGroup.add(mTrim);
+
+    // Destination Warehouses & Stacked Containers
+    [-18.8].forEach((wx) => {
+      [menaZ - 6, menaZ + 14].forEach((wz) => {
+        const wh = new THREE.Mesh(new THREE.BoxGeometry(5.0, 4.8, 12), warehouseMat);
+        wh.position.set(wx, 4.1, wz);
+        envGroup.add(wh);
+        const cap = new THREE.Mesh(
+          new THREE.BoxGeometry(5.2, 0.24, 12.2),
+          new THREE.MeshBasicMaterial({ color: 0x34d399 })
+        );
+        cap.position.set(wx, 6.62, wz);
+        envGroup.add(cap);
+      });
+    });
+    for (let mb = 0; mb < 4; mb++) {
+      for (let tier = 0; tier < 2; tier++) {
+        const yc = new THREE.Mesh(contGeo, contMats[(mb + tier + 1) % contMats.length]);
+        yc.position.set(-14.8, 2.24 + tier * 1.04, menaZ - 10 + mb * 6.5);
+        envGroup.add(yc);
+      }
+    }
+
+    // Distinct EMERALD-GREEN Destination Unloading STS Gantry Crane at Z = +135!
+    const buildMenaEmeraldCrane = (zPos: number) => {
+      const grp = buildLatticeGantryCrane(zPos);
+      grp.crane.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          const m = mesh.material as THREE.MeshStandardMaterial;
+          if (m && m.color && m.color.getHex() === 0x0284c7) {
+            mesh.material = menaEmeraldMat;
+          }
+        }
+      });
+      return grp;
+    };
+    const menaUnloadCrane = buildMenaEmeraldCrane(menaZ);
+    const menaIdleCrane = buildMenaEmeraldCrane(menaZ + 12);
+    menaIdleCrane.trolley.position.x = 1.6;
+    menaIdleCrane.cables.scale.y = 1.4;
+    menaIdleCrane.cables.position.y = -0.7;
+    menaIdleCrane.spreader.position.y = -1.4;
+
+    // Animated Unloaded Hero Container moved by MENA Crane onto Delivery Semi-Truck!
+    const unloadedContainer = new THREE.Mesh(contGeo, matVision);
+    unloadedContainer.position.set(2.1 - 1.86, 3.83, menaZ - 1.2);
+    unloadedContainer.visible = false;
+    scene.add(unloadedContainer);
+
     // 5. Sculpted Harbor Escort Tugboat bobbing near the bow!
     const tugGroup = new THREE.Group();
     tugGroup.position.set(6.8, -0.12, 9.5);
@@ -995,8 +1187,8 @@ export default function CinematicMaritimeJourney({
 
     makeSemiTruck(-12.5, true);
     makeSemiTruck(-19.5, true);
-    const deliveryTruck = makeSemiTruck(7.6, false);
-    const truckHeadlight = new THREE.PointLight(0xfef08a, 0, 14);
+    const deliveryTruck = makeSemiTruck(menaZ - 0.8, false);
+    const truckHeadlight = new THREE.PointLight(0xfef08a, 0, 18);
     truckHeadlight.position.set(0, 0.9, 3.4);
     deliveryTruck.tg.add(truckHeadlight);
 
@@ -1021,7 +1213,7 @@ export default function CinematicMaritimeJourney({
     renderer.domElement.addEventListener('pointerdown', onDomDown);
     renderer.domElement.addEventListener('pointerup', onDomUp);
 
-    // GSAP ScrollTrigger Scrubbing across the 5 Container-Loading & Departure Acts!
+    // GSAP ScrollTrigger Scrubbing across the 5 Real-Distance Maritime Acts (China -> Loading -> Ocean Bridge -> MENA Arrival -> Unloading & Dispatch)!
     gsap.registerPlugin(ScrollTrigger);
     let stInstance: ScrollTrigger | null = null;
     if (runwayRef.current) {
@@ -1035,7 +1227,7 @@ export default function CinematicMaritimeJourney({
             const p = self.progress;
             progressRef.current = p;
             setProgress(p);
-            setActiveAct(p < 0.16 ? 1 : p < 0.5 ? 2 : p < 0.68 ? 3 : p < 0.86 ? 4 : 5);
+            setActiveAct(p < 0.16 ? 1 : p < 0.42 ? 2 : p < 0.72 ? 3 : p < 0.86 ? 4 : 5);
           }
         },
       });
@@ -1064,14 +1256,18 @@ export default function CinematicMaritimeJourney({
       tugGroup.position.y = -0.15 + Math.sin(sec * 2.0) * 0.06;
       tugGroup.rotation.z = Math.cos(sec * 1.7) * 0.03;
 
-      // Blinking Channel Buoys
+      // Blinking Channel Buoys & Departure Lighthouses
       const blink = Math.sin(sec * 4.2) > 0 ? 1 : 0.35;
       buoys.forEach((b) => {
         b.scale.setScalar(0.85 + blink * 0.25);
       });
+      lhBeaconMeshes.forEach((lb, idx) => {
+        const pulse = 0.8 + Math.sin(sec * 3.0 + idx * Math.PI) * 0.35;
+        lb.scale.setScalar(pulse);
+      });
 
-      // STAGE 2 (0.14 .. 0.50): Lattice STS Gantry Crane Hoisting & Stacking all 4 Hero Containers!
-      const loadPhase = THREE.MathUtils.clamp((p - 0.12) / 0.38, 0, 1);
+      // STAGE 2 (0.16 .. 0.42): China Cyan/Amber STS Gantry Crane Hoisting all 4 Hero Containers onto Ship!
+      const loadPhase = THREE.MathUtils.clamp((p - 0.14) / 0.28, 0, 1);
       const perCont = loadPhase * heroContainers.length;
 
       let trolleyX = -2.1;
@@ -1112,7 +1308,6 @@ export default function CinematicMaritimeJourney({
             );
           }
           trolleyX = hc.mesh.position.x - (-5.3 + 1.3);
-          // Trolley world Y = 1.7 + 8.9 - 0.22 = 10.38; top of container = hc.mesh.position.y + 0.52 -> spreader kisses container top cleanly!
           cableLen = Math.max(1.05, 10.38 - (hc.mesh.position.y + 0.58));
         }
       });
@@ -1129,82 +1324,136 @@ export default function CinematicMaritimeJourney({
         mainCrane.spreader.position.y = -1.5;
       }
 
-      // STAGE 3 (0.50 .. 0.68): Vessel Systems & Floodlights Ignite + Boom Raises!
-      const sysPower = THREE.MathUtils.clamp((p - 0.46) / 0.1, 0, 1);
+      // STAGE 3 (0.42 .. 0.72): True 120-Unit Open-Ocean Voyage Past Lighthouses & Underneath Cable-Stayed Strait Bridge!
+      const sysPower = THREE.MathUtils.clamp((p - 0.38) / 0.08, 0, 1);
       shipFloodLight.intensity = 0.6 + sysPower * 5.2;
       bridgeWindowsMat.opacity = 0.45 + sysPower * 0.55;
 
-      // STAGE 4 (0.56 .. 0.86): Departure & Open-Channel Sailing with Foamy Kelvin Wake!
-      const sailT =
-        p < 0.86
-          ? THREE.MathUtils.clamp((p - 0.56) / 0.3, 0, 1)
-          : THREE.MathUtils.clamp(1 - (p - 0.86) / 0.08, 0, 1);
-
-      mainCrane.boomPivot.rotation.z = Math.sin(sailT * Math.PI) * 0.48;
-      const shipZ = sailT * 30;
+      const sailT = THREE.MathUtils.clamp((p - 0.42) / 0.4, 0, 1); // Smooth forward journey 0 -> 1 (NO teleporting back!)
+      const easedSailT = sailT * sailT * (3 - 2 * sailT);
+      const shipZ = easedSailT * menaZ; // Physically sails from Z=0 (China) to Z=135 (MENA)!
       shipGroup.position.z = shipZ;
-      tugGroup.position.z = 9.5 + sailT * 20;
+
+      // Raise China crane boom briefly as vessel clears quay
+      mainCrane.boomPivot.rotation.z = THREE.MathUtils.clamp((p - 0.4) / 0.12, 0, 1) * 0.42;
+
+      // Tugboat escorts departure (Z=9.5..28) and then greets arrival near MENA port!
+      if (p < 0.7) {
+        tugGroup.position.z = 9.5 + Math.min(20, shipZ * 0.45);
+      } else {
+        tugGroup.position.z = THREE.MathUtils.lerp(menaZ + 18, menaZ + 9.5, THREE.MathUtils.clamp((p - 0.7) / 0.16, 0, 1));
+      }
 
       waterMat.uniforms.uShipZ.value = shipZ;
-      waterMat.uniforms.uSailing.value = p >= 0.55 && p < 0.88 ? 1.0 : 0.0;
+      waterMat.uniforms.uSailing.value = p >= 0.43 && p < 0.83 ? 1.0 : 0.0;
 
-      // STAGE 5 (0.86 .. 1.00): Arrival at Destination Terminal & Delivery Semi-Truck Dispatch!
-      const arrT = THREE.MathUtils.clamp((p - 0.87) / 0.12, 0, 1);
-      deliveryTruck.cargoBox.visible = arrT > 0.16;
-      truckHeadlight.intensity = arrT > 0.22 ? 4.2 : 0;
-      deliveryTruck.tg.position.z = 7.6 + Math.max(0, arrT - 0.32) * 22;
+      // STAGE 5 (0.85 .. 1.00): Distinct MENA Emerald Crane Unloads Container Directly onto Delivery Semi-Truck & Dispatches!
+      const unloadT = THREE.MathUtils.clamp((p - 0.85) / 0.14, 0, 1);
+      const shipHeroPos = new THREE.Vector3(2.1 - 1.86, 3.83, menaZ - 1.2);
+      const truckSlotPos = new THREE.Vector3(-7.6, 2.72, menaZ - 0.8);
 
-      // Smooth Cinematic Camera Choreography across all 5 Harbor Environments
+      if (unloadT > 0 && unloadT < 0.72) {
+        // Hide container #0 on deck once MENA crane picks it up cleanly
+        heroContainers[0].mesh.visible = false;
+        unloadedContainer.visible = true;
+        const u = unloadT / 0.72;
+        const liftY = 7.5;
+        if (u < 0.3) {
+          const k = u / 0.3;
+          unloadedContainer.position.set(shipHeroPos.x, THREE.MathUtils.lerp(shipHeroPos.y, liftY, k), shipHeroPos.z);
+        } else if (u < 0.72) {
+          const k = (u - 0.3) / 0.42;
+          unloadedContainer.position.set(
+            THREE.MathUtils.lerp(shipHeroPos.x, truckSlotPos.x, k),
+            liftY,
+            THREE.MathUtils.lerp(shipHeroPos.z, truckSlotPos.z, k)
+          );
+        } else {
+          const k = (u - 0.72) / 0.28;
+          unloadedContainer.position.set(truckSlotPos.x, THREE.MathUtils.lerp(liftY, truckSlotPos.y, k), truckSlotPos.z);
+        }
+        const mCable = Math.max(1.05, 10.38 - (unloadedContainer.position.y + 0.58));
+        menaUnloadCrane.trolley.position.x = unloadedContainer.position.x - (-5.3 + 1.3);
+        menaUnloadCrane.cables.scale.y = mCable;
+        menaUnloadCrane.cables.position.y = -mCable * 0.5;
+        menaUnloadCrane.spreader.position.y = -mCable;
+        deliveryTruck.cargoBox.visible = false;
+        truckHeadlight.intensity = 0;
+        deliveryTruck.tg.position.z = menaZ - 0.8;
+      } else if (unloadT >= 0.72) {
+        heroContainers[0].mesh.visible = false;
+        unloadedContainer.visible = false;
+        deliveryTruck.cargoBox.visible = true;
+        truckHeadlight.intensity = 5.2;
+        const driveK = (unloadT - 0.72) / 0.28;
+        deliveryTruck.tg.position.z = menaZ - 0.8 + driveK * 24;
+        menaUnloadCrane.trolley.position.x = -2.1;
+        menaUnloadCrane.cables.scale.y = 1.5;
+        menaUnloadCrane.cables.position.y = -0.75;
+        menaUnloadCrane.spreader.position.y = -1.5;
+      } else {
+        heroContainers[0].mesh.visible = true;
+        unloadedContainer.visible = false;
+        deliveryTruck.cargoBox.visible = false;
+        truckHeadlight.intensity = 0;
+        deliveryTruck.tg.position.z = menaZ - 0.8;
+        menaUnloadCrane.trolley.position.x = 1.8;
+        menaUnloadCrane.cables.scale.y = 1.5;
+        menaUnloadCrane.cables.position.y = -0.75;
+        menaUnloadCrane.spreader.position.y = -1.5;
+      }
+
+      // Smooth Cinematic Camera Choreography across ALL 3 Geographic Zones (China -> Bridge Ocean -> MENA!)
       controls.enabled = modeRef.current === 'FREE_3D';
       if (modeRef.current === 'SCROLL') {
         const camPos = new THREE.Vector3();
         const camLook = new THREE.Vector3();
 
         if (p < 0.16) {
-          // Stage 1: Wide Sweeping Harbor, Warehouses, Floodlight Towers & Yard
+          // ACT 1: China Mega-Terminal Establishing Shot (Red-Gold Archway, Warehouses, Yard)
           const u = p / 0.16;
           camPos.set(
-            THREE.MathUtils.lerp(22, 14.5, u),
-            THREE.MathUtils.lerp(12.5, 9.0, u),
-            THREE.MathUtils.lerp(24, 15.5, u)
+            THREE.MathUtils.lerp(22, 15, u),
+            THREE.MathUtils.lerp(13.0, 9.2, u),
+            THREE.MathUtils.lerp(24, 15.0, u)
           );
-          camLook.set(-3.5, 3.2, -1.0);
-        } else if (p < 0.5) {
-          // Stage 2: Crisp Close-Up on Lattice STS Gantry Crane Stuffing Containers onto Vessel!
-          const u = (p - 0.16) / 0.34;
+          camLook.set(-4.0, 3.2, -3.5);
+        } else if (p < 0.42) {
+          // ACT 2: Crisp Close-Up on China STS Gantry Crane Stuffing 4 Containers onto Vessel!
+          const u = (p - 0.16) / 0.26;
           camPos.set(
-            THREE.MathUtils.lerp(14.5, 9.6, u),
-            THREE.MathUtils.lerp(9.0, 6.8, u),
-            THREE.MathUtils.lerp(15.5, 11.2, u)
+            THREE.MathUtils.lerp(15, 9.8, u),
+            THREE.MathUtils.lerp(9.2, 6.8, u),
+            THREE.MathUtils.lerp(15.0, 11.4, u)
           );
-          camLook.set(-1.6, 4.1, -1.2);
-        } else if (p < 0.68) {
-          // Stage 3: Vessel Bridge Ignition, Tugboat & Raised Crane Boom
-          const u = (p - 0.5) / 0.18;
+          camLook.set(-1.8, 4.1, -1.2);
+        } else if (p < 0.72) {
+          // ACT 3: Wide Dramatic Bow Tracking Shot across Open Ocean, Lighthouses & UNDER the Cable-Stayed Bridge!
+          const u = (p - 0.42) / 0.3;
           camPos.set(
-            THREE.MathUtils.lerp(9.6, 12.2, u),
-            THREE.MathUtils.lerp(6.8, 7.4, u),
-            shipZ + THREE.MathUtils.lerp(11.2, 16.5, u)
+            THREE.MathUtils.lerp(10.5, 19.5, Math.sin(u * Math.PI)),
+            THREE.MathUtils.lerp(7.5, 11.5, Math.sin(u * Math.PI)),
+            shipZ + THREE.MathUtils.lerp(13.5, 22.0, u)
           );
-          camLook.set(1.8, 3.4, shipZ + 1.0);
-        } else if (p < 0.86) {
-          // Stage 4: Dynamic Bow-Quarter Tracking Shot as Vessel Cruises Past Channel Buoys & Coastal Skyline!
-          const u = (p - 0.68) / 0.18;
+          camLook.set(2.0, 4.2, shipZ + 3.0);
+        } else if (p < 0.85) {
+          // ACT 4: Arriving at DISTINCT Destination MENA Port (Emerald Cranes, Customs Arch & Sandstone Coast!)
+          const u = (p - 0.72) / 0.13;
           camPos.set(
-            THREE.MathUtils.lerp(12.2, 14.0, u),
-            THREE.MathUtils.lerp(7.4, 6.2, u),
-            shipZ + THREE.MathUtils.lerp(16.5, 18.5, u)
+            THREE.MathUtils.lerp(19, 13.5, u),
+            THREE.MathUtils.lerp(11.0, 8.8, u),
+            THREE.MathUtils.lerp(shipZ + 22, menaZ + 17, u)
           );
-          camLook.set(2.1, 2.5, shipZ + 2.5);
+          camLook.set(-2.5, 3.6, menaZ - 1.0);
         } else {
-          // Stage 5: Destination Quay Unloading & Lit Highway Semi-Truck Departure
-          const u = (p - 0.86) / 0.14;
+          // ACT 5: Emerald Crane Unloading onto Delivery Semi-Truck & Lit Highway Dispatch!
+          const u = (p - 0.85) / 0.15;
           camPos.set(
-            THREE.MathUtils.lerp(11.0, 6.5, u),
-            THREE.MathUtils.lerp(7.2, 5.4, u),
-            THREE.MathUtils.lerp(18.5, 22.0, u)
+            THREE.MathUtils.lerp(13.5, 8.2, u),
+            THREE.MathUtils.lerp(8.8, 6.4, u),
+            THREE.MathUtils.lerp(menaZ + 17, menaZ + 24, u)
           );
-          camLook.set(-4.5, 2.4, 9.0 + u * 8.0);
+          camLook.set(-5.2, 3.2, menaZ + u * 10);
         }
 
         camera.position.lerp(camPos, 0.12);
@@ -1244,54 +1493,57 @@ export default function CinematicMaritimeJourney({
     {
       id: 1,
       pct: 0.06,
-      badge: '01 • PORT CONSOLIDATION YARD',
-      title: tx('مستودع وساحة فرز الحاويات بميناء الصين', 'China Terminal Consolidation & Inspection Yard'),
+      badge: '01 • CHINA ORIGIN PORT',
+      title: tx('ميناء الصين: بوابة التجميع وساحة الحاويات', 'China Origin Terminal & Consolidation Gate'),
       desc: tx(
-        'وصول الشاحنات من مصانع إيوو وكوانزو وشينزن إلى ساحة الميناء المضاءة تحت أبراج الفحص.',
-        'Factory trucks arrive at our floodlit terminal yard for CBM verification and container sealing.'
+        'وصول الشاحنات عبر البوابة الحمراء والذهبية لميناء إيوو/نينغبو وتجهيز الحاويات للفحص والترقيم.',
+        'Trucks enter China’s red-and-gold terminal archway for QC verification and container staging.'
       ),
     },
     {
       id: 2,
-      pct: 0.34,
+      pct: 0.3,
       badge: '02 • GANTRY CRANE LOADING',
-      title: tx('تعبئة ورصّ الحاويات بالرافعات العملاقة على السفينة', 'STS Gantry Cranes Loading Containers onto Vessel'),
+      title: tx('التحميل بالرافعات العملاقة على سطح السفينة', 'STS Gantry Cranes Loading Vessel Deck Bays'),
       desc: tx(
-        'رافعات الرصيف الشبكية ترفع الحاويات بالكابلات الفولاذية وترصّها بإحكام داخل عنابر السفينة.',
-        'Articulated lattice STS gantry cranes hoist and lock corrugated containers into cellular deck bays.'
+        'رافعات الرصيف الشبكية ترفع الحاويات الأربع بالكابلات الفولاذية وترصّها بدقة داخل عنابر السفينة.',
+        'Blue-and-amber lattice STS cranes hoist all four hero containers cleanly onto the vessel deck.'
       ),
     },
     {
       id: 3,
-      pct: 0.56,
-      badge: '03 • VESSEL IGNITION & TUGBOAT',
-      title: tx('إضاءة برج القيادة ومرافقة القاطرات البحرية', 'Bridge Systems Ignition & Harbor Tugboat Escort'),
+      pct: 0.58,
+      badge: '03 • OPEN OCEAN & CANAL BRIDGE',
+      title: tx('الإبحار الحقيقي عبر المنارات والجسر البحري المعلق', 'Open-Ocean Voyage Past Lighthouses & Strait Bridge'),
       desc: tx(
-        'تشغيل رادار وكشافات السفينة ورفع ذراع الرافعة مع مرافقة القاطرة البحرية لفك الرسو بأمان.',
-        'Navigation radar and floodlights ignite as the crane boom raises and the harbor tugboat escorts.'
+        'انطلاق السفينة لمسافة بحرية واسعة بين المنارات المضيئة ومرورها أسفل الجسر البحري المعلق بموجة إبحار رغوية.',
+        'The mega-vessel departs past twin channel lighthouses and sails right underneath the towering cable-stayed bridge.'
       ),
     },
     {
       id: 4,
-      pct: 0.76,
-      badge: '04 • CHANNEL & OPEN-SEA SAILING',
-      title: tx('الإبحار عبر الممر الملاحي والمحيط المفتوح', 'Deep-Water Channel Departure & Ocean Transit'),
+      pct: 0.78,
+      badge: '04 • DESTINATION PORT ARRIVAL',
+      title: tx(
+        `الوصول والرسو في ${destLabel.ar}`,
+        `Approaching & Berthing at ${destLabel.en}`
+      ),
       desc: tx(
-        'انطلاق السفينة بكامل حمولتها بين عوامات الملاحة المضيئة وشق الأمواج نحو الشرق الأوسط.',
-        'Cruising past illuminated channel buoys with foaming Kelvin bow wake toward Middle East ports.'
+        'رسو السفينة برصيف الميناء الإقليمي ذي الرافعات الخضراء وبوابة الجمارك الذهبية والساحل الرملي المميز.',
+        'Arriving at the distinct emerald-crane MENA port terminal with sandstone hills and customs archway.'
       ),
     },
     {
       id: 5,
-      pct: 0.96,
-      badge: '05 • PORT UNLOADING & DOORSTEP TRUCK',
+      pct: 0.95,
+      badge: '05 • UNLOADING & WAREHOUSE DISPATCH',
       title: tx(
-        `التفريغ في ${destLabel.ar} وانطلاق شاحنة مخزنك`,
-        `Unloading at ${destLabel.en} & Warehouse Truck Dispatch`
+        'التفريغ بالرافعة الإقليمية وانطلاق شاحنة المخزن',
+        'Emerald Crane Unloading & Warehouse Semi-Truck Dispatch'
       ),
       desc: tx(
-        'استلام الحاوية بعد الإفراج الجمركي وتحميلها مباشرة على شاحنة الأسطول المتجهة لباب مخزنك.',
-        'Direct customs release onto our articulated delivery truck departing down the terminal highway.'
+        'تفريغ الحاوية مباشرة من السفينة إلى الشاحنة المجهزة بكشافاتها والانطلاق نحو باب مخزن العميل.',
+        'Destination emerald crane lifts the container off the ship straight onto the waiting delivery truck.'
       ),
     },
   ];
@@ -1435,14 +1687,14 @@ export default function CinematicMaritimeJourney({
                       <span className="block font-mono text-[10px] ltr-num">0{act.id}</span>
                       <span className="block text-[9px] truncate mt-0.5">
                         {act.id === 1
-                          ? tx('ساحة الميناء', 'Yard')
+                          ? tx('ميناء الصين', 'China Port')
                           : act.id === 2
-                          ? tx('تعبئة الرافعة', 'Loading')
+                          ? tx('التحميل', 'Loading')
                           : act.id === 3
-                          ? tx('تشغيل السفينة', 'Systems')
-                          : act.id === 4
                           ? tx('الإبحار', 'Sailing')
-                          : tx('شاحنة المخزن', 'Truck')}
+                          : act.id === 4
+                          ? tx('الوصول', 'Arrival')
+                          : tx('التفريغ', 'Unloading')}
                       </span>
                     </button>
                   );
