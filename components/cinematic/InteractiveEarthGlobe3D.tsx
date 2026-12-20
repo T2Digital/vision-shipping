@@ -232,6 +232,7 @@ export default function InteractiveEarthGlobe3D({
   const [voyageProgress, setVoyageProgress] = useState(0.38);
   const [viewCamera, setViewCamera] = useState<'GLOBE' | 'CHINA_SAT' | 'DEST_SAT'>('GLOBE');
   const [expandedInHero, setExpandedInHero] = useState(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   const progressRef = useRef(0.38);
 
@@ -247,10 +248,23 @@ export default function InteractiveEarthGlobe3D({
     [fullPolyline, voyageProgress]
   );
 
-  // Initialize Live Satellite 3D Spherical Globe directly inside the Hero!
+  // Initialize Live Satellite 3D Spherical Globe directly inside the Hero (with graceful WebGL fallback!)
   useEffect(() => {
     const el = mapElRef.current;
     if (!el) return;
+
+    // Pre-check WebGL support so low-end mobiles / restricted browsers never render a blank white box
+    try {
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+      if (!gl) {
+        setWebglUnavailable(true);
+        return;
+      }
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
 
     let map: maplibregl.Map;
     const isNarrow = typeof window !== 'undefined' && window.innerWidth < 520;
@@ -265,6 +279,7 @@ export default function InteractiveEarthGlobe3D({
         attributionControl: false,
       });
     } catch {
+      setWebglUnavailable(true);
       return;
     }
 
@@ -608,7 +623,43 @@ export default function InteractiveEarthGlobe3D({
           expandedInHero ? 'h-[470px] sm:h-[540px]' : 'h-[340px] sm:h-[400px]'
         }`}
       >
-        <div ref={mapElRef} dir="ltr" className="w-full h-full cursor-grab active:cursor-grabbing" />
+        {webglUnavailable ? (
+          <div className="relative w-full h-full flex items-center justify-center bg-[#020A1E] overflow-hidden">
+            <img
+              src="/assets/cinematic/earth-night-4k.jpg"
+              alt="China to MENA Maritime Corridor"
+              className="w-full h-full object-cover opacity-80"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020817]/90 via-[#03102B]/35 to-[#020817]/65" />
+            <svg viewBox="0 0 400 220" className="absolute inset-0 w-full h-full pointer-events-none">
+              <defs>
+                <linearGradient id="fallbackArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#38BDF8" />
+                  <stop offset="50%" stopColor="#FBBF24" />
+                  <stop offset="100%" stopColor="#34D399" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 85 112 Q 200 45 315 100"
+                fill="none"
+                stroke="url(#fallbackArc)"
+                strokeWidth="3"
+                strokeDasharray="6 5"
+              />
+              <circle cx="85" cy="112" r="6" fill="#FBBF24" />
+              <circle cx="315" cy="100" r="6" fill="#38BDF8" />
+            </svg>
+            <div className="relative z-10 flex items-center gap-3 px-4 py-2 rounded-full rim-lit-capsule text-xs font-black text-white shadow-2xl">
+              <CountryFlag code="CN" className="w-5 h-3.5" />
+              <span>{lang === 'ar' ? origMeta.ar : origMeta.en}</span>
+              <span className="text-gold-400">➔</span>
+              <CountryFlag code={selectedCountry} className="w-5 h-3.5" />
+              <span className="text-gold-300">{lang === 'ar' ? destMeta.nameAr : destMeta.nameEn}</span>
+            </div>
+          </div>
+        ) : (
+          <div ref={mapElRef} dir="ltr" className="w-full h-full cursor-grab active:cursor-grabbing" />
+        )}
 
         {/* Top Bar Inside Globe: Live Satellite Badge + Sleek Top-Corner Zoom/Expand Controls (zero collision with equatorial ports!) */}
         <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between gap-2">

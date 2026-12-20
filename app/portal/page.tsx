@@ -378,37 +378,37 @@ export default function ClientPortalPage() {
         </div>
       </div>
 
-      {/* Navigation Tabs (Smoked Dark-Sapphire Liquid-Glass Capsule) */}
-      <div className="rim-lit-capsule p-1.5 rounded-2xl flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Calm, Mobile-Friendly Portal Navigation Tabs */}
+      <div className="rim-lit-capsule p-1.5 rounded-2xl flex items-center gap-1 overflow-x-auto no-scrollbar">
         {[
           {
             id: 'shipments',
-            label: tx(`شحناتي البحرية (${shipments.length})`, `Sea Shipments (${shipments.length})`),
+            label: tx(`شحناتي (${shipments.length})`, `Shipments (${shipments.length})`),
             icon: Ship,
           },
           {
             id: 'orders',
-            label: tx(`طلبات المتجر (${orders.length})`, `Market Orders (${orders.length})`),
+            label: tx(`الطلبات (${orders.length})`, `Orders (${orders.length})`),
             icon: ShoppingBag,
           },
           {
             id: 'quotes',
-            label: tx(`عروض الأسعار (${quotes.length})`, `Freight Quotes (${quotes.length})`),
+            label: tx(`التسعير (${quotes.length})`, `Quotes (${quotes.length})`),
             icon: FileText,
           },
           {
             id: 'shipping_mark',
-            label: tx('بطاقة ماركة الشحن 3D ومخازن الصين', '3D VIP Shipping Mark & China Hubs'),
+            label: tx('الماركة 3D', 'Mark 3D'),
             icon: Warehouse,
           },
           {
             id: 'invoices',
-            label: tx('الماليات والسداد', 'Billing & Payments'),
+            label: tx('الماليات', 'Billing'),
             icon: CreditCard,
           },
           {
             id: 'profile',
-            label: tx('الملف الشخصي', 'Profile & Security'),
+            label: tx('حسابي', 'Profile'),
             icon: User,
           },
         ].map((tab) => {
@@ -419,13 +419,13 @@ export default function ClientPortalPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${
+              className={`py-2 px-3 sm:px-4 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-md font-black'
                   : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Icon className={`w-4 h-4 ${active ? 'text-navy-950' : 'text-gold-400'}`} />
+              <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${active ? 'text-navy-950' : 'text-gold-400'}`} />
               <span>{tab.label}</span>
             </button>
           );

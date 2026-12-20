@@ -38,6 +38,8 @@ import {
   LayoutGrid,
   List,
   Printer,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { SHIPPING_STAGES } from '@/lib/stages';
@@ -50,6 +52,9 @@ import ThermalBarcodeLabelModal from '@/components/futuristic/ThermalBarcodeLabe
 import CountryFlag from '@/components/ui/CountryFlag';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminOverviewModule from '@/components/admin/AdminOverviewModule';
+import AdminQuotesModule from '@/components/admin/AdminQuotesModule';
+import AdminCouriersModule from '@/components/admin/AdminCouriersModule';
+import AdminFinanceModule from '@/components/admin/AdminFinanceModule';
 
 const WarehouseScannerHUD = dynamic(
   () => import('@/components/futuristic/WarehouseScannerHUD'),
@@ -86,8 +91,24 @@ export default function EnterpriseAdminERP() {
   const [activeModule, setActiveModule] = useState<AdminModule>('overview');
   const [marketSubTab, setMarketSubTab] = useState<'orders' | 'products' | 'suppliers'>('orders');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adminTheme, setAdminTheme] = useState<'dark' | 'light'>('dark');
   const [globalSearch, setGlobalSearch] = useState('');
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('vision_admin_theme');
+      if (saved === 'light' || saved === 'dark') setAdminTheme(saved);
+    } catch {}
+  }, []);
+
+  const toggleAdminTheme = () => {
+    const next = adminTheme === 'dark' ? 'light' : 'dark';
+    setAdminTheme(next);
+    try {
+      localStorage.setItem('vision_admin_theme', next);
+    } catch {}
+  };
 
   // Core Data Collections
   const [quotes, setQuotes] = useState<any[]>([]);
@@ -716,7 +737,11 @@ export default function EnterpriseAdminERP() {
     orders.filter((o) => !o.linkedShipmentId).reduce((a, o) => a + (o.paidAmountUSD || 0), 0);
 
   return (
-    <div className="min-h-screen flex bg-slate-100/92 backdrop-blur-md text-slate-900">
+    <div
+      className={`min-h-screen flex transition-colors duration-300 ${
+        adminTheme === 'light' ? 'vision-admin-light bg-slate-100 text-slate-900' : 'text-white'
+      }`}
+    >
       {/* Modular RBAC-Aware ERP Sidebar */}
       <AdminSidebar
         isRTL={isRTL}
@@ -828,10 +853,21 @@ export default function EnterpriseAdminERP() {
               </span>
             </span>
 
+            {/* Admin Light / Dark Theme Switch (8-Hour Operations Comfort) */}
+            <button
+              type="button"
+              onClick={toggleAdminTheme}
+              title={adminTheme === 'dark' ? tx('الوضع الفاتح المريح للعين', 'Switch to Light Mode') : tx('الوضع الداكن الزجاجي', 'Switch to Dark Mode')}
+              aria-label="Toggle Admin Theme"
+              className="p-2 rounded-xl rim-lit-capsule text-gold-300 hover:border-gold-400 transition"
+            >
+              {adminTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             <button
               type="button"
               onClick={() => loadAllERPData(role)}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 transition"
+              className="p-2 rounded-xl rim-lit-capsule text-sky-100 hover:text-gold-300 transition"
               title={tx('تحديث البيانات', 'Refresh ERP Data')}
               aria-label={tx('تحديث البيانات', 'Refresh ERP Data')}
             >
@@ -875,79 +911,13 @@ export default function EnterpriseAdminERP() {
           {/* MODULE 2: QUOTES & PRICING DESK */}
           {/* ===================================================================== */}
           {activeModule === 'quotes' && (
-            <div className="space-y-4">
-              <h1 className="text-xl font-black text-navy-950">مكتب التسعير وطلبات الشحن البحري ({quotes.length})</h1>
-              {quotes.map((q) => (
-                <div key={q.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                      <span className="font-mono font-black text-sm text-navy-950">{q.requestNumber}</span>
-                      <span className="text-xs text-slate-500 block">
-                        العميل: <strong>{q.clientName}</strong> ({q.clientPhone}) • ماركة: {q.user?.shippingMark || 'عام'}
-                      </span>
-                    </div>
-                    <span className="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800">
-                      {q.status} {q.quotedPriceUSD ? `• $${q.quotedPriceUSD}` : ''}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div><span className="text-slate-400 block">المسار:</span><strong>{q.supplierCity} ➔ {q.destinationPort} ({q.destinationCountry})</strong></div>
-                    <div><span className="text-slate-400 block">النوع:</span><strong>{q.shippingType}</strong></div>
-                    <div><span className="text-slate-400 block">الحجم والوزن:</span><strong>{q.volumeCBM || '-'} CBM • {q.grossWeight || '-'} كجم</strong></div>
-                    <div><span className="text-slate-400 block">البضاعة:</span><strong>{q.cargoType}</strong></div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setPricingQuote(q)}
-                      className="py-2 px-4 rounded-xl bg-navy-950 text-gold-400 font-black text-xs"
-                    >
-                      {q.quotedPriceUSD ? 'تعديل عرض السعر' : 'إصدار عرض سعر رسمي'}
-                    </button>
-
-                    {q.status === 'QUOTED' && !q.shipment && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const res = await fetch(`/api/quotes/${q.id}`, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ action: 'ACCEPT_QUOTE' }),
-                          });
-                          if (res.ok) {
-                            toast('تم تحويل العرض لشحنة مؤكدة!', '', 'success');
-                            loadAllERPData(role);
-                          }
-                        }}
-                        className="py-2 px-4 rounded-xl bg-emerald-600 text-white font-black text-xs"
-                      >
-                        تحويل فوري لشحنة (11 مرحلة)
-                      </button>
-                    )}
-
-                    <a
-                      href={generateWhatsAppLink(
-                        q.clientPhone,
-                        buildWhatsAppMessage('QUOTE', {
-                          clientName: q.clientName,
-                          requestNumber: q.requestNumber,
-                          totalUSD: q.quotedPriceUSD || 0,
-                          transitDays: q.estimatedTransitDays,
-                        })
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-2 px-4 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center gap-1.5"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>مراسلة واتساب مباشر</span>
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <AdminQuotesModule
+              quotes={quotes}
+              role={role}
+              onEditQuote={(q) => setPricingQuote(q)}
+              onReload={loadAllERPData}
+              toast={toast}
+            />
           )}
 
           {/* ===================================================================== */}
@@ -1424,145 +1394,27 @@ export default function EnterpriseAdminERP() {
           {/* MODULE 6: DOMESTIC LAST-MILE COURIERS HUB */}
           {/* ===================================================================== */}
           {activeModule === 'couriers' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h1 className="text-xl font-black text-navy-950">شبكة شركات الشحن والتوصيل الداخلي ({couriers.length})</h1>
-                <button
-                  type="button"
-                  onClick={() => setShowAddCourier(!showAddCourier)}
-                  className="py-2.5 px-4 rounded-xl bg-navy-950 text-gold-400 font-black text-xs flex items-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>ربط شركة شحن داخلي جديدة</span>
-                </button>
-              </div>
-
-              {showAddCourier && (
-                <form onSubmit={handleCreateCourier} className="bg-white p-6 rounded-3xl border space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <input type="text" required placeholder="اسم شركة التوصيل *" value={courierForm.nameAr} onChange={(e) => setCourierForm({ ...courierForm, nameAr: e.target.value })} className="p-2.5 rounded-xl border bg-slate-50 text-xs font-bold" />
-                    <select value={courierForm.countryCode} onChange={(e) => setCourierForm({ ...courierForm, countryCode: e.target.value })} className="p-2.5 rounded-xl border bg-slate-50 text-xs font-bold">
-                      <option value="EG">🇪🇬 مصر</option>
-                      <option value="SA">🇸🇦 السعودية</option>
-                      <option value="AE">🇦🇪 الإمارات</option>
-                    </select>
-                    <input type="number" step="0.5" placeholder="رسوم أساسية USD" value={courierForm.baseFeeUSD} onChange={(e) => setCourierForm({ ...courierForm, baseFeeUSD: e.target.value })} className="p-2.5 rounded-xl border bg-slate-50 text-xs font-bold" />
-                    <input type="text" placeholder="رابط التتبع مع {AWB}" value={courierForm.trackingUrlTemplate} onChange={(e) => setCourierForm({ ...courierForm, trackingUrlTemplate: e.target.value })} className="p-2.5 rounded-xl border bg-slate-50 text-xs font-mono" />
-                  </div>
-                  <button type="submit" className="py-2 px-5 rounded-xl bg-gold-500 text-navy-950 font-black text-xs">
-                    حفظ وتفعيل الشركة
-                  </button>
-                </form>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {couriers.map((c) => (
-                  <div key={c.id} className="bg-white p-5 rounded-3xl border border-slate-200 flex items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <span className="px-2 py-0.5 rounded bg-navy-950 text-gold-400 text-[10px] font-black">{c.countryCode}</span>
-                        <h4 className="text-sm font-black text-navy-950">{c.nameAr}</h4>
-                      </div>
-                      <p className="text-xs text-slate-500">{c.coverageZones}</p>
-                      <span className="text-[11px] font-mono text-slate-600 block">
-                        أساسي: ${c.baseFeeUSD} | للكيلو: ${c.ratePerKgUSD} | للـ CBM: ${c.ratePerCbmUSD} • الربط: {c.apiAdapterType}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await fetch('/api/couriers', {
-                          method: 'PATCH',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ id: c.id, isActive: !c.isActive }),
-                        });
-                        loadAllERPData(role);
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-                        c.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-500'
-                      }`}
-                    >
-                      {c.isActive ? 'نشط' : 'متوقف'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <AdminCouriersModule
+              couriers={couriers}
+              role={role}
+              showAddCourier={showAddCourier}
+              setShowAddCourier={setShowAddCourier}
+              courierForm={courierForm}
+              setCourierForm={setCourierForm}
+              onCreateCourier={handleCreateCourier}
+              onReload={loadAllERPData}
+            />
           )}
 
           {/* ===================================================================== */}
           {/* MODULE 7: FINANCE & BANK RECEIPT APPROVALS */}
           {/* ===================================================================== */}
           {activeModule === 'finance' && (
-            <div className="space-y-6">
-              <h1 className="text-xl font-black text-navy-950">الإدارة المالية واعتماد إيصالات التحويل و Paymob</h1>
-
-              <div className="space-y-3">
-                {transactions.map((tx) => (
-                  <div key={tx.id} className="bg-white p-5 rounded-3xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <span className="font-mono font-black text-sm text-navy-950">{tx.transactionRef}</span>
-                        <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 text-xs font-bold">{tx.gateway}</span>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                            tx.status === 'PAID'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : tx.status === 'UNDER_REVIEW'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {tx.status}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600">
-                        المبلغ: <strong>${tx.amountUSD} USD</strong> ({tx.amountLocal?.toLocaleString()} {tx.currency}) • العميل: {tx.user?.name || 'عميل'}
-                        {tx.shipment && ` • شحنة: ${tx.shipment.trackingNumber}`}
-                        {tx.productOrder && ` • طلب متجر: ${tx.productOrder.orderNumber}`}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                      {tx.receiptUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setReceiptPreviewUrl(tx.receiptUrl)}
-                          className="py-2 px-3 rounded-xl bg-slate-100 text-navy-950 text-xs font-bold flex items-center gap-1"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>معاينة الإيصال</span>
-                        </button>
-                      )}
-
-                      {tx.status === 'UNDER_REVIEW' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleReviewTransaction(tx.id, 'APPROVE')}
-                            className="py-2 px-4 rounded-xl bg-emerald-600 text-white text-xs font-black"
-                          >
-                            اعتماد وقيد الرصيد ✓
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleReviewTransaction(tx.id, 'REJECT')}
-                            className="py-2 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-bold"
-                          >
-                            رفض
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {transactions.length === 0 && (
-                  <div className="bg-white p-10 rounded-3xl border text-center text-xs text-slate-400 font-bold">
-                    لا توجد معاملات أو إيصالات مرفوعة حالياً
-                  </div>
-                )}
-              </div>
-            </div>
+            <AdminFinanceModule
+              transactions={transactions}
+              onPreviewReceipt={(url) => setReceiptPreviewUrl(url)}
+              onReviewTransaction={handleReviewTransaction}
+            />
           )}
 
           {/* ===================================================================== */}
