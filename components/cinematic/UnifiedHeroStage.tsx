@@ -382,8 +382,53 @@ export default function UnifiedHeroStage({
           />
         </div>
 
+        {/* LUMINOUS COSMIC SPACE & HERO BACKDROP (Visible around the Globe during Satellite Voyage!) */}
+        {mapBlend > 0.05 && (
+          <div
+            className="pointer-events-none absolute inset-0 z-[3] transition-opacity duration-700"
+            style={{
+              opacity: clamp01(mapBlend) * 0.9,
+              WebkitMaskImage:
+                currentStage.id === 3
+                  ? 'radial-gradient(circle at 50% 60%, transparent 25%, rgba(0,0,0,0.92) 48%, black 75%)'
+                  : 'radial-gradient(circle at 50% 50%, transparent 60%, black 100%)',
+              maskImage:
+                currentStage.id === 3
+                  ? 'radial-gradient(circle at 50% 60%, transparent 25%, rgba(0,0,0,0.92) 48%, black 75%)'
+                  : 'radial-gradient(circle at 50% 50%, transparent 60%, black 100%)',
+            }}
+          >
+            {/* Hero Maritime & Space Panoramic Layer */}
+            <div
+              className="absolute inset-0 bg-cover bg-center opacity-55"
+              style={{
+                backgroundImage:
+                  activeWorld === 'MARKET'
+                    ? "url('/assets/cinematic/market-factory-backdrop.jpg')"
+                    : "url('/assets/cinematic/hero-maritime-backdrop.jpg')",
+              }}
+            />
+            {/* Royal Sapphire Nebula Glow matching the rest of the app */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 20% 28%, rgba(14,165,233,0.34), transparent 46%), radial-gradient(ellipse at 82% 24%, rgba(251,191,36,0.18), transparent 44%), radial-gradient(circle at 50% 60%, rgba(56,189,248,0.22), rgba(4,18,46,0.58) 58%, rgba(3,12,30,0.72) 100%)',
+              }}
+            />
+            {/* Subtle Crisp Starfield Dust */}
+            <div
+              className="absolute inset-0 opacity-75"
+              style={{
+                backgroundImage:
+                  'radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,255,255,0.9), transparent), radial-gradient(1.2px 1.2px at 28% 48%, rgba(186,230,253,0.85), transparent), radial-gradient(1.8px 1.8px at 41% 16%, rgba(253,230,138,0.85), transparent), radial-gradient(1.2px 1.2px at 63% 14%, rgba(255,255,255,0.8), transparent), radial-gradient(1.6px 1.6px at 78% 36%, rgba(125,211,252,0.9), transparent), radial-gradient(1.2px 1.2px at 89% 21%, rgba(255,255,255,0.9), transparent), radial-gradient(1.4px 1.4px at 19% 74%, rgba(255,255,255,0.75), transparent), radial-gradient(1.6px 1.6px at 85% 68%, rgba(253,230,138,0.8), transparent), radial-gradient(1px 1px at 52% 10%, rgba(255,255,255,0.85), transparent), radial-gradient(1.2px 1.2px at 9% 41%, rgba(186,230,253,0.8), transparent), radial-gradient(1.2px 1.2px at 93% 47%, rgba(255,255,255,0.8), transparent)',
+              }}
+            />
+          </div>
+        )}
+
         {/* Subtle Vignette for razor-sharp HUD legibility */}
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#020817]/88 via-[#020817]/20 to-[#020817]/78" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#020817]/75 via-transparent to-[#020817]/45" />
 
         {/* TOP UNIFIED COMMAND HUD (Zero duplicate buttons!) */}
         <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">

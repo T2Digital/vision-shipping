@@ -677,7 +677,7 @@ export default function InteractiveEarthGlobe3D({
 
       {/* Main Hero 3D Spherical Live Satellite Globe Viewport */}
       <div
-        className={`relative w-full transition-all duration-300 overflow-hidden bg-[#020817] ${
+        className={`relative w-full transition-all duration-300 overflow-hidden bg-[radial-gradient(ellipse_at_center,_#0c336b_0%,_#061a3f_48%,_#030f26_100%)] ${
           fillParent
             ? 'h-full'
             : `rounded-[26px] sm:rounded-[30px] border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] ${

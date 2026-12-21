@@ -47,11 +47,11 @@ export function applySatelliteGlobeAtmosphere(map: any) {
 
   try {
     map.setSky?.({
-      'sky-color': '#020817',
+      'sky-color': '#05193d',
       'horizon-color': '#38BDF8',
-      'fog-color': '#04122D',
-      'sky-horizon-blend': 0.65,
-      'atmosphere-blend': 0.88,
+      'fog-color': '#0B3570',
+      'sky-horizon-blend': 0.85,
+      'atmosphere-blend': 1.0,
     });
   } catch {}
 }
