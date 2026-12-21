@@ -191,14 +191,14 @@ export default function HomePage() {
               selectedCountry={selectedCountry}
               onSelectCountry={(c) => setSelectedCountry(c)}
               overlayContent={
-                <div className="mx-auto max-w-2xl rounded-[26px] sm:rounded-[32px] bg-[#020b1d]/40 backdrop-blur-[3px] border border-sky-300/25 px-4 py-3.5 sm:px-8 sm:py-5 shadow-[0_16px_42px_rgba(1,6,20,0.48)] space-y-2.5 sm:space-y-3 text-center">
+                <div className="mx-auto max-w-[330px] sm:max-w-2xl rounded-[20px] sm:rounded-[32px] bg-[#020b1d]/42 backdrop-blur-[2px] border border-sky-300/25 px-3 py-2.5 sm:px-8 sm:py-5 shadow-[0_14px_36px_rgba(1,6,20,0.45)] space-y-2 sm:space-y-3 text-center">
                   {/* Brand Wordmark above headline */}
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#020817]/65 backdrop-blur-md border border-gold-400/35 shadow-lg">
-                    <span className="text-[11px] sm:text-xs font-black tracking-widest gold-foil-text">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#020817]/60 border border-gold-400/35 shadow-md">
+                    <span className="text-[9.5px] sm:text-xs font-black tracking-wider gold-foil-text whitespace-nowrap">
                       VISION SHIPPING
                     </span>
                     <span className="text-slate-500">•</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-100">
+                    <span className="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-bold text-sky-100 whitespace-nowrap">
                       <CountryFlag code="CN" />
                       <span>{isRTL ? '⬅' : '➔'}</span>
                       <CountryFlag code={selectedCountry} />
@@ -206,23 +206,24 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  {/* Auto-Rotating World Toggle (Sea Freight ⇄ Factory Store) */}
+                  {/* Auto-Rotating World Toggle (Compact single-line on mobile!) */}
                   <div className="flex items-center justify-center">
-                    <div className="inline-flex p-1 rounded-full rim-lit-capsule bg-[#020817]/60 backdrop-blur-md shadow-xl">
+                    <div className="inline-flex p-0.5 sm:p-1 rounded-full rim-lit-capsule bg-[#020817]/55 shadow-lg">
                       <button
                         type="button"
                         onClick={() => {
                           setWorldAutoRotate(false);
                           setActiveWorld('FREIGHT');
                         }}
-                        className={`px-3.5 sm:px-5 py-1.5 rounded-full text-[11px] sm:text-xs font-black transition-all flex items-center gap-1.5 ${
+                        className={`px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                           activeWorld === 'FREIGHT'
-                            ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-[0_0_20px_rgba(245,158,11,0.55)]'
+                            ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-[0_0_16px_rgba(245,158,11,0.5)]'
                             : 'text-slate-200 hover:text-white'
                         }`}
                       >
-                        <Ship className="w-3.5 h-3.5" />
-                        <span>{tx('الشحن البحري والتخليص', 'Sea Freight & Customs', '海运与清关')}</span>
+                        <Ship className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                        <span className="sm:hidden">{tx('الشحن البحري', 'Sea Freight', '海运')}</span>
+                        <span className="hidden sm:inline">{tx('الشحن البحري والتخليص', 'Sea Freight & Customs', '海运与清关')}</span>
                       </button>
 
                       <button
@@ -231,14 +232,15 @@ export default function HomePage() {
                           setWorldAutoRotate(false);
                           setActiveWorld('MARKET');
                         }}
-                        className={`px-3.5 sm:px-5 py-1.5 rounded-full text-[11px] sm:text-xs font-black transition-all flex items-center gap-1.5 ${
+                        className={`px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                           activeWorld === 'MARKET'
-                            ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-navy-950 shadow-[0_0_20px_rgba(52,211,153,0.5)]'
+                            ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-navy-950 shadow-[0_0_16px_rgba(52,211,153,0.45)]'
                             : 'text-slate-200 hover:text-white'
                         }`}
                       >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>{tx('متجر المصانع والاستيراد', 'Factory Store & Sourcing', '工厂直采商城')}</span>
+                        <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                        <span className="sm:hidden">{tx('متجر المصانع', 'Factory Store', '工厂商城')}</span>
+                        <span className="hidden sm:inline">{tx('متجر المصانع والاستيراد', 'Factory Store & Sourcing', '工厂直采商城')}</span>
                       </button>
                     </div>
                   </div>
@@ -246,9 +248,9 @@ export default function HomePage() {
                   {activeWorld === 'FREIGHT' ? (
                     <>
                       <h1
-                        className={`text-2xl sm:text-3xl ${
+                        className={`text-[17px] sm:text-3xl ${
                           lang === 'en' ? 'lg:text-[34px]' : 'lg:text-[40px]'
-                        } font-black leading-[1.2] tracking-tight drop-shadow-[0_6px_22px_rgba(0,0,0,0.9)]`}
+                        } font-black leading-[1.24] tracking-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.88)]`}
                       >
                         <span className="block text-white">
                           {tx('فيجن للشحن البحري الذكي من', 'VISION Smart Sea Freight from', 'VISION 智能海运从')}
@@ -261,36 +263,36 @@ export default function HomePage() {
                       <div className="max-w-lg mx-auto">
                         <form
                           onSubmit={handleTrackSubmit}
-                          className="flex items-center rounded-full rim-lit-capsule bg-[#020817]/75 backdrop-blur-xl p-1 shadow-[0_14px_38px_rgba(1,8,24,0.88)] focus-within:border-gold-400 transition"
+                          className="flex items-center rounded-full rim-lit-capsule bg-[#020817]/75 p-1 shadow-[0_10px_28px_rgba(1,8,24,0.85)] focus-within:border-gold-400 transition"
                         >
-                          <div className="ps-3 pe-1.5 text-gold-300 shrink-0">
-                            <ScanBarcode className="w-4 h-4 sm:w-5 sm:h-5" />
+                          <div className="ps-2.5 sm:ps-3 pe-1 sm:pe-1.5 text-gold-300 shrink-0">
+                            <ScanBarcode className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
                           </div>
                           <input
                             type="text"
                             placeholder={tx(
-                              'رقم الشحنة (مثال: \u2066VS-2026-1001\u2069)',
-                              'Tracking No. (e.g. VS-2026-1001)',
-                              '输入运单号 (VS-2026-1001)'
+                              'رقم الشحنة (VS-2026-1001)',
+                              'Tracking No. (VS-2026-1001)',
+                              '运单号 (VS-2026-1001)'
                             )}
                             value={quickTrackingNumber}
                             onChange={(e) => setQuickTrackingNumber(e.target.value)}
                             dir={quickTrackingNumber ? 'ltr' : undefined}
-                            className="w-full min-w-0 py-2 px-1.5 bg-transparent text-xs sm:text-sm outline-none font-bold text-white placeholder:text-slate-300/85"
+                            className="w-full min-w-0 py-1.5 sm:py-2 px-1 sm:px-1.5 bg-transparent text-[11px] sm:text-sm outline-none font-bold text-white placeholder:text-slate-300/85"
                           />
                           <button
                             type="submit"
-                            className="bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition-all flex items-center gap-1.5 shrink-0 shadow-[0_6px_20px_rgba(245,158,11,0.5)] active:scale-95"
+                            className="bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm transition-all flex items-center gap-1 shrink-0 whitespace-nowrap shadow-[0_4px_16px_rgba(245,158,11,0.5)] active:scale-95"
                           >
-                            <span>{tx('تتبع 3D', 'Track 3D', '3D追踪')}</span>
-                            <Search className="w-3.5 h-3.5 stroke-[2.6]" />
+                            <span>{tx('تتبع 3D', 'Track', '追踪')}</span>
+                            <Search className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.6]" />
                           </button>
                         </form>
                       </div>
                     </>
                   ) : (
                     <>
-                      <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-black leading-[1.2] drop-shadow-[0_6px_22px_rgba(0,0,0,0.9)]">
+                      <h1 className="text-[17px] sm:text-3xl lg:text-[38px] font-black leading-[1.24] drop-shadow-[0_4px_16px_rgba(0,0,0,0.88)]">
                         <span className="block text-white">
                           {tx('تسوّق واستورد منتجات', 'Source & Import Directly from', '直接采购与进口')}
                         </span>
@@ -299,25 +301,22 @@ export default function HomePage() {
                         </span>
                       </h1>
 
-                      <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+                      <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
                         <Link
                           href="/market"
-                          className="py-2.5 px-6 rounded-full bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-xs sm:text-sm shadow-[0_8px_24px_rgba(245,158,11,0.5)] transition flex items-center gap-2 active:scale-95"
+                          className="py-1.5 sm:py-2.5 px-4 sm:px-6 rounded-full bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-[11px] sm:text-sm shadow-[0_6px_18px_rgba(245,158,11,0.45)] transition flex items-center gap-1.5 whitespace-nowrap active:scale-95"
                         >
-                          <ShoppingBag className="w-4 h-4" />
-                          <span className="inline-flex items-center gap-1.5">
-                            <span>{tx('ادخل معرض المصانع', 'Explore Factory Store')}</span>
-                            <CountryFlag code={selectedCountry} />
-                            <span>({hub.name})</span>
-                          </span>
-                          <DirArrow className="w-4 h-4" />
+                          <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                          <span>{tx('معرض المصانع', 'Factory Store')}</span>
+                          <CountryFlag code={selectedCountry} />
+                          <DirArrow className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                         </Link>
 
                         <Link
                           href="/quote"
-                          className="py-2.5 px-5 rounded-full rim-lit-capsule bg-[#020817]/70 backdrop-blur-md text-gold-300 font-bold text-xs sm:text-sm hover:border-gold-400 transition"
+                          className="py-1.5 sm:py-2.5 px-3.5 sm:px-5 rounded-full rim-lit-capsule bg-[#020817]/65 text-gold-300 font-bold text-[10.5px] sm:text-sm hover:border-gold-400 transition whitespace-nowrap"
                         >
-                          {tx('أو اشحن بضاعتك الخاصة', 'Or Ship Your Own Cargo', '或托运自有货物')}
+                          {tx('اشحن بضاعتك', 'Ship Cargo', '托运货物')}
                         </Link>
                       </div>
                     </>

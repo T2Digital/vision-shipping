@@ -339,7 +339,7 @@ export default function UnifiedHeroStage({
   return (
     <div className="w-full space-y-2.5 select-none">
       {/* SINGLE UNIFIED FULL-WIDTH CINEMATIC VIEWPORT (First element visible on load!) */}
-      <div className="relative w-full h-[585px] sm:h-[640px] lg:h-[690px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-sky-400/40 shadow-[0_32px_95px_rgba(1,6,20,0.92),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#030e24]">
+      <div className="relative w-full h-[540px] sm:h-[640px] lg:h-[690px] rounded-[24px] sm:rounded-[34px] overflow-hidden border border-sky-400/40 shadow-[0_28px_80px_rgba(1,6,20,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#030e24]">
         {/* LAYER A: FULL 3D HARBOR, CRANES, LIGHTHOUSES, BRIDGE & SEMI-TRUCK */}
         <div
           className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
@@ -519,7 +519,7 @@ export default function UnifiedHeroStage({
 
         {/* FLOATING BRAND & HERO OVERLAY INSIDE THE UNIFIED ENGINE */}
         {overlayContent && (
-          <div className="pointer-events-none absolute top-[58px] sm:top-[64px] inset-x-3 sm:inset-x-6 z-20 flex flex-col items-center">
+          <div className="pointer-events-none absolute top-[52px] sm:top-[64px] inset-x-2.5 sm:inset-x-6 z-20 flex flex-col items-center">
             <div className="pointer-events-auto w-full max-w-4xl">
               {overlayContent}
             </div>
@@ -575,8 +575,8 @@ export default function UnifiedHeroStage({
             </div>
           </div>
 
-          {/* 5-Stage Modern Luminous Video Chapter Timeline with Icons & Glowing Progress Beam */}
-          <div className="pointer-events-auto rounded-2xl bg-[#020919]/75 backdrop-blur-md border border-sky-400/25 p-1.5 shadow-[0_14px_38px_rgba(1,6,20,0.85)] grid grid-cols-5 gap-1.5">
+          {/* 5-Stage Modern Luminous Video Chapter Timeline (Horizontally scrollable on mobile — ZERO truncated labels!) */}
+          <div className="pointer-events-auto rounded-2xl bg-[#020919]/75 backdrop-blur-sm border border-sky-400/25 p-1.5 shadow-[0_14px_38px_rgba(1,6,20,0.85)] flex sm:grid sm:grid-cols-5 gap-1.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory">
             {STAGES.map((st) => {
               const isCurr = currentStage.id === st.id;
               const isDone = timelineT >= st.end;
@@ -602,7 +602,7 @@ export default function UnifiedHeroStage({
                   key={st.id}
                   type="button"
                   onClick={() => jumpToStage(st)}
-                  className={`relative overflow-hidden py-2.5 px-2 rounded-xl text-center transition-all duration-300 flex flex-col items-center justify-center gap-1 group ${
+                  className={`relative overflow-hidden py-2 sm:py-2.5 px-3 sm:px-2 min-w-[106px] sm:min-w-0 shrink-0 snap-start rounded-xl text-center transition-all duration-300 flex flex-col items-center justify-center gap-1 group ${
                     isCurr
                       ? 'bg-gradient-to-br from-amber-500/25 via-gold-400/15 to-[#061836] border border-gold-400/80 text-white shadow-[0_0_22px_rgba(251,191,36,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] scale-[1.02]'
                       : isDone

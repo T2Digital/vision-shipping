@@ -369,7 +369,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="py-2 px-3.5 sm:px-4 bg-gradient-to-r from-gold-500 to-gold-300 hover:from-gold-400 hover:to-gold-200 text-navy-950 font-black text-xs rounded-xl transition shadow-gold-glow flex items-center gap-1.5 active:scale-95 whitespace-nowrap"
+                  className="hidden sm:flex py-2 px-4 bg-gradient-to-r from-gold-500 to-gold-300 hover:from-gold-400 hover:to-gold-200 text-navy-950 font-black text-xs rounded-xl transition shadow-gold-glow items-center gap-1.5 active:scale-95 whitespace-nowrap"
                 >
                   <User className="w-3.5 h-3.5" />
                   <span>{tx('دخول', 'Sign In', '登录')}</span>
@@ -380,7 +380,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-xl bg-navy-900 border border-navy-800 text-slate-200 active:scale-95"
+                className="lg:hidden p-2 rounded-xl bg-navy-900 border border-navy-800 text-slate-200 active:scale-95 shrink-0"
                 aria-label="Menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5 text-gold-400" /> : <Menu className="w-5 h-5" />}
