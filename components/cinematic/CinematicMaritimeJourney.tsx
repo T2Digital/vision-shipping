@@ -200,10 +200,24 @@ export default function CinematicMaritimeJourney({
 
   const progressRef = useRef(0.08);
   const modeRef = useRef<'SCROLL' | 'FREE_3D'>('SCROLL');
+  const countryLandmarksRef = useRef<{
+    EG: THREE.Group | null;
+    SA: THREE.Group | null;
+    AE: THREE.Group | null;
+  }>({ EG: null, SA: null, AE: null });
+  const selectedCountryRef = useRef<'EG' | 'SA' | 'AE'>(selectedCountry);
 
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
+
+  useEffect(() => {
+    selectedCountryRef.current = selectedCountry;
+    const lm = countryLandmarksRef.current;
+    if (lm.EG) lm.EG.visible = selectedCountry === 'EG';
+    if (lm.SA) lm.SA.visible = selectedCountry === 'SA';
+    if (lm.AE) lm.AE.visible = selectedCountry === 'AE';
+  }, [selectedCountry]);
 
   useEffect(() => {
     Promise.all([
@@ -362,8 +376,16 @@ export default function CinematicMaritimeJourney({
 
           // Warm Golden Quay Floodlight Reflections along Terminal Wall (x = -2.5)
           float quayDist = abs(vPos.x + 2.2);
-          float quayGlow = exp(-quayDist * 0.16) * exp(-abs(vPos.z) * 0.03) * 0.38;
-          col += vec3(0.98, 0.76, 0.24) * quayGlow * (0.6 + crest * 0.7);
+          float quayGlow = exp(-quayDist * 0.14) * exp(-abs(vPos.z) * 0.025) * 0.44;
+          col += vec3(0.98, 0.78, 0.28) * quayGlow * (0.6 + crest * 0.75);
+
+          // Destination MENA Port Emerald/Gold Water Reflections (z ~ 135)
+          float menaGlow = exp(-abs(vPos.z - 135.0) * 0.032) * exp(-quayDist * 0.12) * 0.34;
+          col += vec3(0.18, 0.90, 0.62) * menaGlow * (0.55 + crest * 0.75);
+
+          // Shimmering Horizon Moonlight / Sun Specular Glints across Ripples
+          float spec = pow(clamp(crest, 0.0, 1.0), 4.0) * (0.5 + 0.5 * sin(vPos.x * 1.4 + uTime * 2.4) * cos(vPos.z * 1.1 - uTime * 1.8));
+          col += vec3(0.85, 0.93, 1.0) * spec * 0.22;
 
           // Dynamic White Foaming Kelvin Bow V-Wake & Stern Wash behind Sailing Vessel (x = 2.1, bow at uShipZ + 11.5)
           if (uSailing > 0.02) {
@@ -865,6 +887,112 @@ export default function CinematicMaritimeJourney({
       dune.scale.set(1.1, 1, 1.6);
       envGroup.add(dune);
     });
+
+    // === ICONIC COUNTRY-SPECIFIC 3D DESTINATION PORT LANDMARKS (Instant swap, zero reload!) ===
+    const flagPoleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 });
+
+    // 1. EGYPT (EG): Sunlit Golden Pyramids + Alexandria White-Cyan Lighthouse + Tricolor Flag
+    const egGroup = new THREE.Group();
+    const pyramidMat = new THREE.MeshStandardMaterial({ color: 0xd9a85b, roughness: 0.78, metalness: 0.1 });
+    const bigPyramid = new THREE.Mesh(new THREE.ConeGeometry(13.5, 19.5, 4), pyramidMat);
+    bigPyramid.position.set(-40, 9.75, menaZ - 4);
+    bigPyramid.rotation.y = Math.PI * 0.25;
+    egGroup.add(bigPyramid);
+    const smallPyramid = new THREE.Mesh(new THREE.ConeGeometry(9.0, 13.0, 4), pyramidMat);
+    smallPyramid.position.set(-36, 6.5, menaZ + 14);
+    smallPyramid.rotation.y = Math.PI * 0.25;
+    egGroup.add(smallPyramid);
+    const egLightHouse = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.45, 13, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+    );
+    egLightHouse.position.set(-22, 7.8, menaZ - 19);
+    egGroup.add(egLightHouse);
+    const egBeacon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.15, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    egBeacon.position.set(-22, 14.8, menaZ - 19);
+    egGroup.add(egBeacon);
+    const egPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 9.5, 8), flagPoleMat);
+    egPole.position.set(-6.5, 6.4, menaZ - 16);
+    egGroup.add(egPole);
+    [0xef4444, 0xffffff, 0x0f172a].forEach((c, idx) => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 0.12), new THREE.MeshBasicMaterial({ color: c }));
+      stripe.position.set(-5.05, 10.6 - idx * 0.55, menaZ - 16);
+      egGroup.add(stripe);
+    });
+    egGroup.visible = selectedCountryRef.current === 'EG';
+    envGroup.add(egGroup);
+
+    // 2. SAUDI ARABIA (SA): King Fahd Fountain Plume + Twin Corniche Emerald-Gold Towers + Saudi Flag
+    const saGroup = new THREE.Group();
+    const fountainMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
+    const fountainJet = new THREE.Mesh(new THREE.ConeGeometry(1.6, 26, 12), fountainMat);
+    fountainJet.position.set(16, 13, menaZ - 8);
+    saGroup.add(fountainJet);
+    const fountainHalo = new THREE.PointLight(0x38bdf8, 4.5, 42);
+    fountainHalo.position.set(16, 12, menaZ - 8);
+    saGroup.add(fountainHalo);
+    const saTowerMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.55, roughness: 0.28 });
+    [
+      { x: -34, z: menaZ - 2, h: 24, w: 4.5 },
+      { x: -36, z: menaZ + 12, h: 19, w: 4.0 },
+    ].forEach((tw) => {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(tw.w, tw.h, tw.w), saTowerMat);
+      tower.position.set(tw.x, tw.h * 0.5, tw.z);
+      saGroup.add(tower);
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(tw.w + 0.4, 0.8, tw.w + 0.4), chinaGoldMat);
+      crown.position.set(tw.x, tw.h + 0.4, tw.z);
+      saGroup.add(crown);
+    });
+    const saPole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 9.5, 8), flagPoleMat);
+    saPole.position.set(-6.5, 6.4, menaZ - 16);
+    saGroup.add(saPole);
+    const saFlag = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.7, 0.12), new THREE.MeshBasicMaterial({ color: 0x15803d }));
+    saFlag.position.set(-4.95, 10.0, menaZ - 16);
+    saGroup.add(saFlag);
+    saGroup.visible = selectedCountryRef.current === 'SA';
+    envGroup.add(saGroup);
+
+    // 3. UAE (AE): Stepped Glowing Burj Khalifa Spire + Burj Al Arab Sail Tower + UAE Flag
+    const aeGroup = new THREE.Group();
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.82, roughness: 0.14 });
+    [
+      { h: 11, w: 4.6, y: 5.5 },
+      { h: 10, w: 3.1, y: 16.0 },
+      { h: 9, w: 1.9, y: 25.5 },
+      { h: 8, w: 0.9, y: 34.0 },
+    ].forEach((tier) => {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(tier.w, tier.h, tier.w), glassMat);
+      seg.position.set(-34, tier.y, menaZ + 2);
+      aeGroup.add(seg);
+    });
+    const burjSpire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 7, 8), chinaGoldMat);
+    burjSpire.position.set(-34, 41.5, menaZ + 2);
+    aeGroup.add(burjSpire);
+    const sailTower = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 3.6, 20, 10),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4, roughness: 0.25 })
+    );
+    sailTower.position.set(-28, 10, menaZ + 17);
+    sailTower.scale.set(0.55, 1, 1.35);
+    aeGroup.add(sailTower);
+    const aePole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 9.5, 8), flagPoleMat);
+    aePole.position.set(-6.5, 6.4, menaZ - 16);
+    aeGroup.add(aePole);
+    [0x16a34a, 0xffffff, 0x0f172a].forEach((c, idx) => {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 0.12), new THREE.MeshBasicMaterial({ color: c }));
+      stripe.position.set(-4.75, 10.6 - idx * 0.55, menaZ - 16);
+      aeGroup.add(stripe);
+    });
+    const aeRed = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.65, 0.13), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+    aeRed.position.set(-6.15, 10.05, menaZ - 16);
+    aeGroup.add(aeRed);
+    aeGroup.visible = selectedCountryRef.current === 'AE';
+    envGroup.add(aeGroup);
+
+    countryLandmarksRef.current = { EG: egGroup, SA: saGroup, AE: aeGroup };
 
     // Emerald & Gold Destination Port Customs Archway
     const menaEmeraldMat = new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.42, roughness: 0.32 });

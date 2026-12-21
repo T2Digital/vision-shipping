@@ -56,57 +56,57 @@ interface StageDef {
   captionEn: string;
 }
 
-const TOTAL_LOOP_SECONDS = 32;
+const TOTAL_LOOP_SECONDS = 34;
 
 const STAGES: StageDef[] = [
   {
     id: 1,
     start: 0.0,
-    end: 0.16,
-    ar: 'ميناء الصين',
-    en: 'China Port',
-    badge: '01 • CHINA TERMINAL',
-    captionAr: 'تجميع الشحنة وفحصها داخل بوابة ميناء نينغبو / إيوو',
-    captionEn: 'Consolidation & QC inspection at Ningbo / Yiwu Terminal',
+    end: 0.14,
+    ar: 'زووم ميناء الصين',
+    en: 'China Zoom-In',
+    badge: '01 • SATELLITE ➔ CHINA PORT',
+    captionAr: 'زووم إن مباشر من القمر الصناعي إلى داخل ميناء نينغبو / إيوو في الصين',
+    captionEn: 'Live satellite zoom-in directly into Ningbo / Yiwu Port, China',
   },
   {
     id: 2,
-    start: 0.16,
-    end: 0.36,
-    ar: 'التحميل',
-    en: 'Loading',
-    badge: '02 • CRANE LOADING',
-    captionAr: 'رافعات الرصيف ترفع الحاويات وترصّها على سطح السفينة',
-    captionEn: 'STS gantry cranes hoisting containers onto the vessel deck',
+    start: 0.14,
+    end: 0.34,
+    ar: 'التحميل والتحرك',
+    en: 'Load & Depart',
+    badge: '02 • CRANE LOADING & DEPARTURE',
+    captionAr: 'رافعات الرصيف ترفع الحاويات وترصّها على السفينة ثم تبدأ الإبحار',
+    captionEn: 'STS gantry cranes load containers onto the ship before departure',
   },
   {
     id: 3,
-    start: 0.36,
-    end: 0.68,
+    start: 0.34,
+    end: 0.64,
     ar: 'الإبحار الحي',
     en: 'Live Sailing',
-    badge: '03 • SATELLITE VOYAGE',
-    captionAr: 'إبحار فعلي على الخريطة الفضائية مع زووم أوت كامل للمسار البحري',
-    captionEn: 'Live ocean sailing on the satellite globe with full corridor zoom-out',
+    badge: '03 • ZOOM-OUT • OCEAN VOYAGE',
+    captionAr: 'زووم أوت للكرة الفضائية وإبحار فعلي على المسار البحري بالخط الذهبي',
+    captionEn: 'Zoom-out to satellite globe for live sailing across the sea corridor',
   },
   {
     id: 4,
-    start: 0.68,
-    end: 0.84,
-    ar: 'الوصول للميناء',
-    en: 'Arrival',
-    badge: '04 • PORT APPROACH',
-    captionAr: 'زووم إن إلى ميناء الوصول وعبور المنارات والجسر نحو الرصيف',
-    captionEn: 'Satellite zoom-in & 3D channel approach to destination berth',
+    start: 0.64,
+    end: 0.80,
+    ar: 'زووم الوصول',
+    en: 'Arrival Zoom',
+    badge: '04 • ZOOM-IN • PORT APPROACH',
+    captionAr: 'زووم إن على ميناء الوصول واقتراب السفينة من معالم الدولة والرصيف',
+    captionEn: 'Satellite zoom-in & 3D approach toward destination port landmarks',
   },
   {
     id: 5,
-    start: 0.84,
+    start: 0.80,
     end: 1.0,
     ar: 'التفريغ والشاحنة',
-    en: 'Unloading',
-    badge: '05 • DISPATCH',
-    captionAr: 'تفريغ الحاوية بالرافعة الإقليمية وانطلاق الشاحنة لباب المخزن',
+    en: 'Unload & Dispatch',
+    badge: '05 • UNLOADING & DELIVERY',
+    captionAr: 'تفريغ الحاوية بالرافعة الإقليمية وانطلاق الشاحنة نحو مخزن العميل',
     captionEn: 'Emerald crane unloading straight onto the delivery semi-truck',
   },
 ];
@@ -213,48 +213,51 @@ export default function UnifiedHeroStage({
   const currentStage = useMemo(() => getStageFromT(timelineT), [timelineT]);
 
   // Determine exact smooth blend factor between 3D Harbor (0) and Live Satellite Globe (1)
-  // Smooth cinematic cross-fade + zoom camera transition!
+  // EXACT SEQUENCE:
+  //   01 (0.00->0.14): Start on Satellite Globe zooming INTO China Port -> cross-fade into 3D China Port!
+  //   02 (0.14->0.34): Full 3D China Port loading & departure -> zoom-out into Satellite Globe!
+  //   03 (0.34->0.64): Full Satellite Globe Ocean Voyage!
+  //   04 (0.64->0.80): Satellite Globe zooming INTO Destination Port -> cross-fade into 3D Country Port!
+  //   05 (0.80->1.00): Full 3D Country-Distinct Destination Port Unloading & Dispatch!
   const mapBlend = useMemo(() => {
     if (engineMode === 'MAP') return 1;
     if (engineMode === 'CINEMA') return 0;
 
-    // Fade into Live Satellite Globe right after crane loading (t: 0.32 -> 0.40)
-    if (timelineT < 0.32) return 0;
-    if (timelineT < 0.40) return (timelineT - 0.32) / 0.08;
-    // Stay on Live Satellite Globe through open-ocean sailing & port zoom-in (t: 0.40 -> 0.72)
-    if (timelineT < 0.72) return 1;
-    // Smooth zoom handoff back to 3D Harbor for berthing & unloading (t: 0.72 -> 0.79)
-    if (timelineT < 0.79) return 1 - (timelineT - 0.72) / 0.07;
-    return 0;
+    if (timelineT < 0.10) return 1; // Satellite Zoom-In to China Port
+    if (timelineT < 0.15) return 1 - (timelineT - 0.10) / 0.05; // Enter 3D China Port
+    if (timelineT < 0.31) return 0; // Full 3D China Loading & Departure
+    if (timelineT < 0.36) return (timelineT - 0.31) / 0.05; // Zoom-Out to Satellite Globe
+    if (timelineT < 0.72) return 1; // Full Satellite Sailing + Destination Zoom-In
+    if (timelineT < 0.78) return 1 - (timelineT - 0.72) / 0.06; // Enter 3D Destination Port
+    return 0; // Full 3D Country-Distinct Unloading & Truck Dispatch
   }, [engineMode, timelineT]);
 
   // Map unified timeline `t` to each engine's internal progress (0..1)
   const cinemaProgress = useMemo(() => {
-    if (timelineT < 0.16) {
-      // 01: China Port establishing shot (0.02 -> 0.16)
-      return 0.02 + (timelineT / 0.16) * 0.14;
+    if (timelineT < 0.14) {
+      return 0.04;
     }
-    if (timelineT < 0.36) {
-      // 02: STS Gantry Cranes hoisting containers onto ship deck (0.16 -> 0.42)
-      return 0.16 + ((timelineT - 0.16) / 0.2) * 0.26;
+    if (timelineT < 0.34) {
+      // 02: STS Gantry Cranes hoisting containers onto ship deck & starting departure (0.16 -> 0.44)
+      return 0.16 + ((timelineT - 0.14) / 0.2) * 0.28;
     }
-    if (timelineT < 0.68) {
-      // 03: Ship departing & sailing across strait bridge (0.42 -> 0.70)
-      return 0.42 + ((timelineT - 0.36) / 0.32) * 0.28;
+    if (timelineT < 0.64) {
+      // 03: Ship departing & sailing across strait bridge (0.44 -> 0.70)
+      return 0.44 + ((timelineT - 0.34) / 0.3) * 0.26;
     }
-    if (timelineT < 0.84) {
-      // 04: Approaching emerald MENA destination port (0.70 -> 0.85)
-      return 0.7 + ((timelineT - 0.68) / 0.16) * 0.15;
+    if (timelineT < 0.80) {
+      // 04: Approaching distinct country destination port (0.70 -> 0.85)
+      return 0.7 + ((timelineT - 0.64) / 0.16) * 0.15;
     }
     // 05: Emerald crane unloading onto delivery truck (0.85 -> 1.00)
-    return 0.85 + ((timelineT - 0.84) / 0.16) * 0.15;
+    return 0.85 + ((timelineT - 0.80) / 0.2) * 0.15;
   }, [timelineT]);
 
   const mapVoyageProgress = useMemo(() => {
-    if (timelineT < 0.36) return 0.02;
-    if (timelineT < 0.74) {
+    if (timelineT < 0.34) return 0.02;
+    if (timelineT < 0.70) {
       // Smooth continuous sailing across China -> India -> Red Sea -> Destination port!
-      return 0.03 + ((timelineT - 0.36) / 0.38) * 0.94;
+      return 0.03 + ((timelineT - 0.34) / 0.36) * 0.94;
     }
     return 1.0;
   }, [timelineT]);
