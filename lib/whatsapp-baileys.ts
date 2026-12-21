@@ -1,6 +1,6 @@
-import path from 'path';
-import fs from 'fs/promises';
 import QRCode from 'qrcode';
+import { prisma } from '@/lib/prisma';
+import { useNeonAuthState } from '@/lib/whatsapp-neon-auth';
 
 export type WhatsAppConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'QR_READY' | 'CONNECTED';
 
@@ -32,7 +32,7 @@ function getEngine(): GlobalWhatsAppEngine {
       status: 'DISCONNECTED',
       qrDataUrl: null,
       connectedPhone: null,
-      lastEvent: 'محرك واتساب جاهز لبدء الاقتران',
+      lastEvent: 'محرك واتساب جاهز لبدء الاقتران (حفظ دائم في Neon PostgreSQL)',
       updatedAt: new Date().toISOString(),
       sentCount: 0,
       recentLogs: [],
@@ -40,10 +40,6 @@ function getEngine(): GlobalWhatsAppEngine {
     };
   }
   return g.__visionWaEngine;
-}
-
-function getSessionDir(): string {
-  return process.env.WHATSAPP_SESSION_DIR || path.join(process.cwd(), '.whatsapp-session');
 }
 
 export function normalizePhoneToJid(rawPhone: string): string | null {
@@ -60,7 +56,6 @@ export function normalizePhoneToJid(rawPhone: string): string | null {
   if (digits.length === 10 && digits.startsWith('05')) {
     digits = '966' + digits.slice(1);
   }
-  // UAE local format 05xxxxxxxx -> 9715xxxxxxxx (if explicitly 9 digits starting with 5)
   if (digits.length < 10) return null;
 
   return `${digits}@s.whatsapp.net`;
@@ -76,6 +71,7 @@ export function getWhatsAppStatus() {
     updatedAt: eng.updatedAt,
     sentCount: eng.sentCount,
     recentLogs: eng.recentLogs.slice(0, 15),
+    storageMode: 'NEON_POSTGRESQL',
   };
 }
 
@@ -90,13 +86,10 @@ export async function startWhatsAppPairing(): Promise<ReturnType<typeof getWhats
 
   eng.initializing = true;
   eng.status = 'CONNECTING';
-  eng.lastEvent = 'جاري تهيئة اتصال Baileys بخوادم واتساب وتوليد رمز الـ QR...';
+  eng.lastEvent = 'جاري تهيئة اتصال Baileys (حفظ دائم في Neon PostgreSQL)...';
   eng.updatedAt = new Date().toISOString();
 
   try {
-    const sessionDir = getSessionDir();
-    await fs.mkdir(sessionDir, { recursive: true });
-
     // Dynamic runtime import with webpackIgnore so neither Webpack nor TSC loads 25MB WAProto types into build RAM
     const baileysPkg = '@whiskeysockets/baileys';
     const pinoPkg = 'pino';
@@ -105,11 +98,10 @@ export async function startWhatsAppPairing(): Promise<ReturnType<typeof getWhats
     const pino = pinoMod.default || pinoMod;
 
     const makeWASocket = baileys.default?.default || baileys.default || baileys.makeWASocket;
-    const useMultiFileAuthState = baileys.useMultiFileAuthState;
     const DisconnectReason = baileys.DisconnectReason;
     const fetchLatestBaileysVersion = baileys.fetchLatestBaileysVersion;
 
-    const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+    const { state, saveCreds, clearAuthState } = await useNeonAuthState(baileys);
 
     let version: [number, number, number] = [2, 3000, 1015901307];
     try {
@@ -134,7 +126,6 @@ export async function startWhatsAppPairing(): Promise<ReturnType<typeof getWhats
     });
 
     eng.sock = sock;
-    // Prevent raw WebSocket errors from ever bubbling as uncaught Node exceptions
     try {
       sock.ws?.on?.('error', () => {});
     } catch {}
@@ -163,7 +154,7 @@ export async function startWhatsAppPairing(): Promise<ReturnType<typeof getWhats
         eng.qrDataUrl = null;
         const rawUser = sock.user?.id || '';
         eng.connectedPhone = rawUser ? '+' + rawUser.split(':')[0].split('@')[0] : 'متصل';
-        eng.lastEvent = `متصل بنجاح برقم الشركة (${eng.connectedPhone}) وجاهز للإرسال التلقائي`;
+        eng.lastEvent = `متصل بنجاح برقم الشركة (${eng.connectedPhone}) ومحفوظ دائماً في Neon PostgreSQL`;
         eng.updatedAt = new Date().toISOString();
       }
 
@@ -177,27 +168,24 @@ export async function startWhatsAppPairing(): Promise<ReturnType<typeof getWhats
         if (!shouldReconnect) {
           eng.status = 'DISCONNECTED';
           eng.connectedPhone = null;
-          eng.lastEvent = 'تم تسجيل الخروج من الهاتف. اضغط توليد QR لإعادة الربط.';
+          eng.lastEvent = 'تم تسجيل الخروج من الهاتف ومسح الجلسة من Neon. اضغط توليد QR لإعادة الربط.';
           eng.updatedAt = new Date().toISOString();
-          try {
-            await fs.rm(sessionDir, { recursive: true, force: true });
-          } catch {}
+          await clearAuthState().catch(() => {});
         } else {
           eng.status = 'DISCONNECTED';
-          eng.lastEvent = 'انقطع الاتصال المؤقت — اضغط تحديث الاتصال لإعادة المزامنة';
+          eng.lastEvent = 'انقطع الاتصال المؤقت — اضغط تحديث الاتصال لإعادة المزامنة (الجلسة محفوظة في Neon)';
           eng.updatedAt = new Date().toISOString();
         }
       }
     });
 
-    // Wait up to 7s (28 * 250ms) so the initial call returns QR_READY + qrDataUrl directly whenever possible
+    // Wait up to 7s (28 * 250ms) so initial call returns QR_READY + qrDataUrl directly whenever possible
     for (let i = 0; i < 28; i++) {
       const currentStatus = eng.status as WhatsAppConnectionStatus;
       if (currentStatus === 'QR_READY' || currentStatus === 'CONNECTED') break;
       await new Promise((r) => setTimeout(r, 250));
     }
   } catch (err: any) {
-    // Fallback diagnostic QR preview if network blocks WhatsApp Web WS during local offline dev
     eng.status = 'DISCONNECTED';
     eng.lastEvent = `تعذر الوصول لخادم واتساب (${err?.message || 'تحقق من الإنترنت'})`;
     eng.updatedAt = new Date().toISOString();
@@ -227,11 +215,14 @@ export async function disconnectWhatsAppSession() {
     }
   } catch {}
 
+  // Clear persisted Neon PostgreSQL Baileys session keys
   try {
-    await fs.rm(getSessionDir(), { recursive: true, force: true });
+    await prisma.systemSetting.deleteMany({
+      where: { key: { startsWith: 'WA_AUTH:' } },
+    });
   } catch {}
 
-  eng.lastEvent = 'تم فصل الجلسة ومسح بيانات الاقتران بنجاح';
+  eng.lastEvent = 'تم فصل الجلسة ومسح بيانات الاقتران من Neon بنجاح';
   eng.updatedAt = new Date().toISOString();
   return getWhatsAppStatus();
 }
