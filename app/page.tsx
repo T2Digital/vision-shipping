@@ -161,13 +161,25 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 🌐 ACT 0: UNIFIED 3D + SATELLITE HERO (FIRST THING VISIBLE ON LOAD!)      */}
       {/* ========================================================================= */}
-      <section className="relative overflow-hidden text-white pt-3 pb-10 sm:pt-4 sm:pb-14 border-b border-sky-400/20">
-        {/* Subtle atmospheric backing behind rounded engine corners */}
+      <section className="relative overflow-hidden text-white pt-3 pb-10 sm:pt-4 sm:pb-14">
+        {/* Seamless Live Panoramic App Backdrop (matches rest of app with smooth FREIGHT ⇄ MARKET cross-fade!) */}
+        <div
+          className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+            activeWorld === 'FREIGHT' ? 'opacity-45' : 'opacity-0'
+          }`}
+          style={{ backgroundImage: "url('/assets/cinematic/hero-maritime-backdrop.jpg')" }}
+        />
+        <div
+          className={`pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+            activeWorld === 'MARKET' ? 'opacity-40' : 'opacity-0'
+          }`}
+          style={{ backgroundImage: "url('/assets/cinematic/market-factory-backdrop.jpg')" }}
+        />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 22% 42%, rgba(14,165,233,0.16), transparent 50%), linear-gradient(180deg, rgba(4,18,43,0.92) 0%, rgba(3,12,28,0.98) 100%)',
+              'radial-gradient(ellipse at 18% 28%, rgba(14,165,233,0.24), transparent 48%), radial-gradient(ellipse at 85% 22%, rgba(251,191,36,0.14), transparent 44%), linear-gradient(180deg, rgba(4,18,43,0.42) 0%, rgba(4,18,43,0.22) 55%, rgba(3,12,28,0.68) 100%)',
           }}
         />
 
