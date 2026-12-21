@@ -28,6 +28,8 @@ import { localizeLogisticsText } from '@/lib/three-cleanup';
 import CountryFlag from '@/components/ui/CountryFlag';
 import CarrierPartnersStrip from '@/components/cinematic/CarrierPartnersStrip';
 import UnifiedHeroStage from '@/components/cinematic/UnifiedHeroStage';
+import LazyViewport from '@/components/ui/LazyViewport';
+import TrackingBarcodeScanner from '@/components/ui/TrackingBarcodeScanner';
 import {
   ModernSpeedBoltIcon,
   ModernCustomsShieldIcon,
@@ -104,6 +106,7 @@ export default function HomePage() {
   const [worldAutoRotate, setWorldAutoRotate] = useState(true);
   const [selectedCountry, setSelectedCountry] = useState<'EG' | 'SA' | 'AE'>('EG');
   const [quickTrackingNumber, setQuickTrackingNumber] = useState('');
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   // Auto-rotate between Sea Freight & Factory Store tabs every 7s until user clicks manually
   useEffect(() => {
@@ -265,9 +268,15 @@ export default function HomePage() {
                           onSubmit={handleTrackSubmit}
                           className="flex items-center rounded-full rim-lit-capsule bg-[#020817]/75 p-1 shadow-[0_10px_28px_rgba(1,8,24,0.85)] focus-within:border-gold-400 transition"
                         >
-                          <div className="ps-2.5 sm:ps-3 pe-1 sm:pe-1.5 text-gold-300 shrink-0">
-                            <ScanBarcode className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setScannerOpen(true)}
+                            title={tx('مسح باركود أو QR الشحنة بالكاميرا', 'Scan Shipment Barcode / QR')}
+                            aria-label="Scan barcode"
+                            className="ps-2.5 sm:ps-3 pe-1 sm:pe-1.5 text-gold-300 hover:text-gold-200 transition shrink-0 active:scale-90"
+                          >
+                            <ScanBarcode className="w-4 h-4 sm:w-5 sm:h-5" />
+                          </button>
                           <input
                             type="text"
                             placeholder={tx(
@@ -513,11 +522,20 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <ContainerLoader3D
-                totalCBM={currentCBM}
-                cartonCount={parseInt(calcCartons) || 1}
-                weightKg={parseFloat(calcWeight) || 0}
-              />
+              <LazyViewport
+                rootMargin="220px"
+                fallback={
+                  <div className="w-full h-[260px] rounded-3xl bg-[#071836]/70 border border-sky-400/20 animate-pulse flex items-center justify-center text-sky-200 text-xs font-bold">
+                    {tx('جاري تجهيز محاكي الحاوية 3D...', 'Preparing 3D Container Simulator...')}
+                  </div>
+                }
+              >
+                <ContainerLoader3D
+                  totalCBM={currentCBM}
+                  cartonCount={parseInt(calcCartons) || 1}
+                  weightKg={parseFloat(calcWeight) || 0}
+                />
+              </LazyViewport>
             </div>
           </div>
         </div>
@@ -710,6 +728,15 @@ export default function HomePage() {
 
         <CarrierPartnersStrip />
       </section>
+
+      <TrackingBarcodeScanner
+        isOpen={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onDetected={(num) => {
+          setQuickTrackingNumber(num);
+          router.push(`/track?number=${encodeURIComponent(num)}`);
+        }}
+      />
     </div>
   );
 }

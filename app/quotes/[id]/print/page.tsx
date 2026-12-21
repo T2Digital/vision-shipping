@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { ArrowRight, ArrowLeft, Printer, ShieldCheck, Ship } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import VisionShipLogo from '@/components/ui/VisionShipLogo';
+import ShareWhatsAppButton from '@/components/ui/ShareWhatsAppButton';
 
 export default function QuotePrintPage() {
   const params = useParams<{ id: string }>();
@@ -72,14 +73,20 @@ export default function QuotePrintPage() {
           <BackArrow className="w-4 h-4" />
           <span>{tx('العودة', 'Back')}</span>
         </Link>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black text-xs flex items-center gap-2 shadow-gold-glow"
-        >
-          <Printer className="w-4 h-4" />
-          <span>{tx('حفظ / طباعة عرض السعر PDF', 'Save / Print Quotation PDF')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ShareWhatsAppButton
+            title={`VISION SHIPPING Quote ${quote.requestNumber}`}
+            message={`عرض سعر شحن بحري رسمي من VISION SHIPPING — رقم المرجع: ${quote.requestNumber} | الإجمالي: $${totalUSD.toLocaleString()} USD`}
+          />
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black text-xs flex items-center gap-2 shadow-gold-glow"
+          >
+            <Printer className="w-4 h-4" />
+            <span>{tx('حفظ / طباعة عرض السعر PDF', 'Save / Print Quotation PDF')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Crisp Pure-White Printable Official Quotation Paper */}

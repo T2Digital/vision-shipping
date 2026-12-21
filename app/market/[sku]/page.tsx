@@ -24,6 +24,7 @@ import {
 import { useTranslation } from '@/lib/i18n';
 import { useToast } from '@/components/ui/ToastProvider';
 import CountryFlag from '@/components/ui/CountryFlag';
+import ShareWhatsAppButton from '@/components/ui/ShareWhatsAppButton';
 import ProductCard3D from '@/components/three/ProductCard3D';
 
 const COUNTRY_META = {
@@ -454,6 +455,12 @@ export default function ProductDetailPage() {
                 <span>{tx('اطلب عرض سعر فوري واتساب', 'Instant WhatsApp RFQ')}</span>
               </a>
             </div>
+
+            <ShareWhatsAppButton
+              title={product.titleAr || product.titleEn}
+              message={`${product.titleAr || product.titleEn} (${product.sku}) — من مصانع الصين عبر VISION SHIPPING`}
+              className="w-full py-2.5 rounded-2xl"
+            />
 
             <div className="grid grid-cols-3 gap-2 pt-1 text-[10px] text-slate-300 text-center">
               <div className="flex items-center justify-center gap-1">

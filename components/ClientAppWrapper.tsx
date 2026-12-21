@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { I18nProvider } from '@/lib/i18n';
 import Navbar from '@/components/Navbar';
@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import PWAInstallBanner from '@/components/PWAInstallBanner';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import LiveMaritimeBackdrop from '@/components/ui/LiveMaritimeBackdrop';
+import FloatingWhatsAppButton from '@/components/ui/FloatingWhatsAppButton';
 
 export default function ClientAppWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -34,6 +35,9 @@ export default function ClientAppWrapper({ children }: { children: React.ReactNo
             <Navbar />
             <main className="flex-1 pb-24 md:pb-0">{children}</main>
             <Footer />
+            <Suspense fallback={null}>
+              <FloatingWhatsAppButton />
+            </Suspense>
           </div>
         )}
       </ToastProvider>
