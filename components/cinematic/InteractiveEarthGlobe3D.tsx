@@ -556,29 +556,32 @@ export default function InteractiveEarthGlobe3D({
   };
 
   // Sync live satellite camera automatically when driven by the Unified Hero 5-Stage Voyage!
-  // Uses discrete smooth flyTo between stages (zero tile aborts) while the ship glides continuously!
+  // Uses discrete smooth flyTo between stages + top padding so port pins & globe stay clear below the overlaid Hero card!
   useEffect(() => {
     if (!externalStage || !mapRef.current) return;
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
+    const topPad = isNarrow ? 190 : 155;
     if (externalStage === 1 || externalStage === 2) {
       setSailing(false);
       const orig = CHINA_ORIGINS[selectedOrigin];
       setViewCamera('CHINA_SAT');
       mapRef.current.flyTo({
         center: [orig.lng, orig.lat],
-        zoom: 12.4,
+        zoom: isNarrow ? 11.4 : 12.4,
         pitch: 46,
         bearing: 14,
+        padding: { top: topPad, bottom: 80, left: 0, right: 0 },
         duration: 1200,
       });
     } else if (externalStage === 3) {
       setSailing(false);
       setViewCamera('GLOBE');
-      const isNarrow = typeof window !== 'undefined' && window.innerWidth < 520;
       mapRef.current.flyTo({
         center: [75.0, 21.5],
-        zoom: isNarrow ? 1.26 : 1.78,
-        pitch: 22,
+        zoom: isNarrow ? 1.24 : 1.72,
+        pitch: 20,
         bearing: 0,
+        padding: { top: topPad, bottom: 85, left: 0, right: 0 },
         duration: 1350,
       });
     } else if (externalStage === 4 || externalStage === 5) {
@@ -587,9 +590,10 @@ export default function InteractiveEarthGlobe3D({
       setViewCamera('DEST_SAT');
       mapRef.current.flyTo({
         center: [dest.lng, dest.lat],
-        zoom: 12.4,
+        zoom: isNarrow ? 11.4 : 12.4,
         pitch: 48,
         bearing: -14,
+        padding: { top: topPad, bottom: 80, left: 0, right: 0 },
         duration: 1350,
       });
     }
