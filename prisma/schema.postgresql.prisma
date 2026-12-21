@@ -1,4 +1,4 @@
-﻿generator client {
+generator client {
   provider = "prisma-client-js"
 }
 
@@ -41,7 +41,7 @@ model QuoteRequest {
   clientName           String
   clientPhone          String
   clientEmail          String?
-  originCountry        String    @default("Ø§Ù„ØµÙŠÙ†")
+  originCountry        String    @default("الصين")
   destinationCountry   String    @default("EG") // EG, SA, AE
   supplierCity         String
   supplierName         String?
@@ -92,7 +92,7 @@ model MasterContainer {
   billOfLading       String?
   originPort         String     @default("Ningbo / Yiwu")
   destinationCountry String     @default("EG") // EG, SA, AE
-  destinationPort    String     @default("Ù…ÙŠÙ†Ø§Ø¡ Ø§Ù„Ø¹ÙŠÙ† Ø§Ù„Ø³Ø®Ù†Ø©")
+  destinationPort    String     @default("ميناء العين السخنة")
   currentStageIndex  Int        @default(3)
   status             String     @default("CONSOLIDATING") // CONSOLIDATING, SEALED, IN_TRANSIT, ARRIVED, CLEARED
   departureDate      DateTime?
@@ -115,7 +115,7 @@ model DomesticCourier {
   baseFeeUSD          Float          @default(6.0)
   ratePerKgUSD        Float          @default(0.35)
   ratePerCbmUSD       Float          @default(18.0)
-  estimatedDays       String         @default("1 - 3 Ø£ÙŠØ§Ù…")
+  estimatedDays       String         @default("1 - 3 أيام")
   trackingUrlTemplate String?        // e.g. https://bosta.co/tracking-shipments?shipment-number={AWB}
   apiAdapterType      String         @default("MANUAL") // MANUAL, BOSTA, ARAMEX, SMSA, WEBHOOK
   apiEndpoint         String?
@@ -160,7 +160,7 @@ model Shipment {
 
   // Tracking Progress (1 to 11)
   currentStageIndex   Int                  @default(1)
-  currentStatusText   String               @default("ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨ Ø§Ù„Ø´Ø­Ù†")
+  currentStatusText   String               @default("تم استلام طلب الشحن")
   estimatedArrival    DateTime?
 
   // Delivery & Domestic Courier Integration
@@ -232,7 +232,7 @@ model Supplier {
   rating        Float     @default(4.9)
   yearsVerified Int       @default(5)
   isVerified    Boolean   @default(true)
-  contractBadge String    @default("Ù…ÙˆØ±Ø¯ Ù…ØªØ¹Ø§Ù‚Ø¯ ÙˆÙ…ÙØ­ÙˆØµ")
+  contractBadge String    @default("مورد متعاقد ومفحوص")
   logoUrl       String?
   coverUrl      String?
   wechatId      String?
@@ -262,7 +262,7 @@ model Product {
   comparePriceUSD    Float?
   tierPricingJson    String?            // JSON: [{ minQty: 10, priceUSD: 18 }, { minQty: 100, priceUSD: 15.5 }]
   moq                Int                @default(10) // Minimum Order Quantity
-  unitNameAr         String             @default("Ù‚Ø·Ø¹Ø©")
+  unitNameAr         String             @default("قطعة")
   unitNameEn         String             @default("Unit")
   unitWeightKg       Float              @default(1.2)
   unitVolumeCBM      Float              @default(0.015)
@@ -398,4 +398,3 @@ model Notification {
   type      String   @default("INFO") // QUOTE, SHIPMENT, STAGE, ORDER, PAYMENT, SYSTEM
   createdAt DateTime @default(now())
 }
-
