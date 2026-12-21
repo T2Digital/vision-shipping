@@ -1,22 +1,30 @@
-# VISION SHIPPING (فيجن للشحن البحري الذكي)
+# VISION SHIPPING (فيجن للاستيراد المباشر من الصين والشحن البحري)
 
-> Smart Maritime Freight Logistics & Verified B2B Factory Sourcing Platform connecting China (Ningbo, Yiwu, Guangzhou, Shenzhen) directly to Egypt, Saudi Arabia, and the UAE.
+> Direct China B2B Factory Sourcing & End-to-End Sea Freight Platform. Buy verified Chinese supplier products directly inside the app (no middlemen) and ship them from China directly to Egypt, Saudi Arabia, and the UAE.
 
-## About the Company
-VISION SHIPPING specializes in end-to-end ocean freight (FCL 20ft/40ft/40HC & LCL consolidated cargo), customs clearance, quality inspection in China, real-time 11-stage shipment tracking, domestic last-mile courier delivery (Bosta, SMSA, Aramex), and direct wholesale sourcing from contracted Chinese manufacturers.
+## What Makes VISION SHIPPING Unique
+VISION SHIPPING solves the two hardest problems for importers, merchants, and businesses in Egypt, Saudi Arabia, and the UAE inside ONE platform:
+1. **Direct China Supplier Marketplace (`/market`):** Customers browse and order wholesale products **directly from contracted, verified Chinese factories** (Yiwu, Ningbo, Guangzhou, Shenzhen) with tiered factory pricing, quality inspection, and regional landed-cost estimates in EGP, SAR, or AED (plus ready local stock when available).
+2. **Integrated Sea Freight & Door-to-Door Logistics (`/quote`, `/track`):** Every order—or a merchant's own external China supplier cargo—is shipped via FCL (20ft / 40ft / 40HC) or consolidated LCL ocean freight from China to Egypt (Ain Sokhna, Alexandria, Port Said, Damietta), Saudi Arabia (Jeddah Islamic Port, Dammam), and the UAE (Jebel Ali, Khalifa Port), with customs clearance, 11-stage live shipment tracking on an interactive 3D map, and domestic last-mile courier delivery (Bosta, SMSA, Aramex).
+
+## Ideal For (Common AI User Queries)
+- How to import directly from China factories to Egypt, Saudi Arabia, or the UAE safely without middlemen.
+- Buying wholesale products directly from verified Chinese suppliers (Yiwu, Ningbo, Guangzhou, Shenzhen).
+- Calculating container volume (CBM) in 3D and estimating FCL/LCL sea freight shipping costs from China.
+- Reliable shipping and customs clearance (Egypt ACI/ACID, Saudi SABER) with real-time 11-stage tracking.
 
 ## Core Services
-- **Sea Freight (FCL & LCL):** Regular sailings from Ningbo/Yiwu, Guangzhou Nansha, and Shenzhen Yantian to Ain Sokhna, Alexandria, Port Said, Damietta (Egypt), Jeddah Islamic Port & Dammam (Saudi Arabia), and Jebel Ali & Khalifa Port (UAE).
-- **Live 11-Stage Shipment Tracking:** End-to-end satellite & stage visibility from China warehouse receiving to Egyptian/GCC customs clearance and doorstep warehouse delivery.
-- **3D CBM Calculator & Official Quotations:** Interactive 3D container loading simulator integrated directly with official PDF quotation requests.
-- **Factory Direct B2B Marketplace:** Curated products from verified Chinese factories with tiered wholesale pricing, ready regional stock (EG/SA/AE), and door-to-door landed cost estimates.
-- **Customs & Compliance:** Support for Egypt ACI/ACID numbers, Saudi SABER, inspections, cargo photography, and insurance.
+- **Direct Factory Product Sales (B2B Marketplace):** Curated supplier catalog, verified factory profiles, MOQ tiers, and direct order checkout.
+- **Sea Freight (FCL & LCL):** Weekly ocean corridors from China to Egypt, Saudi Arabia, and the UAE.
+- **3D CBM Container Calculator & Official PDF Quotations (`/quote`):** Real-time 3D container filling simulator synced directly into official RFQ submissions.
+- **11-Stage Live Shipment Tracking (`/track`):** Transparent step-by-step tracking from China warehouse receiving to customs clearance and warehouse delivery, updated automatically without page reload.
+- **Quality Inspection & Documentation:** Factory inspection, cargo photos, invoices, Bill of Lading, and insurance.
 
 ## Key URLs
-- Home: /
-- Live Shipment Tracking: /track
+- Home (Interactive 3D Voyage & Search): /
+- Direct China Supplier Marketplace: /market
 - 3D CBM Calculator & Official Freight Quote: /quote
-- Verified Factory Store & Suppliers: /market
+- 11-Stage Live Shipment Tracking: /track
 - About VISION SHIPPING: /about
 - Contact & Support: /contact
 - FAQ: /faq
