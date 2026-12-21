@@ -3,14 +3,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
+  Anchor,
   Camera,
+  Check,
+  Compass,
   Globe2,
   MapPin,
+  Navigation,
+  Package,
   Pause,
   Play,
   RotateCcw,
   Ship,
   Sparkles,
+  Truck,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import CountryFlag from '@/components/ui/CountryFlag';
@@ -524,8 +530,8 @@ export default function UnifiedHeroStage({
             </div>
           </div>
 
-          {/* 5-Stage Video Chapter Scrubber with Live Progress Fill */}
-          <div className="pointer-events-auto rim-lit-capsule p-1.5 rounded-2xl grid grid-cols-5 gap-1.5">
+          {/* 5-Stage Modern Luminous Video Chapter Timeline with Icons & Glowing Progress Beam */}
+          <div className="pointer-events-auto rounded-2xl bg-[#020919]/75 backdrop-blur-md border border-sky-400/25 p-1.5 shadow-[0_14px_38px_rgba(1,6,20,0.85)] grid grid-cols-5 gap-1.5">
             {STAGES.map((st) => {
               const isCurr = currentStage.id === st.id;
               const isDone = timelineT >= st.end;
@@ -535,38 +541,72 @@ export default function UnifiedHeroStage({
                 ? clamp01((timelineT - st.start) / (st.end - st.start)) * 100
                 : 0;
 
+              const StageIcon =
+                st.id === 1
+                  ? Compass
+                  : st.id === 2
+                  ? Package
+                  : st.id === 3
+                  ? Navigation
+                  : st.id === 4
+                  ? Anchor
+                  : Truck;
+
               return (
                 <button
                   key={st.id}
                   type="button"
                   onClick={() => jumpToStage(st)}
-                  className={`relative overflow-hidden py-2 px-1.5 rounded-xl text-center transition-all ${
+                  className={`relative overflow-hidden py-2.5 px-2 rounded-xl text-center transition-all duration-300 flex flex-col items-center justify-center gap-1 group ${
                     isCurr
-                      ? 'bg-sky-400/20 border border-gold-400/60 text-white shadow-md'
+                      ? 'bg-gradient-to-br from-amber-500/25 via-gold-400/15 to-[#061836] border border-gold-400/80 text-white shadow-[0_0_22px_rgba(251,191,36,0.35),inset_0_1px_0_rgba(255,255,255,0.22)] scale-[1.02]'
                       : isDone
-                      ? 'bg-sky-400/15 border border-sky-400/30 text-sky-100'
-                      : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10'
+                      ? 'bg-gradient-to-br from-sky-500/18 to-emerald-500/10 border border-sky-400/45 text-sky-100 hover:border-sky-300/70'
+                      : 'bg-white/[0.04] border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-sky-400/30'
                   }`}
                 >
-                  {/* Animated Video Progress Fill Bar */}
+                  {/* Animated Luminous Progress Beam */}
                   <div
-                    className={`absolute bottom-0 start-0 h-[3px] transition-all duration-100 ${
+                    className={`absolute bottom-0 start-0 h-[3px] transition-all duration-150 ${
                       isCurr
-                        ? 'bg-gradient-to-r from-gold-400 to-amber-300'
+                        ? 'bg-gradient-to-r from-amber-400 via-gold-300 to-yellow-200 shadow-[0_0_12px_rgba(251,191,36,0.9)]'
                         : isDone
-                        ? 'bg-sky-400'
+                        ? 'bg-gradient-to-r from-sky-400 to-emerald-400'
                         : 'bg-transparent'
                     }`}
                     style={{ width: `${fillPct}%` }}
                   />
+
+                  <div className="relative flex items-center gap-1.5">
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 ${
+                        isCurr
+                          ? 'bg-gradient-to-br from-gold-300 to-amber-500 text-navy-950 shadow-[0_0_12px_rgba(251,191,36,0.7)]'
+                          : isDone
+                          ? 'bg-emerald-400/25 border border-emerald-400/60 text-emerald-300'
+                          : 'bg-white/10 text-slate-300'
+                      }`}
+                    >
+                      {isDone && !isCurr ? (
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      ) : (
+                        <StageIcon className="w-3 h-3 stroke-[2.4]" />
+                      )}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] ltr-num font-black ${
+                        isCurr ? 'text-gold-300' : isDone ? 'text-sky-300' : 'text-slate-400'
+                      }`}
+                    >
+                      0{st.id}
+                    </span>
+                  </div>
+
                   <span
-                    className={`relative block font-mono text-[9.5px] ltr-num ${
-                      isCurr ? 'text-gold-300 font-black' : ''
+                    className={`relative block text-[9.5px] sm:text-[11px] font-black truncate max-w-full ${
+                      isCurr ? 'text-white' : isDone ? 'text-sky-100' : 'text-slate-300'
                     }`}
                   >
-                    0{st.id}
-                  </span>
-                  <span className="relative block text-[9.5px] sm:text-[11px] font-bold truncate mt-0.5">
                     {tx(st.ar, st.en)}
                   </span>
                 </button>

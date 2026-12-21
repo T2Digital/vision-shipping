@@ -179,7 +179,7 @@ export default function HomePage() {
               selectedCountry={selectedCountry}
               onSelectCountry={(c) => setSelectedCountry(c)}
               overlayContent={
-                <div className="mx-auto max-w-2xl rounded-[26px] sm:rounded-[32px] bg-[#020b1d]/62 backdrop-blur-md border border-sky-300/25 px-4 py-3.5 sm:px-8 sm:py-5 shadow-[0_20px_50px_rgba(1,6,20,0.62)] space-y-2.5 sm:space-y-3 text-center">
+                <div className="mx-auto max-w-2xl rounded-[26px] sm:rounded-[32px] bg-[#020b1d]/40 backdrop-blur-[3px] border border-sky-300/25 px-4 py-3.5 sm:px-8 sm:py-5 shadow-[0_16px_42px_rgba(1,6,20,0.48)] space-y-2.5 sm:space-y-3 text-center">
                   {/* Brand Wordmark above headline */}
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#020817]/65 backdrop-blur-md border border-gold-400/35 shadow-lg">
                     <span className="text-[11px] sm:text-xs font-black tracking-widest gold-foil-text">
@@ -314,65 +314,6 @@ export default function HomePage() {
               }
             />
           </div>
-
-          {/* 4 Rim-Lit Quick Service Cards beneath the Unified Engine */}
-          <div className="flex sm:grid sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-1 px-1">
-            <Link href="/quote" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
-              <div className="w-11 h-11 mx-auto rounded-2xl bg-gold-400/10 border border-gold-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(251,191,36,0.28)] group-hover:scale-110 transition-transform">
-                <ModernSpeedBoltIcon className="w-6 h-6" />
-              </div>
-              <div className="text-xs sm:text-sm font-black text-white">
-                {tx('سرعة في التسعير', 'Instant Quoting', '极速报价')}
-              </div>
-              <div className="text-[10px] text-slate-300 mt-0.5">
-                {tx('حاسبة نولون وحاويات', 'FCL & LCL Rates', '整柜拼箱运价')}
-              </div>
-            </Link>
-
-            <Link href="/market" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
-              <div className="w-11 h-11 mx-auto rounded-2xl bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(52,211,153,0.28)] group-hover:scale-110 transition-transform">
-                <ModernCustomsShieldIcon className="w-6 h-6" />
-              </div>
-              <div className="text-xs sm:text-sm font-black text-white">
-                {tx('شحن وتوريد آمن', 'Verified & Insured', '安全验货保障')}
-              </div>
-              <div className="text-[10px] text-slate-300 mt-0.5">
-                {tx('فحص مصنعي ومخازن', 'EG • SA • AE Stock', '埃 • 沙 • 阿现货')}
-              </div>
-            </Link>
-
-            <Link href="/track" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
-              <div className="w-11 h-11 mx-auto rounded-2xl bg-sky-400/10 border border-sky-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(56,189,248,0.32)] group-hover:scale-110 transition-transform">
-                <ModernIsoCube3DIcon className="w-6 h-6" />
-              </div>
-              <div className="text-xs sm:text-sm font-black text-white">
-                {tx('شحن وتتبع 3D', '3D Live Tracking', '3D全景追踪')}
-              </div>
-              <div className="text-[10px] text-slate-300 mt-0.5">
-                {tx('قمر صناعي لـ 11 مرحلة', '11 Satellite Stages', '11节点卫星雷达')}
-              </div>
-            </Link>
-
-            <a
-              href="https://wa.me/201000000001"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block"
-            >
-              <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-400/10 border border-amber-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(245,158,11,0.28)] group-hover:scale-110 transition-transform">
-                <ModernConcierge24Icon className="w-6 h-6" />
-              </div>
-              <div className="text-xs sm:text-sm font-black text-white font-mono ltr-num">24/7</div>
-              <div className="text-[10px] text-slate-300 mt-0.5">
-                {tx('دعم فني بالصين والمنطقة', 'China & MENA Desks', '全天候专线客服')}
-              </div>
-            </a>
-          </div>
-        </div>
-
-        {/* Authority Stats Capsule (+15 / +50 / +12,000 / +5,000) & Global Carrier Logos (Maersk, COSCO, MSC...) */}
-        <div className="mt-7">
-          <CarrierPartnersStrip />
         </div>
       </section>
 
@@ -697,6 +638,66 @@ export default function HomePage() {
             );
           })}
         </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 🛡️ TRUST STRIPS: 4 QUICK SERVICE CARDS + STATS + CARRIER LOGOS (ABOVE FOOTER) */}
+      {/* ========================================================================= */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 pt-2">
+        <div className="flex sm:grid sm:grid-cols-4 gap-2.5 sm:gap-3 overflow-x-auto sm:overflow-visible no-scrollbar snap-x snap-mandatory -mx-1 px-1">
+          <Link href="/quote" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
+            <div className="w-11 h-11 mx-auto rounded-2xl bg-gold-400/10 border border-gold-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(251,191,36,0.28)] group-hover:scale-110 transition-transform">
+              <ModernSpeedBoltIcon className="w-6 h-6" />
+            </div>
+            <div className="text-xs sm:text-sm font-black text-white">
+              {tx('سرعة في التسعير', 'Instant Quoting', '极速报价')}
+            </div>
+            <div className="text-[10px] text-slate-300 mt-0.5">
+              {tx('حاسبة نولون وحاويات', 'FCL & LCL Rates', '整柜拼箱运价')}
+            </div>
+          </Link>
+
+          <Link href="/market" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
+            <div className="w-11 h-11 mx-auto rounded-2xl bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(52,211,153,0.28)] group-hover:scale-110 transition-transform">
+              <ModernCustomsShieldIcon className="w-6 h-6" />
+            </div>
+            <div className="text-xs sm:text-sm font-black text-white">
+              {tx('شحن وتوريد آمن', 'Verified & Insured', '安全验货保障')}
+            </div>
+            <div className="text-[10px] text-slate-300 mt-0.5">
+              {tx('فحص مصنعي ومخازن', 'EG • SA • AE Stock', '埃 • 沙 • 阿现货')}
+            </div>
+          </Link>
+
+          <Link href="/track" className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block">
+            <div className="w-11 h-11 mx-auto rounded-2xl bg-sky-400/10 border border-sky-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(56,189,248,0.32)] group-hover:scale-110 transition-transform">
+              <ModernIsoCube3DIcon className="w-6 h-6" />
+            </div>
+            <div className="text-xs sm:text-sm font-black text-white">
+              {tx('شحن وتتبع 3D', '3D Live Tracking', '3D全景追踪')}
+            </div>
+            <div className="text-[10px] text-slate-300 mt-0.5">
+              {tx('قمر صناعي لـ 11 مرحلة', '11 Satellite Stages', '11节点卫星雷达')}
+            </div>
+          </Link>
+
+          <a
+            href="https://wa.me/201000000001"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="snap-start shrink-0 w-[44%] sm:w-auto rim-lit-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 text-center group block"
+          >
+            <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-400/10 border border-amber-400/35 flex items-center justify-center mb-2 shadow-[0_0_22px_rgba(245,158,11,0.28)] group-hover:scale-110 transition-transform">
+              <ModernConcierge24Icon className="w-6 h-6" />
+            </div>
+            <div className="text-xs sm:text-sm font-black text-white font-mono ltr-num">24/7</div>
+            <div className="text-[10px] text-slate-300 mt-0.5">
+              {tx('دعم فني بالصين والمنطقة', 'China & MENA Desks', '全天候专线客服')}
+            </div>
+          </a>
+        </div>
+
+        <CarrierPartnersStrip />
       </section>
     </div>
   );
