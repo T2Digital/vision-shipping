@@ -28,6 +28,7 @@ import { localizeLogisticsText } from '@/lib/three-cleanup';
 import CountryFlag from '@/components/ui/CountryFlag';
 import CarrierPartnersStrip from '@/components/cinematic/CarrierPartnersStrip';
 import UnifiedHeroStage from '@/components/cinematic/UnifiedHeroStage';
+import SailingScheduleFinder from '@/components/cinematic/SailingScheduleFinder';
 import LazyViewport from '@/components/ui/LazyViewport';
 import TrackingBarcodeScanner from '@/components/ui/TrackingBarcodeScanner';
 import {
@@ -335,6 +336,13 @@ export default function HomePage() {
             />
           </div>
         </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 📅 HAPAG-LLOYD-GRADE ROUTE & SAILING SCHEDULE FINDER (CHINA ➔ EG/SA/AE)   */}
+      {/* ========================================================================= */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SailingScheduleFinder defaultCountry={selectedCountry} compact />
       </section>
 
       {/* ========================================================================= */}
