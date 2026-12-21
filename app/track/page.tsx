@@ -76,35 +76,43 @@ function TrackContent() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxImage]);
 
-  const fetchTracking = async (numberToFetch: string) => {
+  const fetchTracking = async (numberToFetch: string, silent = false) => {
     if (!numberToFetch) return;
-    setLoading(true);
-    setErrorMsg('');
+    if (!silent) {
+      setLoading(true);
+      setErrorMsg('');
+    }
 
     try {
-      const res = await fetch(`/api/track/${encodeURIComponent(numberToFetch)}`);
+      const res = await fetch(`/api/track/${encodeURIComponent(numberToFetch)}`, {
+        cache: 'no-store',
+      });
       const data = await res.json();
       if (data.success && data.shipment) {
         setShipment(data.shipment);
-        setFocusedStageIndex(data.shipment.currentStageIndex || 1);
-        setDeliveryChoice(data.shipment.deliveryType || 'PORT_PICKUP');
-        setWarehouseAddress(data.shipment.warehouseAddress || '');
-        setDeliveryPhone(data.shipment.deliveryPhone || data.shipment.clientPhone || '');
-        setSelectedCourierId(data.shipment.domesticCourierId || '');
-        fetch(`/api/couriers?country=${data.shipment.destinationCountry || 'EG'}`)
-          .then((r) => r.json())
-          .then((cData) => {
-            if (cData.success) setDomesticCouriers(cData.couriers || []);
-          })
-          .catch(() => {});
-      } else {
+        if (!silent) {
+          setFocusedStageIndex(data.shipment.currentStageIndex || 1);
+          setDeliveryChoice(data.shipment.deliveryType || 'PORT_PICKUP');
+          setWarehouseAddress(data.shipment.warehouseAddress || '');
+          setDeliveryPhone(data.shipment.deliveryPhone || data.shipment.clientPhone || '');
+          setSelectedCourierId(data.shipment.domesticCourierId || '');
+          fetch(`/api/couriers?country=${data.shipment.destinationCountry || 'EG'}`)
+            .then((r) => r.json())
+            .then((cData) => {
+              if (cData.success) setDomesticCouriers(cData.couriers || []);
+            })
+            .catch(() => {});
+        }
+      } else if (!silent) {
         setShipment(null);
         setErrorMsg(data.error || tx('لم يتم العثور على شحنة بهذا الرقم', 'No shipment found with this tracking number'));
       }
     } catch (err: any) {
-      setErrorMsg(err.message || tx('فشل الاتصال بنظام التتبع', 'Tracking connection error'));
+      if (!silent) {
+        setErrorMsg(err.message || tx('فشل الاتصال بنظام التتبع', 'Tracking connection error'));
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -118,6 +126,17 @@ function TrackContent() {
       fetchTracking('VS-2026-1001');
     }
   }, [searchParams]);
+
+  // Live Auto-Refresh every 15s (pauses automatically when tab is hidden)
+  useEffect(() => {
+    const activeNum = shipment?.trackingNumber || searchParams.get('number') || '';
+    if (!activeNum) return;
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      fetchTracking(activeNum, true);
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [shipment?.trackingNumber, searchParams]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

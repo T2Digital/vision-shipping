@@ -68,25 +68,27 @@ export default function ClientPortalPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showCartonLabelModal, selectedQuoteForPdf]);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [resMe, resQuotes, resShipments, resOrders, resSettings] = await Promise.all([
-        fetch('/api/auth'),
-        fetch('/api/quotes'),
-        fetch('/api/shipments'),
-        fetch('/api/orders'),
-        fetch('/api/settings'),
+        fetch('/api/auth', { cache: 'no-store' }),
+        fetch('/api/quotes', { cache: 'no-store' }),
+        fetch('/api/shipments', { cache: 'no-store' }),
+        fetch('/api/orders', { cache: 'no-store' }),
+        fetch('/api/settings', { cache: 'no-store' }),
       ]);
 
       const dataMe = await resMe.json();
       if (dataMe.success && dataMe.user) {
         setCurrentUser(dataMe.user);
         localStorage.setItem('vision_user', JSON.stringify(dataMe.user));
-        setProfileName(dataMe.user.name || '');
-        setProfilePhone(dataMe.user.phone || '');
-        setProfileWhatsapp(dataMe.user.whatsapp || '');
-        setProfileCompany(dataMe.user.company || '');
+        if (!silent) {
+          setProfileName(dataMe.user.name || '');
+          setProfilePhone(dataMe.user.phone || '');
+          setProfileWhatsapp(dataMe.user.whatsapp || '');
+          setProfileCompany(dataMe.user.company || '');
+        }
       }
 
       const [dataQ, dataS, dataO, dataSet] = await Promise.all([
@@ -101,11 +103,20 @@ export default function ClientPortalPage() {
       if (dataO.success) setOrders(dataO.orders || []);
       if (dataSet.success) setSettings(dataSet.settings || {});
     } catch (e) {
-      console.error(e);
+      if (!silent) console.error(e);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
+
+  // Live Auto-Refresh every 20s for Client Portal (pauses when tab is hidden)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      loadData(true);
+    }, 20000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem('vision_user');
