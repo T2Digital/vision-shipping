@@ -72,9 +72,12 @@ function QuoteFormContent() {
   const [containerType, setContainerType] = useState('40ft');
   const [containerCount, setContainerCount] = useState(1);
   const [cargoType, setCargoType] = useState('أجهزة وإكسسوارات كهربائية');
-  const [grossWeight, setGrossWeight] = useState('2400');
-  const [volumeCBM, setVolumeCBM] = useState('15');
-  const [packageCount, setPackageCount] = useState('80');
+  const [grossWeight, setGrossWeight] = useState('1850');
+  const [volumeCBM, setVolumeCBM] = useState('11.48');
+  const [packageCount, setPackageCount] = useState('85');
+  const [calcLength, setCalcLength] = useState('60');
+  const [calcWidth, setCalcWidth] = useState('45');
+  const [calcHeight, setCalcHeight] = useState('50');
   const [needInspection, setNeedInspection] = useState(true);
   const [needInsurance, setNeedInsurance] = useState(false);
   const [notes] = useState('');
@@ -205,22 +208,164 @@ function QuoteFormContent() {
     }
   };
 
+  const applyDimensionCalc = (lStr: string, wStr: string, hStr: string, countStr: string) => {
+    const l = parseFloat(lStr) || 0;
+    const w = parseFloat(wStr) || 0;
+    const h = parseFloat(hStr) || 0;
+    const c = Math.max(1, parseInt(countStr) || 1);
+    const cbm = Math.round(((l / 100) * (w / 100) * (h / 100) * c) * 100) / 100;
+    if (cbm > 0) setVolumeCBM(String(cbm));
+  };
+
   return (
-    <div className="max-w-3xl mx-auto px-3 sm:px-4 py-6 sm:py-8 pb-28 sm:pb-12">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-28 sm:pb-12">
       {/* Glossy Liquid-Glass Header */}
-      <div className="rim-lit-capsule rounded-3xl p-6 sm:p-8 text-center mb-8 text-white">
+      <div className="rim-lit-capsule rounded-3xl p-5 sm:p-7 text-center mb-6 text-white">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gold-400/15 border border-gold-400/40 mb-3 shadow-gold-glow">
           <ModernQuoteIcon className="w-8 h-8" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-white">
-          {tx('طلب عرض سعر شحن بحري رسمي', 'Request Official Maritime Freight Quote', '申请正式海运报价')}
+          {tx('حاسبة الـ CBM 3D وطلب عرض سعر شحن بحري رسمي', '3D CBM Calculator & Official Sea Freight Quote', '3D体积计算器与正式海运报价')}
         </h1>
         <p className="text-xs sm:text-sm text-sky-100/90 mt-1.5 inline-flex items-center justify-center gap-1.5 flex-wrap">
-          <span>{tx('من موانئ ومخازن الصين', 'Direct from China Terminals', '中国仓库直发')}</span>
+          <span>{tx('احسب حجم بضاعتك ثلاثي الأبعاد مباشرة ثم أرسل طلبك الرسمي • من الصين', 'Simulate container loading in 3D & submit your official quote • China', '实时3D模拟装柜并提交正式报价 • 中国')}</span>
           <CountryFlag code="CN" />
-          <span>{tx('إلى موانئ مصر • السعودية • الإمارات', 'to Egypt • Saudi Arabia • UAE Ports', '至埃及 • 沙特 • 阿联酋港口')}</span>
+          <span>{tx('إلى مصر • السعودية • الإمارات', 'to Egypt • Saudi Arabia • UAE', '至埃及 • 沙特 • 阿联酋')}</span>
         </p>
       </div>
+
+      {/* Unified Split Layout: Live 3D CBM Container Simulator + Official Quote Form */}
+      <div className={step < 3 ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start' : 'max-w-3xl mx-auto'}>
+        {step < 3 && (
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+            <div className="rim-lit-card rounded-3xl p-4 sm:p-5 space-y-4 text-white">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-black text-gold-300 flex items-center gap-1">
+                    <Calculator className="w-3.5 h-3.5" />
+                    {tx('محاكاة فورية مرتبطة بالطلب', 'Live Simulator Synced to Quote')}
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black text-white mt-0.5">
+                    {tx('احسب الـ CBM وشاهد الحاوية 3D', 'Calculate CBM & 3D Container')}
+                  </h2>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-black ltr-num">
+                  {parseFloat(volumeCBM) || 0} CBM
+                </span>
+              </div>
+
+              <ContainerLoader3D
+                totalCBM={parseFloat(volumeCBM) || 1}
+                cartonCount={parseInt(packageCount) || 1}
+                weightKg={parseFloat(grossWeight) || 0}
+                preferredContainer={
+                  containerType.includes('20') ? '20ft' : containerType.includes('HC') ? '40HC' : '40ft'
+                }
+              />
+
+              {/* Live Carton Dimensions auto-syncing with the official Quote Form */}
+              <div className="grid grid-cols-3 gap-2 pt-1">
+                <div>
+                  <label className="block text-[10px] font-bold text-sky-200 mb-1">
+                    {tx('الطول (سم)', 'L (cm)')}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={calcLength}
+                    onChange={(e) => {
+                      setCalcLength(e.target.value);
+                      applyDimensionCalc(e.target.value, calcWidth, calcHeight, packageCount);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#04122b] border border-sky-400/25 text-white font-mono text-xs text-center outline-none focus:border-gold-400 ltr-num"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-sky-200 mb-1">
+                    {tx('العرض (سم)', 'W (cm)')}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={calcWidth}
+                    onChange={(e) => {
+                      setCalcWidth(e.target.value);
+                      applyDimensionCalc(calcLength, e.target.value, calcHeight, packageCount);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#04122b] border border-sky-400/25 text-white font-mono text-xs text-center outline-none focus:border-gold-400 ltr-num"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-sky-200 mb-1">
+                    {tx('الارتفاع (سم)', 'H (cm)')}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={calcHeight}
+                    onChange={(e) => {
+                      setCalcHeight(e.target.value);
+                      applyDimensionCalc(calcLength, calcWidth, e.target.value, packageCount);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#04122b] border border-sky-400/25 text-white font-mono text-xs text-center outline-none focus:border-gold-400 ltr-num"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-sky-200 mb-1">
+                    {tx('عدد الكراتين', 'Cartons')}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={packageCount}
+                    onChange={(e) => {
+                      setPackageCount(e.target.value);
+                      applyDimensionCalc(calcLength, calcWidth, calcHeight, e.target.value);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl bg-[#04122b] border border-sky-400/25 text-white font-mono text-xs text-center outline-none focus:border-gold-400 ltr-num"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-sky-200 mb-1">
+                    {tx('الوزن الإجمالي (كجم)', 'Weight (kg)')}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={grossWeight}
+                    onChange={(e) => setGrossWeight(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#04122b] border border-sky-400/25 text-white font-mono text-xs text-center outline-none focus:border-gold-400 ltr-num"
+                  />
+                </div>
+              </div>
+
+              {/* Live Indicative Cost Summary */}
+              <div className="rounded-2xl bg-[#04122b]/90 border border-gold-400/35 px-4 py-3 flex items-center justify-between gap-2">
+                <div>
+                  <span className="block text-[10px] text-slate-300 font-bold">
+                    {tx('النولون البحري الاسترشادي:', 'Est. Sea Freight:')}
+                  </span>
+                  <span className="text-lg font-black text-emerald-300 font-mono ltr-num">
+                    ~${getEstimatedCost().toLocaleString()} USD
+                  </span>
+                </div>
+                <div className="text-end">
+                  <span className="block text-[10px] text-slate-300 font-bold">
+                    {tx('الحجم المحسوب:', 'Calculated CBM:')}
+                  </span>
+                  <span className="text-lg font-black text-gold-300 font-mono ltr-num">
+                    {parseFloat(volumeCBM) || 0} <span className="text-xs">CBM</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className={step < 3 ? 'lg:col-span-7' : 'w-full'}>
 
       {/* Stepper indicator */}
       {step < 3 && (
@@ -765,6 +910,8 @@ function QuoteFormContent() {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
