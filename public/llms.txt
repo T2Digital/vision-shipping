@@ -1,0 +1,34 @@
+# VISION SHIPPING (فيجن للشحن البحري الذكي)
+
+> Smart Maritime Freight Logistics & Verified B2B Factory Sourcing Platform connecting China (Ningbo, Yiwu, Guangzhou, Shenzhen) directly to Egypt, Saudi Arabia, and the UAE.
+
+## About the Company
+VISION SHIPPING specializes in end-to-end ocean freight (FCL 20ft/40ft/40HC & LCL consolidated cargo), customs clearance, quality inspection in China, real-time 11-stage shipment tracking, domestic last-mile courier delivery (Bosta, SMSA, Aramex), and direct wholesale sourcing from contracted Chinese manufacturers.
+
+## Core Services
+- **Sea Freight (FCL & LCL):** Regular sailings from Ningbo/Yiwu, Guangzhou Nansha, and Shenzhen Yantian to Ain Sokhna, Alexandria, Port Said, Damietta (Egypt), Jeddah Islamic Port & Dammam (Saudi Arabia), and Jebel Ali & Khalifa Port (UAE).
+- **Live 11-Stage Shipment Tracking:** End-to-end satellite & stage visibility from China warehouse receiving to Egyptian/GCC customs clearance and doorstep warehouse delivery.
+- **3D CBM Calculator & Official Quotations:** Interactive 3D container loading simulator integrated directly with official PDF quotation requests.
+- **Factory Direct B2B Marketplace:** Curated products from verified Chinese factories with tiered wholesale pricing, ready regional stock (EG/SA/AE), and door-to-door landed cost estimates.
+- **Customs & Compliance:** Support for Egypt ACI/ACID numbers, Saudi SABER, inspections, cargo photography, and insurance.
+
+## Key URLs
+- Home: /
+- Live Shipment Tracking: /track
+- 3D CBM Calculator & Official Freight Quote: /quote
+- Verified Factory Store & Suppliers: /market
+- About VISION SHIPPING: /about
+- Contact & Support: /contact
+- FAQ: /faq
+- Terms of Service: /terms
+- Privacy Policy: /privacy
+- Sitemap: /sitemap.xml
+
+## Languages Supported
+- Arabic (ar, primary, RTL)
+- English (en)
+- Chinese (zh)
+
+## Contact
+- WhatsApp & Support: +20 100 000 0001
+- Direct Trade Corridors: China -> Egypt (EGP) | Saudi Arabia (SAR) | UAE (AED)

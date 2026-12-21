@@ -1,55 +1,61 @@
 {
   "id": "/",
-  "name": "VISION SHIPPING | فيجن للشحن البحري",
+  "name": "VISION SHIPPING | فيجن للشحن البحري الذكي",
   "short_name": "VISION",
-  "description": "المنصة الرقمية المتخصصة في خدمات الشحن البحري من الصين إلى مصر، التتبع اللوجستي الجمركي، وحساب النولون.",
+  "description": "منصة فيجن للشحن البحري الذكي من الصين إلى مصر والسعودية والإمارات — تتبع حي عبر 11 مرحلة، حاسبة CBM 3D، تخليص جمركي، ومتجر مصانع الصين المعتمدة.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0A1D37",
-  "theme_color": "#0A1D37",
+  "background_color": "#041024",
+  "theme_color": "#041024",
+  "lang": "ar",
+  "dir": "rtl",
   "categories": ["business", "logistics", "shopping"],
   "shortcuts": [
     {
-      "name": "تتبع شحنتك",
+      "name": "تتبع شحنتك 3D",
       "short_name": "تتبع",
-      "description": "تتبع خط سير ومراحل حاويتك وبضاعتك",
+      "description": "تتبع خط سير ومراحل حاويتك وبضاعتك لحظياً",
       "url": "/track",
-      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "name": "طلب عرض سعر",
+      "name": "حاسبة CBM وطلب عرض سعر",
       "short_name": "تسعير",
-      "description": "احسب تكلفة النولون البحري والحجم",
+      "description": "احسب حجم الحاوية 3D واحصل على عرض سعر رسمي",
       "url": "/quote",
-      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "name": "بوابة الشحنات",
-      "short_name": "شحناتي",
-      "description": "متابعة الشحنات وعروض الأسعار والماليات",
-      "url": "/portal",
-      "icons": [{ "src": "/favicon.ico", "sizes": "64x64" }]
+      "name": "متجر المصانع والاستيراد",
+      "short_name": "المتجر",
+      "description": "تسوّق من مصانع الصين المتعاقدة مع الشحن والتوصيل",
+      "url": "/market",
+      "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ],
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon",
+      "sizes": "180x180",
+      "type": "image/png"
     },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }

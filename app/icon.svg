@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B2A5E" />
+      <stop offset="52%" stop-color="#061736" />
+      <stop offset="100%" stop-color="#030B1B" />
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#E5C158" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#030B1B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="vsGoldMain" x1="6" y1="8" x2="82" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF4B8" />
+      <stop offset="38%" stop-color="#F0C75E" />
+      <stop offset="72%" stop-color="#C99722" />
+      <stop offset="100%" stop-color="#FCE79C" />
+    </linearGradient>
+    <linearGradient id="vsGoldDeep" x1="12" y1="30" x2="76" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5C158" />
+      <stop offset="55%" stop-color="#9E7312" />
+      <stop offset="100%" stop-color="#F7DC88" />
+    </linearGradient>
+    <linearGradient id="vsCyanAccent" x1="10" y1="54" x2="80" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#E5C158" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#FFF4B8" stop-opacity="0.3" />
+    </linearGradient>
+  </defs>
+
+  <rect width="128" height="128" rx="30" fill="url(#bgGrad)" />
+  <rect width="128" height="128" rx="30" fill="url(#halo)" />
+  <rect x="3" y="3" width="122" height="122" rx="27" fill="none" stroke="#F0C75E" stroke-opacity="0.45" stroke-width="2.5" />
+
+  <g transform="translate(15, 22) scale(1.12)">
+    <path d="M44 8L47 8L48.5 15H55L53 21H34L36.5 15H42.5L44 8Z" fill="url(#vsGoldMain)" />
+    <path d="M27 24H60L57.5 31H23.5L27 24Z" fill="url(#vsGoldMain)" />
+    <path d="M31 26.2H37V28.6H31V26.2ZM40 26.2H46V28.6H40V26.2ZM49 26.2H54.5V28.6H49V26.2Z" fill="#041024" />
+    <path d="M14 35L75 30L63 49C55.5 52.5 42 54.5 25 53L14 35Z" fill="url(#vsGoldMain)" />
+    <path d="M17.5 39.5L70 34.5L61.5 47.5C50 50.5 37 51.5 23.5 50.2L17.5 39.5Z" fill="#061631" fill-opacity="0.45" />
+    <path d="M21 38L68 33.8L65.5 37.2L22.5 40.8L21 38Z" fill="#FFF8D6" />
+    <path d="M5 57C21 49.5 41 49.5 64 55.5C72 57.5 79 56.5 84 53.5C78 60.5 68 62.5 55 59.8C37 55.8 19 56.5 5 61.5V57Z" fill="url(#vsGoldDeep)" />
+    <path d="M14 64.5C30 59.5 48 60.2 68 64.2C74 65.4 79.5 64.5 83 62.5C77.5 67.8 67.5 69.2 54.5 66.8C39.5 64 25.5 64.2 14 67.5V64.5Z" fill="url(#vsCyanAccent)" />
+  </g>
+</svg>
