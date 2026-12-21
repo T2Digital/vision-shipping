@@ -23,8 +23,11 @@ interface CinematicMaritimeJourneyProps {
   selectedCountry: 'EG' | 'SA' | 'AE';
   onSelectCountry?: (c: 'EG' | 'SA' | 'AE') => void;
   externalStage?: number;
+  externalProgress?: number; // 0..1 continuous timeline progress
   onStageChange?: (stage: number) => void;
   embedded?: boolean;
+  fillParent?: boolean;
+  hideOverlayChrome?: boolean;
 }
 
 const DEST_TERMINAL_LABELS: Record<'EG' | 'SA' | 'AE', { ar: string; en: string }> = {
@@ -178,8 +181,11 @@ export default function CinematicMaritimeJourney({
   selectedCountry,
   onSelectCountry,
   externalStage,
+  externalProgress,
   onStageChange,
   embedded = false,
+  fillParent = false,
+  hideOverlayChrome = false,
 }: CinematicMaritimeJourneyProps) {
   const { tx, lang } = useTranslation();
   const runwayRef = useRef<HTMLDivElement>(null);
@@ -237,12 +243,12 @@ export default function CinematicMaritimeJourney({
     renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.32;
+    renderer.toneMappingExposure = 1.42;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x071d42, 0.0042);
+    scene.fog = new THREE.FogExp2(0x0b254f, 0.0034);
 
     const camera = new THREE.PerspectiveCamera(42, w / h, 0.25, 480);
     camera.position.set(20, 11.5, 23);
@@ -275,20 +281,45 @@ export default function CinematicMaritimeJourney({
       disposableTextures.push(tex);
     });
 
-    scene.add(new THREE.HemisphereLight(0xbae6fd, 0x0f2952, 1.85));
-    const keySunLight = new THREE.DirectionalLight(0xfff4d6, 2.35);
-    keySunLight.position.set(24, 28, 18);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x102c57, 2.05));
+    const keySunLight = new THREE.DirectionalLight(0xfff5d6, 2.65);
+    keySunLight.position.set(28, 32, 22);
     scene.add(keySunLight);
 
-    const terminalFillLight = new THREE.DirectionalLight(0x7dd3fc, 1.5);
-    terminalFillLight.position.set(-22, 18, -12);
+    const terminalFillLight = new THREE.DirectionalLight(0x7dd3fc, 1.75);
+    terminalFillLight.position.set(-24, 20, -14);
     scene.add(terminalFillLight);
 
-    const quayFloodLight1 = new THREE.PointLight(0xfde68a, 4.2, 55);
+    const warmRimLight = new THREE.DirectionalLight(0xfbbf24, 1.05);
+    warmRimLight.position.set(-10, 12, 85);
+    scene.add(warmRimLight);
+
+    // Cinematic Golden Horizon Sun Halo so sky, cranes & sea shimmer realistically!
+    const sunHaloCanvas = document.createElement('canvas');
+    sunHaloCanvas.width = 256;
+    sunHaloCanvas.height = 256;
+    const shCtx = sunHaloCanvas.getContext('2d')!;
+    const shGrad = shCtx.createRadialGradient(128, 128, 6, 128, 128, 124);
+    shGrad.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
+    shGrad.addColorStop(0.25, 'rgba(253, 214, 120, 0.55)');
+    shGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.2)');
+    shGrad.addColorStop(1, 'rgba(7, 29, 66, 0)');
+    shCtx.fillStyle = shGrad;
+    shCtx.fillRect(0, 0, 256, 256);
+    const sunHaloTex = new THREE.CanvasTexture(sunHaloCanvas);
+    disposableTextures.push(sunHaloTex);
+    const sunHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: sunHaloTex, transparent: true, depthWrite: false, fog: false })
+    );
+    sunHalo.position.set(55, 36, 118);
+    sunHalo.scale.set(62, 62, 1);
+    scene.add(sunHalo);
+
+    const quayFloodLight1 = new THREE.PointLight(0xfde68a, 4.8, 62);
     quayFloodLight1.position.set(-7, 15, -4);
     scene.add(quayFloodLight1);
 
-    const quayFloodLight2 = new THREE.PointLight(0x38bdf8, 3.2, 60);
+    const quayFloodLight2 = new THREE.PointLight(0x38bdf8, 3.8, 68);
     quayFloodLight2.position.set(10, 9, 10);
     scene.add(quayFloodLight2);
 
@@ -1560,13 +1591,22 @@ export default function CinematicMaritimeJourney({
 
   // Sync 3D Harbor & Bridge Voyage when driven externally by the Unified Hero Stage!
   useEffect(() => {
+    if (typeof externalProgress === 'number') {
+      const clamped = Math.max(0, Math.min(1, externalProgress));
+      progressRef.current = clamped;
+      setProgress(clamped);
+      const act =
+        clamped < 0.16 ? 1 : clamped < 0.44 ? 2 : clamped < 0.72 ? 3 : clamped < 0.86 ? 4 : 5;
+      setActiveAct(act);
+      return;
+    }
     if (!externalStage) return;
     const match = acts.find((a) => a.id === externalStage);
     if (!match) return;
     setActiveAct(match.id);
     progressRef.current = match.pct;
     setProgress(match.pct);
-  }, [externalStage]);
+  }, [externalStage, externalProgress]);
 
   const jumpToAct = (actNum: number, targetPct: number) => {
     setActiveAct(actNum);
@@ -1582,8 +1622,17 @@ export default function CinematicMaritimeJourney({
   };
 
   const innerFrame = (
-    <div className={`relative ${embedded ? 'h-[430px] sm:h-[470px] rounded-[26px] sm:rounded-[30px]' : 'flex-1 rounded-[32px]'} overflow-hidden border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#041128]`}>
-          {/* Top Bar: compact clean pill when embedded, full bar when standalone */}
+    <div
+      className={`relative ${
+        fillParent
+          ? 'w-full h-full'
+          : embedded
+          ? 'h-[430px] sm:h-[470px] rounded-[26px] sm:rounded-[30px] border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)]'
+          : 'flex-1 rounded-[32px] border border-sky-400/35 shadow-[0_30px_85px_rgba(1,6,18,0.9),inset_0_1px_1px_rgba(255,255,255,0.28)]'
+      } overflow-hidden bg-[#041128]`}
+    >
+          {/* Top Bar: hidden when parent UnifiedHeroStage provides the unified video chrome */}
+          {!hideOverlayChrome && (
           <div className="absolute top-3.5 inset-x-3.5 sm:top-4 sm:inset-x-5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
             <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1 shadow-2xl">
               <button
@@ -1651,6 +1700,7 @@ export default function CinematicMaritimeJourney({
               </button>
             </div>
           </div>
+          )}
 
           {/* 3D WebGL Realistic Harbor, Lattice Cranes, Warehouses, Floodlights & Mega-Ship Viewport */}
           {webglReady ? (
@@ -1666,7 +1716,8 @@ export default function CinematicMaritimeJourney({
             </div>
           )}
 
-          {/* Bottom Stage Caption (Compact & clean when embedded — hides duplicate 01..05 scrubber!) */}
+          {/* Bottom Stage Caption (hidden when UnifiedHeroStage provides the unified video timeline) */}
+          {!hideOverlayChrome && (
           <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 z-20 flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 pointer-events-none">
             <div className={`pointer-events-auto rim-lit-capsule rounded-2xl sm:rounded-3xl ${embedded ? 'px-4 py-2.5 max-w-md' : 'p-4 sm:p-5 max-w-xl'} space-y-1 text-white`}>
               <div className="flex items-center justify-between gap-2">
@@ -1747,6 +1798,7 @@ export default function CinematicMaritimeJourney({
             </div>
             )}
           </div>
+          )}
 
           {/* Real Operational DB Shipments Inspector */}
           {shipInspectorOpen && (

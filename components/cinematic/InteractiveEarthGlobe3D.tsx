@@ -32,7 +32,9 @@ interface InteractiveEarthGlobe3DProps {
   selectedCountry: DestCountryId;
   onSelectCountry?: (code: DestCountryId) => void;
   externalStage?: number;
+  externalProgress?: number; // 0..1 smooth vessel sailing progress along real ocean route
   embedded?: boolean;
+  fillParent?: boolean;
 }
 
 const CHINA_ORIGINS: Record<
@@ -221,7 +223,9 @@ export default function InteractiveEarthGlobe3D({
   selectedCountry,
   onSelectCountry,
   externalStage,
+  externalProgress,
   embedded = false,
+  fillParent = false,
 }: InteractiveEarthGlobe3DProps) {
   const { tx, lang } = useTranslation();
   const mapElRef = useRef<HTMLDivElement>(null);
@@ -552,55 +556,58 @@ export default function InteractiveEarthGlobe3D({
   };
 
   // Sync live satellite camera automatically when driven by the Unified Hero 5-Stage Voyage!
-  // Uses stable overview zoom during Stage 3 so Esri satellite tiles stay 100% crisp with ZERO aborted blank frames!
+  // Uses discrete smooth flyTo between stages (zero tile aborts) while the ship glides continuously!
   useEffect(() => {
     if (!externalStage || !mapRef.current) return;
     if (externalStage === 1 || externalStage === 2) {
       setSailing(false);
       const orig = CHINA_ORIGINS[selectedOrigin];
       setViewCamera('CHINA_SAT');
-      progressRef.current = externalStage === 1 ? 0.01 : 0.04;
-      setVoyageProgress(progressRef.current);
       mapRef.current.flyTo({
         center: [orig.lng, orig.lat],
-        zoom: 12.2,
-        pitch: 42,
-        bearing: 12,
-        duration: 1100,
+        zoom: 12.4,
+        pitch: 46,
+        bearing: 14,
+        duration: 1200,
       });
     } else if (externalStage === 3) {
       setSailing(false);
       setViewCamera('GLOBE');
-      progressRef.current = 0.52;
-      setVoyageProgress(0.52);
+      const isNarrow = typeof window !== 'undefined' && window.innerWidth < 520;
       mapRef.current.flyTo({
         center: [75.0, 21.5],
-        zoom: 1.72,
-        pitch: 18,
+        zoom: isNarrow ? 1.26 : 1.78,
+        pitch: 22,
         bearing: 0,
-        duration: 1100,
+        duration: 1350,
       });
     } else if (externalStage === 4 || externalStage === 5) {
       setSailing(false);
       const dest = DEST_VOYAGES[selectedCountry];
       setViewCamera('DEST_SAT');
-      progressRef.current = externalStage === 4 ? 0.96 : 1.0;
-      setVoyageProgress(progressRef.current);
       mapRef.current.flyTo({
         center: [dest.lng, dest.lat],
-        zoom: 12.2,
-        pitch: 42,
-        bearing: -12,
-        duration: 1100,
+        zoom: 12.4,
+        pitch: 48,
+        bearing: -14,
+        duration: 1350,
       });
     }
   }, [externalStage, selectedCountry, selectedOrigin]);
+
+  // Continuously sail the ship & draw its glowing wake when driven by UnifiedHeroStage timeline!
+  useEffect(() => {
+    if (typeof externalProgress !== 'number') return;
+    const clamped = Math.max(0, Math.min(1, externalProgress));
+    progressRef.current = clamped;
+    setVoyageProgress(clamped);
+  }, [externalProgress]);
 
   const origMeta = CHINA_ORIGINS[selectedOrigin];
   const destMeta = DEST_VOYAGES[selectedCountry];
 
   return (
-    <div className="relative w-full flex flex-col items-center space-y-2.5 select-none">
+    <div className={`relative w-full ${fillParent ? 'h-full' : 'flex flex-col items-center space-y-2.5'} select-none`}>
       {/* Top Bar: hidden when embedded inside UnifiedHeroStage to eliminate duplicate controls! */}
       {!embedded && (
       <div className="relative z-20 w-full flex flex-wrap items-center justify-center gap-1.5">
@@ -670,12 +677,16 @@ export default function InteractiveEarthGlobe3D({
 
       {/* Main Hero 3D Spherical Live Satellite Globe Viewport */}
       <div
-        className={`relative w-full transition-all duration-300 rounded-[26px] sm:rounded-[30px] overflow-hidden border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#020817] ${
-          embedded
-            ? 'h-[430px] sm:h-[470px]'
-            : expandedInHero
-            ? 'h-[470px] sm:h-[540px]'
-            : 'h-[340px] sm:h-[400px]'
+        className={`relative w-full transition-all duration-300 overflow-hidden bg-[#020817] ${
+          fillParent
+            ? 'h-full'
+            : `rounded-[26px] sm:rounded-[30px] border border-sky-400/35 shadow-[0_24px_65px_rgba(1,6,18,0.88),inset_0_1px_1px_rgba(255,255,255,0.28)] ${
+                embedded
+                  ? 'h-[430px] sm:h-[470px]'
+                  : expandedInHero
+                  ? 'h-[470px] sm:h-[540px]'
+                  : 'h-[340px] sm:h-[400px]'
+              }`
         }`}
       >
         {webglUnavailable ? (

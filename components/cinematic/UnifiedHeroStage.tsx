@@ -1,8 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Columns2, Globe2, Pause, Play, Ship } from 'lucide-react';
+import {
+  Camera,
+  Globe2,
+  MapPin,
+  Pause,
+  Play,
+  RotateCcw,
+  Ship,
+  Sparkles,
+} from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import CountryFlag from '@/components/ui/CountryFlag';
 
@@ -11,7 +20,7 @@ const InteractiveEarthGlobe3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[360px] sm:h-[440px] lg:h-[490px] rounded-[28px] bg-[#04122a] border border-sky-400/25 flex items-center justify-center text-gold-300 text-xs font-bold animate-pulse">
+      <div className="w-full h-full bg-[#04122a] flex items-center justify-center text-sky-300 text-xs font-bold animate-pulse">
         Loading Live 3D Satellite Globe...
       </div>
     ),
@@ -23,7 +32,7 @@ const CinematicMaritimeJourney = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[360px] sm:h-[440px] lg:h-[490px] rounded-[28px] bg-[#04122a] border border-sky-400/25 flex items-center justify-center text-gold-300 text-xs font-bold animate-pulse">
+      <div className="w-full h-full bg-[#04122a] flex items-center justify-center text-gold-300 text-xs font-bold animate-pulse">
         Loading 3D Harbor & Bridge Voyage...
       </div>
     ),
@@ -36,13 +45,127 @@ interface UnifiedHeroStageProps {
   onSelectCountry: (code: 'EG' | 'SA' | 'AE') => void;
 }
 
-const STAGES = [
-  { id: 1, ar: 'ميناء الصين', en: 'China Port', durationMs: 4200 },
-  { id: 2, ar: 'التحميل', en: 'Loading', durationMs: 5200 },
-  { id: 3, ar: 'الإبحار الحي', en: 'Live Sailing', durationMs: 7500 },
-  { id: 4, ar: 'الوصول للميناء', en: 'Arrival', durationMs: 4500 },
-  { id: 5, ar: 'التفريغ والشاحنة', en: 'Unloading', durationMs: 5500 },
+interface StageDef {
+  id: number;
+  start: number;
+  end: number;
+  ar: string;
+  en: string;
+  badge: string;
+  captionAr: string;
+  captionEn: string;
+}
+
+const TOTAL_LOOP_SECONDS = 32;
+
+const STAGES: StageDef[] = [
+  {
+    id: 1,
+    start: 0.0,
+    end: 0.16,
+    ar: 'ميناء الصين',
+    en: 'China Port',
+    badge: '01 • CHINA TERMINAL',
+    captionAr: 'تجميع الشحنة وفحصها داخل بوابة ميناء نينغبو / إيوو',
+    captionEn: 'Consolidation & QC inspection at Ningbo / Yiwu Terminal',
+  },
+  {
+    id: 2,
+    start: 0.16,
+    end: 0.36,
+    ar: 'التحميل',
+    en: 'Loading',
+    badge: '02 • CRANE LOADING',
+    captionAr: 'رافعات الرصيف ترفع الحاويات وترصّها على سطح السفينة',
+    captionEn: 'STS gantry cranes hoisting containers onto the vessel deck',
+  },
+  {
+    id: 3,
+    start: 0.36,
+    end: 0.68,
+    ar: 'الإبحار الحي',
+    en: 'Live Sailing',
+    badge: '03 • SATELLITE VOYAGE',
+    captionAr: 'إبحار فعلي على الخريطة الفضائية مع زووم أوت كامل للمسار البحري',
+    captionEn: 'Live ocean sailing on the satellite globe with full corridor zoom-out',
+  },
+  {
+    id: 4,
+    start: 0.68,
+    end: 0.84,
+    ar: 'الوصول للميناء',
+    en: 'Arrival',
+    badge: '04 • PORT APPROACH',
+    captionAr: 'زووم إن إلى ميناء الوصول وعبور المنارات والجسر نحو الرصيف',
+    captionEn: 'Satellite zoom-in & 3D channel approach to destination berth',
+  },
+  {
+    id: 5,
+    start: 0.84,
+    end: 1.0,
+    ar: 'التفريغ والشاحنة',
+    en: 'Unloading',
+    badge: '05 • DISPATCH',
+    captionAr: 'تفريغ الحاوية بالرافعة الإقليمية وانطلاق الشاحنة لباب المخزن',
+    captionEn: 'Emerald crane unloading straight onto the delivery semi-truck',
+  },
 ];
+
+const DEST_INFO: Record<
+  'EG' | 'SA' | 'AE',
+  {
+    nameAr: string;
+    nameEn: string;
+    portAr: string;
+    portEn: string;
+    coords: string;
+    totalNM: number;
+    transitAr: string;
+    transitEn: string;
+  }
+> = {
+  EG: {
+    nameAr: 'مصر',
+    nameEn: 'Egypt',
+    portAr: 'السخنة • الإسكندرية',
+    portEn: 'Sokhna • Alexandria',
+    coords: '31.19°N, 29.87°E',
+    totalNM: 6180,
+    transitAr: '16–20 يوم',
+    transitEn: '16–20 Days',
+  },
+  SA: {
+    nameAr: 'السعودية',
+    nameEn: 'Saudi Arabia',
+    portAr: 'ميناء جدة الإسلامي',
+    portEn: 'Jeddah Islamic Port',
+    coords: '21.47°N, 39.16°E',
+    totalNM: 5540,
+    transitAr: '14–18 يوم',
+    transitEn: '14–18 Days',
+  },
+  AE: {
+    nameAr: 'الإمارات',
+    nameEn: 'UAE',
+    portAr: 'ميناء جبل علي - دبي',
+    portEn: 'Jebel Ali Port, Dubai',
+    coords: '25.00°N, 55.06°E',
+    totalNM: 4720,
+    transitAr: '12–15 يوم',
+    transitEn: '12–15 Days',
+  },
+};
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function getStageFromT(t: number): StageDef {
+  for (let i = STAGES.length - 1; i >= 0; i--) {
+    if (t >= STAGES[i].start) return STAGES[i];
+  }
+  return STAGES[0];
+}
 
 export default function UnifiedHeroStage({
   activeWorld,
@@ -50,177 +173,371 @@ export default function UnifiedHeroStage({
   onSelectCountry,
 }: UnifiedHeroStageProps) {
   const { tx } = useTranslation();
-  const [viewMode, setViewMode] = useState<'SYNC' | 'MAP' | 'CINEMA'>('SYNC');
-  const [activeStage, setActiveStage] = useState<number>(1);
-  const [autoPlay, setAutoPlay] = useState(false);
 
+  // Auto-plays immediately on load like a seamless cinematic video!
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [engineMode, setEngineMode] = useState<'AUTO' | 'MAP' | 'CINEMA'>('AUTO');
+  const [timelineT, setTimelineT] = useState(0.02);
+  const [pipExpanded, setPipExpanded] = useState(false);
+
+  const timelineRef = useRef(0.02);
+  const lastFrameRef = useRef<number | null>(null);
+
+  // Smooth 60fps continuous video-like playback loop
   useEffect(() => {
-    if (!autoPlay) return;
-    const curr = STAGES.find((s) => s.id === activeStage) || STAGES[0];
-    const timer = setTimeout(() => {
-      setActiveStage((prev) => (prev >= 5 ? 1 : prev + 1));
-    }, curr.durationMs);
-    return () => clearTimeout(timer);
-  }, [autoPlay, activeStage]);
+    if (!autoPlay) {
+      lastFrameRef.current = null;
+      return;
+    }
+
+    let rafId = 0;
+    const step = (now: number) => {
+      if (lastFrameRef.current === null) {
+        lastFrameRef.current = now;
+      }
+      const dt = Math.min(0.08, Math.max(0, (now - lastFrameRef.current) / 1000));
+      lastFrameRef.current = now;
+
+      let next = timelineRef.current + dt / TOTAL_LOOP_SECONDS;
+      if (next >= 1) next = 0;
+      timelineRef.current = next;
+      setTimelineT(next);
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [autoPlay]);
+
+  const currentStage = useMemo(() => getStageFromT(timelineT), [timelineT]);
+
+  // Determine exact smooth blend factor between 3D Harbor (0) and Live Satellite Globe (1)
+  // Smooth cinematic cross-fade + zoom camera transition!
+  const mapBlend = useMemo(() => {
+    if (engineMode === 'MAP') return 1;
+    if (engineMode === 'CINEMA') return 0;
+
+    // Fade into Live Satellite Globe right after crane loading (t: 0.32 -> 0.40)
+    if (timelineT < 0.32) return 0;
+    if (timelineT < 0.40) return (timelineT - 0.32) / 0.08;
+    // Stay on Live Satellite Globe through open-ocean sailing & port zoom-in (t: 0.40 -> 0.72)
+    if (timelineT < 0.72) return 1;
+    // Smooth zoom handoff back to 3D Harbor for berthing & unloading (t: 0.72 -> 0.79)
+    if (timelineT < 0.79) return 1 - (timelineT - 0.72) / 0.07;
+    return 0;
+  }, [engineMode, timelineT]);
+
+  // Map unified timeline `t` to each engine's internal progress (0..1)
+  const cinemaProgress = useMemo(() => {
+    if (timelineT < 0.16) {
+      // 01: China Port establishing shot (0.02 -> 0.16)
+      return 0.02 + (timelineT / 0.16) * 0.14;
+    }
+    if (timelineT < 0.36) {
+      // 02: STS Gantry Cranes hoisting containers onto ship deck (0.16 -> 0.42)
+      return 0.16 + ((timelineT - 0.16) / 0.2) * 0.26;
+    }
+    if (timelineT < 0.68) {
+      // 03: Ship departing & sailing across strait bridge (0.42 -> 0.70)
+      return 0.42 + ((timelineT - 0.36) / 0.32) * 0.28;
+    }
+    if (timelineT < 0.84) {
+      // 04: Approaching emerald MENA destination port (0.70 -> 0.85)
+      return 0.7 + ((timelineT - 0.68) / 0.16) * 0.15;
+    }
+    // 05: Emerald crane unloading onto delivery truck (0.85 -> 1.00)
+    return 0.85 + ((timelineT - 0.84) / 0.16) * 0.15;
+  }, [timelineT]);
+
+  const mapVoyageProgress = useMemo(() => {
+    if (timelineT < 0.36) return 0.02;
+    if (timelineT < 0.74) {
+      // Smooth continuous sailing across China -> India -> Red Sea -> Destination port!
+      return 0.03 + ((timelineT - 0.36) / 0.38) * 0.94;
+    }
+    return 1.0;
+  }, [timelineT]);
+
+  const dest = DEST_INFO[selectedCountry];
+  const currentNM = Math.round(dest.totalNM * mapVoyageProgress);
+
+  // Real Port Photo PiP Card data (changes dynamically per stage & destination!)
+  const portPip = useMemo(() => {
+    if (currentStage.id === 1 || currentStage.id === 2) {
+      return {
+        image: '/assets/cinematic/china-ningbo-port.jpg',
+        tag: tx('بث مباشر • الصين', 'LIVE CAM • CN'),
+        title: tx('ميناء نينغبو / إيوو', 'Ningbo / Yiwu Port'),
+        coords: '29.94°N, 121.84°E',
+        accent: 'border-sky-400/50 text-sky-300',
+        dot: 'bg-sky-400',
+      };
+    }
+    if (currentStage.id === 3) {
+      return {
+        image: '/assets/cinematic/ocean-vessel-transit.jpg',
+        tag: tx('الممر البحري الحي', 'OCEAN CORRIDOR'),
+        title: `${currentNM.toLocaleString()} / ${dest.totalNM.toLocaleString()} NM`,
+        coords: `${tx('المدة:', 'ETA:')} ${tx(dest.transitAr, dest.transitEn)}`,
+        accent: 'border-gold-400/55 text-gold-300',
+        dot: 'bg-amber-400',
+      };
+    }
+    return {
+      image: '/assets/cinematic/suez-mena-arrival.jpg',
+      tag: tx(`الوصول • ${dest.nameAr}`, `ARRIVAL • ${selectedCountry}`),
+      title: tx(dest.portAr, dest.portEn),
+      coords: dest.coords,
+      accent: 'border-emerald-400/55 text-emerald-300',
+      dot: 'bg-emerald-400',
+    };
+  }, [currentStage.id, currentNM, dest, selectedCountry, tx]);
+
+  const jumpToStage = useCallback((st: StageDef) => {
+    const target = st.start + 0.005;
+    timelineRef.current = target;
+    setTimelineT(target);
+  }, []);
+
+  const handleRestart = () => {
+    timelineRef.current = 0.0;
+    setTimelineT(0.0);
+    setEngineMode('AUTO');
+    setAutoPlay(true);
+  };
 
   return (
-    <div className="w-full space-y-3">
-      {/* Unified Command Bar: Play Full Voyage + View Mode Switcher + Destination Country */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAutoPlay((v) => !v)}
-            className={`px-4 py-2 rounded-full text-xs font-black flex items-center gap-1.5 transition shadow-lg ${
-              autoPlay
-                ? 'bg-rose-500 text-white animate-pulse'
-                : 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-gold-glow hover:scale-105'
-            }`}
-          >
-            {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-            <span>
-              {autoPlay
-                ? tx('إيقاف الرحلة التلقائية', 'Pause Auto-Voyage')
-                : tx('تشغيل الرحلة الكاملة (خريطة + 3D)', 'Play Full Synced Voyage')}
-            </span>
-          </button>
+    <div className="w-full space-y-2.5 select-none">
+      {/* SINGLE UNIFIED FULL-WIDTH CINEMATIC VIEWPORT */}
+      <div className="relative w-full h-[460px] sm:h-[520px] lg:h-[565px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-sky-400/40 shadow-[0_32px_95px_rgba(1,6,20,0.92),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#030e24]">
+        {/* LAYER A: FULL 3D HARBOR, CRANES, LIGHTHOUSES, BRIDGE & SEMI-TRUCK */}
+        <div
+          className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
+          style={{
+            opacity: clamp01(1 - mapBlend),
+            transform: `scale(${1 + mapBlend * 0.14})`,
+            pointerEvents: mapBlend < 0.55 ? 'auto' : 'none',
+            zIndex: mapBlend < 0.5 ? 2 : 1,
+          }}
+        >
+          <CinematicMaritimeJourney
+            selectedCountry={selectedCountry}
+            onSelectCountry={onSelectCountry}
+            externalStage={currentStage.id}
+            externalProgress={cinemaProgress}
+            embedded
+            fillParent
+            hideOverlayChrome
+          />
+        </div>
 
-          <div className="hidden sm:flex rim-lit-capsule p-1 rounded-full items-center gap-1 text-[11px]">
-            {[
-              { id: 'SYNC' as const, icon: Columns2, label: tx('متزامن: خريطة + 3D', 'Split Sync') },
-              { id: 'MAP' as const, icon: Globe2, label: tx('الخريطة الفضائية', 'Live Map') },
-              { id: 'CINEMA' as const, icon: Ship, label: tx('المشهد السينمائي 3D', '3D Cinema') },
-            ].map((m) => {
-              const Icon = m.icon;
-              const active = viewMode === m.id;
+        {/* LAYER B: LIVE 3D SATELLITE MAPLIBRE GLOBE (REAL CHINA -> MENA OCEAN SAILING & PORT ZOOM!) */}
+        <div
+          className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
+          style={{
+            opacity: clamp01(mapBlend),
+            transform: `scale(${0.92 + mapBlend * 0.08})`,
+            pointerEvents: mapBlend >= 0.55 ? 'auto' : 'none',
+            zIndex: mapBlend >= 0.5 ? 2 : 1,
+          }}
+        >
+          <InteractiveEarthGlobe3D
+            activeWorld={activeWorld}
+            selectedCountry={selectedCountry}
+            onSelectCountry={onSelectCountry}
+            externalStage={currentStage.id}
+            externalProgress={mapVoyageProgress}
+            embedded
+            fillParent
+          />
+        </div>
+
+        {/* Subtle Vignette for razor-sharp HUD legibility */}
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#020817]/80 via-transparent to-[#020817]/55" />
+
+        {/* TOP UNIFIED COMMAND HUD (Zero duplicate buttons!) */}
+        <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="pointer-events-auto flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setAutoPlay((v) => !v)}
+              className={`px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1.5 transition shadow-xl ${
+                autoPlay
+                  ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950'
+                  : 'rim-lit-capsule text-white hover:bg-white/15'
+              }`}
+            >
+              {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+              <span>
+                {autoPlay ? tx('رحلة فيديو تلقائية', 'Auto Voyage Live') : tx('تشغيل الرحلة', 'Play Voyage')}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRestart}
+              title={tx('إعادة من ميناء الصين', 'Restart from China Port')}
+              className="p-2 rounded-full rim-lit-capsule text-sky-100 hover:text-gold-300 hover:bg-white/10 transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+
+            {/* Quick Mode Override */}
+            <div className="hidden sm:flex rim-lit-capsule p-0.5 rounded-full items-center gap-0.5 text-[10px]">
+              {(
+                [
+                  { id: 'AUTO', icon: Sparkles, label: tx('تلقائي مدمج', 'Seamless') },
+                  { id: 'MAP', icon: Globe2, label: tx('خريطة حية', 'Live Map') },
+                  { id: 'CINEMA', icon: Ship, label: tx('الميناء 3D', '3D Port') },
+                ] as const
+              ).map((m) => {
+                const Icon = m.icon;
+                const active = engineMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setEngineMode(m.id)}
+                    className={`px-2.5 py-1 rounded-full font-bold flex items-center gap-1 transition ${
+                      active
+                        ? 'bg-sky-400 text-navy-950 font-black'
+                        : 'text-slate-200 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    <span>{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Destination Country Selector */}
+          <div className="pointer-events-auto rim-lit-capsule p-1 rounded-full flex items-center gap-1 text-[10px] sm:text-xs shadow-xl">
+            {(
+              [
+                { code: 'EG', label: tx('مصر', 'Egypt') },
+                { code: 'SA', label: tx('السعودية', 'Saudi') },
+                { code: 'AE', label: tx('الإمارات', 'UAE') },
+              ] as const
+            ).map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => onSelectCountry(c.code)}
+                className={`px-2.5 sm:px-3 py-1 rounded-full font-bold flex items-center gap-1.5 transition ${
+                  selectedCountry === c.code
+                    ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                <CountryFlag code={c.code} className="w-4 h-3" />
+                <span className="hidden xs:inline">{c.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* FLOATING REAL PORT PHOTO PiP CARD (مربع صور الموانئ الحقيقية) */}
+        <button
+          type="button"
+          onClick={() => setPipExpanded((v) => !v)}
+          title={tx('اضغط لتكبير/تصغير صورة الميناء', 'Click to expand/collapse real port photo')}
+          className={`hidden sm:block absolute ${
+            pipExpanded ? 'w-72 md:w-80' : 'w-48 md:w-56'
+          } bottom-[112px] end-4 z-20 rounded-2xl overflow-hidden border ${portPip.accent} bg-[#030e24]/85 backdrop-blur-xl shadow-[0_18px_45px_rgba(0,0,0,0.75)] transition-all duration-300 text-start group hover:scale-[1.03]`}
+        >
+          <div className={`relative w-full ${pipExpanded ? 'h-40' : 'h-24'} overflow-hidden`}>
+            <img
+              src={portPip.image}
+              alt={portPip.title}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020817] via-transparent to-transparent" />
+            <div className="absolute top-2 start-2 px-2 py-0.5 rounded-full bg-[#020817]/75 backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-[9px] font-black text-white">
+              <span className={`w-1.5 h-1.5 rounded-full ${portPip.dot} animate-ping`} />
+              <Camera className="w-2.5 h-2.5" />
+              <span>{portPip.tag}</span>
+            </div>
+          </div>
+          <div className="px-2.5 py-2 space-y-0.5">
+            <div className="text-[11px] font-black text-white truncate">{portPip.title}</div>
+            <div className="flex items-center gap-1 text-[9.5px] font-mono text-slate-300 ltr-num">
+              <MapPin className="w-2.5 h-2.5 text-gold-400 shrink-0" />
+              <span className="truncate">{portPip.coords}</span>
+            </div>
+          </div>
+        </button>
+
+        {/* BOTTOM CAPTION + 5-CHAPTER VIDEO TIMELINE BAR */}
+        <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 z-20 space-y-2 pointer-events-none">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="pointer-events-auto rim-lit-capsule rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 max-w-xl">
+              <div className="flex items-center gap-2">
+                <span className="text-[9.5px] sm:text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 ltr-num">
+                  {currentStage.badge}
+                </span>
+                <span className="text-[10px] font-mono font-bold text-sky-300 ltr-num">
+                  {mapBlend >= 0.5 ? `SAT • ${currentNM.toLocaleString()} NM` : '3D HARBOR'}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm font-black text-white mt-1 leading-snug">
+                {tx(currentStage.captionAr, currentStage.captionEn)}
+              </p>
+            </div>
+          </div>
+
+          {/* 5-Stage Video Chapter Scrubber with Live Progress Fill */}
+          <div className="pointer-events-auto rim-lit-capsule p-1.5 rounded-2xl grid grid-cols-5 gap-1.5">
+            {STAGES.map((st) => {
+              const isCurr = currentStage.id === st.id;
+              const isDone = timelineT >= st.end;
+              const fillPct = isDone
+                ? 100
+                : isCurr
+                ? clamp01((timelineT - st.start) / (st.end - st.start)) * 100
+                : 0;
+
               return (
                 <button
-                  key={m.id}
+                  key={st.id}
                   type="button"
-                  onClick={() => setViewMode(m.id)}
-                  className={`px-3 py-1 rounded-full font-bold flex items-center gap-1.5 transition ${
-                    active ? 'bg-sky-400 text-navy-950 font-black' : 'text-slate-200 hover:text-white'
+                  onClick={() => jumpToStage(st)}
+                  className={`relative overflow-hidden py-2 px-1.5 rounded-xl text-center transition-all ${
+                    isCurr
+                      ? 'bg-sky-400/20 border border-gold-400/60 text-white shadow-md'
+                      : isDone
+                      ? 'bg-sky-400/15 border border-sky-400/30 text-sky-100'
+                      : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{m.label}</span>
+                  {/* Animated Video Progress Fill Bar */}
+                  <div
+                    className={`absolute bottom-0 start-0 h-[3px] transition-all duration-100 ${
+                      isCurr
+                        ? 'bg-gradient-to-r from-gold-400 to-amber-300'
+                        : isDone
+                        ? 'bg-sky-400'
+                        : 'bg-transparent'
+                    }`}
+                    style={{ width: `${fillPct}%` }}
+                  />
+                  <span
+                    className={`relative block font-mono text-[9.5px] ltr-num ${
+                      isCurr ? 'text-gold-300 font-black' : ''
+                    }`}
+                  >
+                    0{st.id}
+                  </span>
+                  <span className="relative block text-[9.5px] sm:text-[11px] font-bold truncate mt-0.5">
+                    {tx(st.ar, st.en)}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
-
-        {/* Mobile Compact Toggle */}
-        <div className="flex sm:hidden rim-lit-capsule p-1 rounded-full items-center gap-1 text-[10px]">
-          <button
-            type="button"
-            onClick={() => setViewMode('MAP')}
-            className={`px-3 py-1 rounded-full font-bold ${
-              viewMode !== 'CINEMA' ? 'bg-sky-400 text-navy-950 font-black' : 'text-slate-200'
-            }`}
-          >
-            {tx('خريطة حية', 'Map')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('CINEMA')}
-            className={`px-3 py-1 rounded-full font-bold ${
-              viewMode === 'CINEMA' ? 'bg-gold-400 text-navy-950 font-black' : 'text-slate-200'
-            }`}
-          >
-            {tx('مشهد 3D', '3D')}
-          </button>
-        </div>
-
-        {/* Destination Selector */}
-        <div className="hidden md:flex rim-lit-capsule p-1 rounded-full items-center gap-1 text-xs">
-          {(
-            [
-              { code: 'EG', label: tx('مصر', 'Egypt') },
-              { code: 'SA', label: tx('السعودية', 'Saudi') },
-              { code: 'AE', label: tx('الإمارات', 'UAE') },
-            ] as const
-          ).map((c) => (
-            <button
-              key={c.code}
-              type="button"
-              onClick={() => onSelectCountry(c.code)}
-              className={`px-3 py-1 rounded-full font-bold flex items-center gap-1.5 transition ${
-                selectedCountry === c.code
-                  ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black'
-                  : 'text-slate-200 hover:text-white'
-              }`}
-            >
-              <CountryFlag code={c.code} className="w-4 h-3" />
-              <span>{c.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Synchronized Viewport(s) */}
-      <div
-        className={`grid gap-3 sm:gap-4 ${
-          viewMode === 'SYNC' ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'
-        }`}
-      >
-        {(viewMode === 'SYNC' || viewMode === 'MAP') && (
-          <div className={viewMode === 'SYNC' ? 'lg:col-span-5' : 'w-full'}>
-            <InteractiveEarthGlobe3D
-              activeWorld={activeWorld}
-              selectedCountry={selectedCountry}
-              onSelectCountry={onSelectCountry}
-              externalStage={activeStage}
-              embedded
-            />
-          </div>
-        )}
-
-        {(viewMode === 'SYNC' || viewMode === 'CINEMA') && (
-          <div
-            className={
-              viewMode === 'SYNC' ? 'hidden sm:block lg:col-span-7' : 'w-full'
-            }
-          >
-            <CinematicMaritimeJourney
-              selectedCountry={selectedCountry}
-              onSelectCountry={onSelectCountry}
-              externalStage={activeStage}
-              onStageChange={(st) => setActiveStage(st)}
-              embedded
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Shared 5-Stage Synchronized Stepper Bar (Controls BOTH Satellite Map & 3D Harbor!) */}
-      <div className="rim-lit-capsule p-1.5 rounded-2xl grid grid-cols-5 gap-1.5">
-        {STAGES.map((st) => {
-          const isCurr = activeStage === st.id;
-          const isDone = activeStage > st.id;
-          return (
-            <button
-              key={st.id}
-              type="button"
-              onClick={() => {
-                setAutoPlay(false);
-                setActiveStage(st.id);
-              }}
-              className={`py-2 px-1.5 rounded-xl text-center transition-all ${
-                isCurr
-                  ? 'bg-gradient-to-r from-gold-400 to-amber-500 text-navy-950 font-black shadow-md'
-                  : isDone
-                  ? 'bg-sky-400/20 border border-sky-400/35 text-sky-100 font-bold'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <span className="block font-mono text-[10px] ltr-num">0{st.id}</span>
-              <span className="block text-[10px] sm:text-xs font-bold truncate mt-0.5">
-                {tx(st.ar, st.en)}
-              </span>
-            </button>
-          );
-        })}
       </div>
     </div>
   );
