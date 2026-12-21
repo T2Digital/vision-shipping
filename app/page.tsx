@@ -179,7 +179,7 @@ export default function HomePage() {
               selectedCountry={selectedCountry}
               onSelectCountry={(c) => setSelectedCountry(c)}
               overlayContent={
-                <div className="space-y-2.5 sm:space-y-3 text-center">
+                <div className="mx-auto max-w-2xl rounded-[26px] sm:rounded-[32px] bg-[#020b1d]/62 backdrop-blur-md border border-sky-300/25 px-4 py-3.5 sm:px-8 sm:py-5 shadow-[0_20px_50px_rgba(1,6,20,0.62)] space-y-2.5 sm:space-y-3 text-center">
                   {/* Brand Wordmark above headline */}
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#020817]/65 backdrop-blur-md border border-gold-400/35 shadow-lg">
                     <span className="text-[11px] sm:text-xs font-black tracking-widest gold-foil-text">
