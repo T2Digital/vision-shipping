@@ -43,6 +43,7 @@ interface UnifiedHeroStageProps {
   activeWorld: 'FREIGHT' | 'MARKET';
   selectedCountry: 'EG' | 'SA' | 'AE';
   onSelectCountry: (code: 'EG' | 'SA' | 'AE') => void;
+  overlayContent?: React.ReactNode;
 }
 
 interface StageDef {
@@ -56,7 +57,7 @@ interface StageDef {
   captionEn: string;
 }
 
-const TOTAL_LOOP_SECONDS = 34;
+const TOTAL_LOOP_SECONDS = 54;
 
 const STAGES: StageDef[] = [
   {
@@ -171,19 +172,21 @@ export default function UnifiedHeroStage({
   activeWorld,
   selectedCountry,
   onSelectCountry,
+  overlayContent,
 }: UnifiedHeroStageProps) {
   const { tx } = useTranslation();
 
-  // Auto-plays immediately on load like a seamless cinematic video!
+  // Plays automatically ONCE on page load like a luxury cinematic film, then pauses cleanly at Stage 05!
   const [autoPlay, setAutoPlay] = useState(true);
+  const [hasCompletedOnce, setHasCompletedOnce] = useState(false);
   const [engineMode, setEngineMode] = useState<'AUTO' | 'MAP' | 'CINEMA'>('AUTO');
-  const [timelineT, setTimelineT] = useState(0.02);
+  const [timelineT, setTimelineT] = useState(0.0);
   const [pipExpanded, setPipExpanded] = useState(false);
 
-  const timelineRef = useRef(0.02);
+  const timelineRef = useRef(0.0);
   const lastFrameRef = useRef<number | null>(null);
 
-  // Smooth 60fps continuous video-like playback loop
+  // Smooth 60fps single-run playback loop (pauses gracefully at 100% — replayable anytime manually!)
   useEffect(() => {
     if (!autoPlay) {
       lastFrameRef.current = null;
@@ -198,8 +201,14 @@ export default function UnifiedHeroStage({
       const dt = Math.min(0.08, Math.max(0, (now - lastFrameRef.current) / 1000));
       lastFrameRef.current = now;
 
-      let next = timelineRef.current + dt / TOTAL_LOOP_SECONDS;
-      if (next >= 1) next = 0;
+      const next = timelineRef.current + dt / TOTAL_LOOP_SECONDS;
+      if (next >= 1) {
+        timelineRef.current = 1;
+        setTimelineT(1);
+        setAutoPlay(false);
+        setHasCompletedOnce(true);
+        return;
+      }
       timelineRef.current = next;
       setTimelineT(next);
 
@@ -306,14 +315,25 @@ export default function UnifiedHeroStage({
   const handleRestart = () => {
     timelineRef.current = 0.0;
     setTimelineT(0.0);
+    setHasCompletedOnce(false);
     setEngineMode('AUTO');
     setAutoPlay(true);
   };
 
+  const handleTogglePlay = () => {
+    if (autoPlay) {
+      setAutoPlay(false);
+    } else if (timelineRef.current >= 0.99 || hasCompletedOnce) {
+      handleRestart();
+    } else {
+      setAutoPlay(true);
+    }
+  };
+
   return (
     <div className="w-full space-y-2.5 select-none">
-      {/* SINGLE UNIFIED FULL-WIDTH CINEMATIC VIEWPORT */}
-      <div className="relative w-full h-[460px] sm:h-[520px] lg:h-[565px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-sky-400/40 shadow-[0_32px_95px_rgba(1,6,20,0.92),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#030e24]">
+      {/* SINGLE UNIFIED FULL-WIDTH CINEMATIC VIEWPORT (First element visible on load!) */}
+      <div className="relative w-full h-[585px] sm:h-[640px] lg:h-[690px] rounded-[28px] sm:rounded-[34px] overflow-hidden border border-sky-400/40 shadow-[0_32px_95px_rgba(1,6,20,0.92),inset_0_1px_1px_rgba(255,255,255,0.28)] bg-[#030e24]">
         {/* LAYER A: FULL 3D HARBOR, CRANES, LIGHTHOUSES, BRIDGE & SEMI-TRUCK */}
         <div
           className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform"
@@ -357,14 +377,14 @@ export default function UnifiedHeroStage({
         </div>
 
         {/* Subtle Vignette for razor-sharp HUD legibility */}
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#020817]/80 via-transparent to-[#020817]/55" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#020817]/88 via-[#020817]/20 to-[#020817]/78" />
 
         {/* TOP UNIFIED COMMAND HUD (Zero duplicate buttons!) */}
-        <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
-              onClick={() => setAutoPlay((v) => !v)}
+              onClick={handleTogglePlay}
               className={`px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black flex items-center gap-1.5 transition shadow-xl ${
                 autoPlay
                   ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950'
@@ -373,7 +393,11 @@ export default function UnifiedHeroStage({
             >
               {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               <span>
-                {autoPlay ? tx('رحلة فيديو تلقائية', 'Auto Voyage Live') : tx('تشغيل الرحلة', 'Play Voyage')}
+                {autoPlay
+                  ? tx('إيقاف العرض', 'Pause')
+                  : hasCompletedOnce
+                  ? tx('إعادة الرحلة', 'Replay Voyage')
+                  : tx('تشغيل الرحلة', 'Play Voyage')}
               </span>
             </button>
 
@@ -441,6 +465,15 @@ export default function UnifiedHeroStage({
             ))}
           </div>
         </div>
+
+        {/* FLOATING BRAND & HERO OVERLAY INSIDE THE UNIFIED ENGINE */}
+        {overlayContent && (
+          <div className="pointer-events-none absolute top-[58px] sm:top-[64px] inset-x-3 sm:inset-x-6 z-20 flex flex-col items-center">
+            <div className="pointer-events-auto w-full max-w-4xl">
+              {overlayContent}
+            </div>
+          </div>
+        )}
 
         {/* FLOATING REAL PORT PHOTO PiP CARD (مربع صور الموانئ الحقيقية) */}
         <button
