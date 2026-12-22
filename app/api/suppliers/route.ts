@@ -115,3 +115,51 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const { session, errorResponse } = requireStaff(request, ['ADMIN', 'OPERATIONS']);
+    if (errorResponse || !session) return errorResponse!;
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'Supplier ID required' }, { status: 400 });
+    }
+
+    // Archive instead of hard-deleting if supplier still owns products
+    const productCount = await prisma.product.count({ where: { supplierId: id } });
+    if (productCount > 0) {
+      const archived = await prisma.supplier.update({
+        where: { id },
+        data: { isActive: false },
+      });
+      await recordAuditLog({
+        actorId: session.id,
+        actorName: session.name,
+        actorRole: session.role,
+        action: 'SUPPLIER_ARCHIVED',
+        entityType: 'SUPPLIER',
+        entityId: id,
+        summaryAr: `أرشفة المورد (لوجود ${productCount} منتجات مرتبطة به): ${archived.nameAr}`,
+      });
+      return NextResponse.json({ success: true, archived: true, supplier: archived });
+    }
+
+    const deleted = await prisma.supplier.delete({ where: { id } });
+    await recordAuditLog({
+      actorId: session.id,
+      actorName: session.name,
+      actorRole: session.role,
+      action: 'SUPPLIER_DELETED',
+      entityType: 'SUPPLIER',
+      entityId: id,
+      summaryAr: `حذف المورد الصيني: ${deleted.nameAr}`,
+    });
+
+    return NextResponse.json({ success: true, archived: false });
+  } catch (error: any) {
+    console.error('Error deleting supplier:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

@@ -229,3 +229,33 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const { session, errorResponse } = requireStaff(request, ['ADMIN', 'OPERATIONS', 'PRICING']);
+    if (errorResponse || !session) return errorResponse!;
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'Product ID required' }, { status: 400 });
+    }
+
+    const deleted = await prisma.product.delete({ where: { id } });
+
+    await recordAuditLog({
+      actorId: session.id,
+      actorName: session.name,
+      actorRole: session.role,
+      action: 'PRODUCT_DELETED',
+      entityType: 'PRODUCT',
+      entityId: id,
+      summaryAr: `حذف المنتج من المتجر: ${deleted.titleAr} (${deleted.sku})`,
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error('Error deleting product:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

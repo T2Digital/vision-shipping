@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { SHIPPING_STAGES } from '@/lib/stages';
+import { ProductEditModal, SupplierEditModal } from '@/components/admin/AdminMarketEditors';
 import { generateWhatsAppLink, buildWhatsAppMessage } from '@/lib/communication';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useTranslation } from '@/lib/i18n';
@@ -166,6 +167,8 @@ export default function EnterpriseAdminERP() {
   const [docShipment, setDocShipment] = useState<any>(null);
   const [docForm, setDocForm] = useState({ title: '', docType: 'BL', fileUrl: '' });
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [editingSupplier, setEditingSupplier] = useState<any>(null);
 
   // Master Container Creation & Batch Update
   const [newContainerForm, setNewContainerForm] = useState({
@@ -1336,13 +1339,22 @@ export default function EnterpriseAdminERP() {
                             <strong>{p.stockUAE}</strong>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickStockUpdate(p, p.stockEgypt + 10, p.stockSaudi + 10, p.stockUAE + 10)}
-                          className="text-[11px] font-bold text-emerald-700 hover:underline"
-                        >
-                          + تزويد سريع للمخازن الإقليمية (+10 لكل دولة)
-                        </button>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleQuickStockUpdate(p, p.stockEgypt + 10, p.stockSaudi + 10, p.stockUAE + 10)}
+                            className="text-[11px] font-bold text-emerald-700 hover:underline"
+                          >
+                            + تزويد سريع (+10 لكل دولة)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingProduct(p)}
+                            className="px-3 py-1 rounded-xl bg-navy-950 text-gold-400 text-[11px] font-black hover:bg-navy-800 transition"
+                          >
+                            تعديل / حذف
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1375,8 +1387,17 @@ export default function EnterpriseAdminERP() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {suppliers.map((s) => (
-                      <div key={s.id} className="bg-white p-5 rounded-3xl border border-slate-200 space-y-1.5">
-                        <span className="text-[10px] font-mono text-gold-600 font-bold">{s.code} • {s.city}</span>
+                      <div key={s.id} className="bg-white p-5 rounded-3xl border border-slate-200 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[10px] font-mono text-gold-600 font-bold">{s.code} • {s.city}</span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingSupplier(s)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-navy-950 hover:text-gold-400 text-[10px] font-black transition"
+                          >
+                            تعديل / أرشفة
+                          </button>
+                        </div>
                         <h4 className="font-black text-sm text-navy-950">{s.nameAr}</h4>
                         <p className="text-xs text-slate-500">{s.specialtyAr}</p>
                         <span className="inline-block text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">
@@ -2192,6 +2213,20 @@ export default function EnterpriseAdminERP() {
           cbmText={barcodeLabelShipment.volumeCBM ? `${barcodeLabelShipment.volumeCBM} CBM` : '-'}
         />
       )}
+      <ProductEditModal
+        product={editingProduct}
+        onClose={() => setEditingProduct(null)}
+        onSaved={() => loadAllERPData(role)}
+        onUpload={handleUploadHelper}
+        toast={toast}
+      />
+
+      <SupplierEditModal
+        supplier={editingSupplier}
+        onClose={() => setEditingSupplier(null)}
+        onSaved={() => loadAllERPData(role)}
+        toast={toast}
+      />
     </div>
   );
 }
