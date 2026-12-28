@@ -54,10 +54,10 @@ function QuoteFormContent() {
   const [submittedQuote, setSubmittedQuote] = useState<any>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Step 1: Customer Details
-  const [clientName, setClientName] = useState('أحمد محمد علي');
-  const [clientPhone, setClientPhone] = useState('+201012345678');
-  const [clientEmail, setClientEmail] = useState('ahmed@trade.com');
+  // Step 1: Customer Details (clean empty defaults with placeholders — no accidental dummy submission!)
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
+  const [clientEmail, setClientEmail] = useState('');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   // Step 2: Supplier in China & Cargo
@@ -154,8 +154,10 @@ function QuoteFormContent() {
       return base * containerCount + (needInspection ? 150 : 0);
     } else {
       const cbm = parseFloat(volumeCBM) || 1;
-      const ratePerCbm = 135;
-      return Math.round(cbm * ratePerCbm + 250 + (needInspection ? 100 : 0));
+      // Unified rate table matching Homepage CBM calculator exactly!
+      const ratePerCbm =
+        destinationCountry === 'SA' ? 130 : destinationCountry === 'AE' ? 115 : 145;
+      return Math.max(95, Math.round(cbm * ratePerCbm));
     }
   };
 
@@ -480,7 +482,7 @@ function QuoteFormContent() {
                 setErrorMsg('');
                 setStep(2);
               }}
-              className="w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base rounded-xl transition shadow-lg flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 hover:from-gold-300 hover:to-amber-400 text-navy-950 font-black text-base rounded-xl transition shadow-gold-glow flex items-center justify-center gap-2"
             >
               <span>
                 {tx('التالي: بيانات المورد والبضاعة والشحن', 'Next: China Supplier & Cargo Specs', '下一步：供应商与货物信息')}

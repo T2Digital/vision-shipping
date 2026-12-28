@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeftRight,
@@ -78,16 +78,19 @@ export default function SailingScheduleFinder({
   const { tx, isRTL } = useTranslation();
   const ForwardArrow = isRTL ? ArrowLeft : ArrowRight;
 
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const [originCode, setOriginCode] = useState('CNNGB');
   const [destCode, setDestCode] = useState(
     defaultCountry === 'SA' ? 'SAJED' : defaultCountry === 'AE' ? 'AEJEA' : 'EGALY'
   );
   const [originMode, setOriginMode] = useState<'DOOR' | 'TERMINAL'>('TERMINAL');
   const [destMode, setDestMode] = useState<'DOOR' | 'TERMINAL'>('DOOR');
-  const [startDate, setStartDate] = useState(todayStr);
+  const [startDate, setStartDate] = useState('2026-12-28');
   const [reversed, setReversed] = useState(false);
   const [searched, setSearched] = useState(true);
+
+  useEffect(() => {
+    setStartDate(new Date().toISOString().slice(0, 10));
+  }, []);
 
   const selectedOrigin = CHINA_PORTS.find((p) => p.code === originCode) || CHINA_PORTS[0];
   const selectedDest = MENA_PORTS.find((p) => p.code === destCode) || MENA_PORTS[0];
@@ -127,7 +130,7 @@ export default function SailingScheduleFinder({
     setDestCode('EGALY');
     setOriginMode('TERMINAL');
     setDestMode('DOOR');
-    setStartDate(todayStr);
+    setStartDate(new Date().toISOString().slice(0, 10));
     setReversed(false);
   };
 
@@ -157,7 +160,12 @@ export default function SailingScheduleFinder({
           <div className="space-y-2">
             <label className="flex items-center gap-1.5 text-xs font-black text-sky-100">
               <MapPin className="w-3.5 h-3.5 text-gold-400" />
-              <span>{reversed ? tx('نقطة الوصول / الشحن', 'End / Origin Location') : tx('نقطة البداية (ميناء أو مدينة الصين)', 'Start Location (China)')}</span>
+              <span>
+                {tx(
+                  'نقطة البداية (ميناء أو مدينة الصين)',
+                  'Start Location (China)'
+                )}
+              </span>
             </label>
             <div className="relative">
               <select
@@ -341,8 +349,8 @@ export default function SailingScheduleFinder({
                   </div>
                 </div>
 
-                {/* Route Timeline */}
-                <div className="flex items-center justify-between gap-3 text-xs">
+                {/* Route Timeline (flips cleanly when Swap is toggled!) */}
+                <div className={`flex items-center justify-between gap-3 text-xs ${reversed ? 'flex-row-reverse' : ''}`}>
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <CountryFlag code="CN" />
@@ -374,7 +382,14 @@ export default function SailingScheduleFinder({
                   </div>
                 </div>
 
-                {/* Indicative Rates & CTA */}
+                {/* Direction indicator badge */}
+                <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-sky-200/90">
+                  <span>
+                    {reversed
+                      ? tx('اتجاه العرض: رحلة عودة (ميناء الوصول ➔ الصين)', 'Direction: Return Route (Destination ➔ China)')
+                      : tx('اتجاه العرض: استيراد مباشر (الصين ➔ ميناء الوصول)', 'Direction: Direct Import (China ➔ Destination)')}
+                  </span>
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
                   <div className="flex flex-wrap items-center gap-3 text-[11px]">
                     <div className="px-2.5 py-1 rounded-lg bg-[#04122b] border border-sky-400/25">

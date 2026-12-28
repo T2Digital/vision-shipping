@@ -46,15 +46,11 @@ export default function FloatingWhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={tx('تواصل واتساب مباشر', 'Direct WhatsApp Support')}
-      className="fixed bottom-24 sm:bottom-6 start-4 sm:start-6 z-40 group flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white p-3.5 sm:px-4 sm:py-3 shadow-[0_12px_32px_rgba(16,185,129,0.45)] border border-emerald-200/40 transition-all hover:scale-105 active:scale-95 print:hidden"
+      title={tx('واتساب مباشر', 'WhatsApp Help')}
+      className="fixed bottom-24 sm:bottom-5 start-4 sm:start-5 z-40 group flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_10px_28px_rgba(16,185,129,0.45)] border border-emerald-200/45 transition-all hover:scale-110 active:scale-95 print:hidden"
     >
-      <span className="relative flex items-center justify-center">
-        <span className="absolute inline-flex h-full w-full rounded-full bg-white/40 opacity-75 animate-ping" />
-        <MessageCircle className="relative w-5 h-5 fill-current" />
-      </span>
-      <span className="hidden sm:inline text-xs font-black whitespace-nowrap">
-        {tx('واتساب مباشر', 'WhatsApp Help')}
-      </span>
+      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400/35 opacity-75 animate-ping pointer-events-none" />
+      <MessageCircle className="relative w-5 h-5 fill-current" />
     </a>
   );
 }

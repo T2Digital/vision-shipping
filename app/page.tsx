@@ -222,7 +222,7 @@ export default function HomePage() {
                         className={`px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                           activeWorld === 'FREIGHT'
                             ? 'bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 shadow-[0_0_16px_rgba(245,158,11,0.5)]'
-                            : 'text-slate-200 hover:text-white'
+                            : 'text-white/95 bg-white/5 hover:bg-white/15'
                         }`}
                       >
                         <Ship className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
@@ -239,7 +239,7 @@ export default function HomePage() {
                         className={`px-2.5 sm:px-5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-black transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                           activeWorld === 'MARKET'
                             ? 'bg-gradient-to-r from-emerald-400 to-teal-300 text-navy-950 shadow-[0_0_16px_rgba(52,211,153,0.45)]'
-                            : 'text-slate-200 hover:text-white'
+                            : 'text-white/95 bg-white/5 hover:bg-white/15'
                         }`}
                       >
                         <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />

@@ -438,7 +438,7 @@ export default function ProductDetailPage() {
             {/* Primary CTAs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
-                href="/market"
+                href={`/market?add=${encodeURIComponent(product.sku)}&qty=${qty}`}
                 className="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-gold-400 via-amber-400 to-gold-500 text-navy-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-gold-glow hover:scale-[1.01] transition"
               >
                 <ShoppingBag className="w-4 h-4" />

@@ -1839,8 +1839,19 @@ export default function CinematicMaritimeJourney({
               }`}
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-gold-300 text-sm font-bold">
-              3D Harbor Simulation Ready
+            <div className="relative w-full h-full overflow-hidden">
+              <img
+                src={
+                  activeAct >= 4
+                    ? '/assets/cinematic/suez-mena-arrival.jpg'
+                    : activeAct === 3
+                    ? '/assets/cinematic/ocean-vessel-transit.jpg'
+                    : '/assets/cinematic/china-ningbo-port.jpg'
+                }
+                alt="VISION SHIPPING Maritime Terminal"
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#030e24]/85 via-transparent to-[#030e24]/45" />
             </div>
           )}
 
