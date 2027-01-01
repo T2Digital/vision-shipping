@@ -18,7 +18,8 @@ export default function LiveMaritimeBackdrop() {
   const [videoReady, setVideoReady] = useState(false);
   const [allowVideo, setAllowVideo] = useState(false);
 
-  const videoUrl = process.env.NEXT_PUBLIC_BG_VIDEO_URL || '';
+  const videoUrl =
+    process.env.NEXT_PUBLIC_BG_VIDEO_URL || '/assets/cinematic/vision-voyage-loop.mp4';
   const isWorkRoute = pathname.startsWith('/admin') || pathname.startsWith('/driver');
 
   useEffect(() => {
