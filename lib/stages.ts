@@ -10,6 +10,8 @@ export interface StageDefinition {
   defaultLocationEn: string;
   slaHours: number;
   phase: 'ORIGIN_CHINA' | 'OCEAN_TRANSIT' | 'CUSTOMS_PORT' | 'LAST_MILE';
+  dcsaCode?: string;
+  dcsaEventType?: 'SHIPMENT' | 'EQUIPMENT' | 'TRANSPORT';
 }
 
 export const SHIPPING_STAGES: StageDefinition[] = [
@@ -25,6 +27,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'VISION Digital Command',
     slaHours: 12,
     phase: 'ORIGIN_CHINA',
+    dcsaCode: 'RECE',
+    dcsaEventType: 'SHIPMENT',
   },
   {
     index: 2,
@@ -38,6 +42,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Pricing & Operations Desk',
     slaHours: 24,
     phase: 'ORIGIN_CHINA',
+    dcsaCode: 'BOOK',
+    dcsaEventType: 'SHIPMENT',
   },
   {
     index: 3,
@@ -51,6 +57,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Yiwu / Guangzhou Hub, China',
     slaHours: 48,
     phase: 'ORIGIN_CHINA',
+    dcsaCode: 'PICK',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 4,
@@ -64,6 +72,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'QC & Consolidation Bay, China',
     slaHours: 36,
     phase: 'ORIGIN_CHINA',
+    dcsaCode: 'STUF',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 5,
@@ -77,6 +87,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Ningbo / Shenzhen Port Terminal',
     slaHours: 36,
     phase: 'ORIGIN_CHINA',
+    dcsaCode: 'GTIN',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 6,
@@ -90,6 +102,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Ningbo Deepwater Port, China',
     slaHours: 72,
     phase: 'OCEAN_TRANSIT',
+    dcsaCode: 'LOAD',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 7,
@@ -103,6 +117,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Bab el-Mandeb & Red Sea Lane',
     slaHours: 480,
     phase: 'OCEAN_TRANSIT',
+    dcsaCode: 'DEPA',
+    dcsaEventType: 'TRANSPORT',
   },
   {
     index: 8,
@@ -116,6 +132,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Sokhna / Jeddah / Jebel Ali Port',
     slaHours: 48,
     phase: 'CUSTOMS_PORT',
+    dcsaCode: 'DISC',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 9,
@@ -129,6 +147,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Port Customs Clearance Zone',
     slaHours: 96,
     phase: 'CUSTOMS_PORT',
+    dcsaCode: 'CUSE',
+    dcsaEventType: 'SHIPMENT',
   },
   {
     index: 10,
@@ -142,6 +162,8 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Regional Distribution Hub',
     slaHours: 36,
     phase: 'LAST_MILE',
+    dcsaCode: 'GTOT',
+    dcsaEventType: 'EQUIPMENT',
   },
   {
     index: 11,
@@ -155,5 +177,7 @@ export const SHIPPING_STAGES: StageDefinition[] = [
     defaultLocationEn: 'Client Destination Warehouse',
     slaHours: 24,
     phase: 'LAST_MILE',
+    dcsaCode: 'POD',
+    dcsaEventType: 'SHIPMENT',
   },
 ];

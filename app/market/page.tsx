@@ -219,6 +219,23 @@ export default function RegionalMarketplacePage() {
     setCartOpen(true);
   };
 
+  // Auto-add SKU passed from /market/[sku]?add=<SKU>&qty=<qty> and open Cart Drawer!
+  useEffect(() => {
+    if (products.length === 0 || typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const addSku = sp.get('add');
+    if (!addSku) return;
+    const qtyParam = Math.max(1, parseInt(sp.get('qty') || '1', 10) || 1);
+    const match = products.find((p) => p.sku === addSku);
+    if (match) {
+      const localStock =
+        country === 'EG' ? match.stockEgypt : country === 'SA' ? match.stockSaudi : match.stockUAE;
+      handleAddToCart(match, qtyParam, localStock > 0 ? 'LOCAL_STOCK' : 'CHINA_IMPORT');
+      // Clean URL so refresh does not duplicate the add
+      window.history.replaceState({}, '', '/market');
+    }
+  }, [products]);
+
   const filteredProducts = products.filter((p) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();

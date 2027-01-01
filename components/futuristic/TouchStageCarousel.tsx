@@ -216,6 +216,25 @@ export default function TouchStageCarousel({
                         <span className="ltr-num">STAGE {st.index}/11</span>
                       </span>
 
+                      <div className="flex items-center gap-1.5">
+                        {st.dcsaCode && (
+                          <span className="text-[9.5px] font-mono font-black px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/35 text-sky-200 ltr-num">
+                            DCSA:{st.dcsaCode}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[9.5px] font-mono font-black px-2 py-0.5 rounded-md ltr-num ${
+                            st.isCompleted
+                              ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                              : st.isCurrent
+                              ? 'bg-amber-500/20 border border-gold-400/45 text-gold-300'
+                              : 'bg-slate-800/80 border border-slate-600/40 text-slate-400'
+                          }`}
+                        >
+                          {st.isCompleted ? 'ACT' : st.isCurrent ? 'EST' : 'PLN'}
+                        </span>
+                      </div>
+
                       {st.isCurrent && (
                         <span className="text-[10px] font-black text-gold-300 bg-gold-500/15 border border-gold-400/30 px-2.5 py-0.5 rounded-full animate-pulse">
                           {tx('المرحلة الحية الآن', 'LIVE NOW')}

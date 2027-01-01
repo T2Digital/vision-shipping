@@ -115,6 +115,7 @@ export default function Navbar() {
       icon: ModernMarketIcon,
       badge: '3D',
     },
+    { href: '/schedules', label: tx('مواعيد الإبحار', 'Schedules', '船期表'), icon: ModernRadarTrackIcon },
     { href: '/quote', label: tx('طلب تسعير', 'Get Quote', '申请报价'), icon: ModernQuoteIcon },
     { href: '/track', label: tx('تتبع شحنتك', 'Track Cargo', '货物追踪'), icon: ModernRadarTrackIcon },
     ...(currentUser
